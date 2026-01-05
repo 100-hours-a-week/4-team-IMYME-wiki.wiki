@@ -85,7 +85,7 @@
 
 ## API 명세서
 - [Google Sheet](#)
-- [AI](https://docs.google.com/spreadsheets/d/1rJQWxRfvz-8FOcsuIFUVsdjQhSy-2x8I9h03AHU-J_8/edit?gid=0#gid=0)
+
 
 <br>
 
