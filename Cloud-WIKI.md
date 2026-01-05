@@ -9,7 +9,7 @@
 
 ## 🧱 단계별 설계 문서
 
-### [Big Bang 수동 배포 설계](https://github.com/100-hours-a-week/4-team-MINE-wiki/wiki/Big-Bang)
+### [Big Bang 수동 배포 설계](https://github.com/100-hours-a-week/4-team-MINE-wiki/wiki/Big-Bang-%EB%B0%B0%ED%8F%AC)
 
 ### [CI 파이프라인 구축](https://github.com/100-hours-a-week/4-team-MINE-wiki/wiki/Continuous-Integration)
 
