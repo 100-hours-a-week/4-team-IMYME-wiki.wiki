@@ -13,3 +13,6 @@
 
 ### 낮은 트래픽
 - 서비스 인지도 및 정기 사용자 부재로 인해 예상되는 낮은 트래픽은 단일 인스턴스 리소스만으로도 충분히 커버 가능
+
+## 2. 아키텍쳐
+<img width="632" height="554" alt="image" src="https://github.com/user-attachments/assets/f50a960a-45a7-41e1-928d-f02f6831b850" />
