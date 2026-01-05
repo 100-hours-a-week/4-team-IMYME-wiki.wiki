@@ -16,3 +16,7 @@
 
 ## 2. 아키텍쳐
 <img width="632" height="554" alt="image" src="https://github.com/user-attachments/assets/f50a960a-45a7-41e1-928d-f02f6831b850" />
+
+
+
+## 3. 선정항목 
