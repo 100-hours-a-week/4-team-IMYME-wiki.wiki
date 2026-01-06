@@ -49,13 +49,13 @@ MINE 프로젝트는 **Frontend / Backend / AI 가 각각 독립된 레포지토
 
 ### 브랜치 전략 
 
-| 브랜치 | 역할 설명 | 브랜치 생성 기준 | CI 트리거 |비고|
-|------|---------------|--------------|---------|---------|
-| `feature/*` | 기능 개발용 브랜치 | `dev` | - | |
-| `dev` | 통합 개발 브랜치 | `main` | ✅ PR to `dev` (ex. `feature/*` → `dev`) | |
-| `release/*` | 다음 버전 출시 준비 | `dev` | ✅ PR to `release` (ex. `dev` → `release/*`)| MVP1 배포시에는 사용 X|
-| `hotfix/*` | 배포 직전/후 긴급 수정 | `main` | ✅ PR to `main` (ex. `hotfix/*` → `main`) | |
-| `main` | 배포 기준 브랜치 (항상 안정 상태) | - | ✅ PR to `main` (ex. `dev/release/*` → `main`) <br> + ✅ Push on `main` (merge 후) | |
+| 브랜치 | 역할 설명 | 브랜치 생성 기준 | CI 트리거 | 배포여부 | 비고|
+|------|---------------|--------------|---------|---------|---------|
+| `feature/*` | 기능 개발용 브랜치 | `dev` | - | 없음 | |
+| `dev` | 통합 개발 브랜치 | `main` | ✅ PR to `dev` (ex. `feature/*` → `dev`) | dev 서버에 반영 | |
+| `release/*` | 다음 버전 출시 준비 | `dev` | ✅ PR to `release` (ex. `dev` → `release/*`)| staging 서버에 반영 | MVP1 배포시에는 사용 X |
+| `hotfix/*` | 배포 직전/후 긴급 수정 | `main` | ✅ PR to `main` (ex. `hotfix/*` → `main`) | prod 서버에 반영 | |
+| `main` | 배포 기준 브랜치 (항상 안정 상태) | - | ✅ PR to `main` (ex. `dev/release/*` → `main`) <br> + ✅ Push on `main` (merge 후) | prod 서버에 반영 | |
 
 ```
 #  브랜치 흐름도 요약
@@ -77,13 +77,51 @@ feature/로그인 → dev → (release/1.0.0) → main
 
 | Repo | 주요 단계 (순서) | CI Trigger | 비고 |
 |------|------------------|------------|------|
-| FE (Next.js) | `checkout → install → lint(ESLint) → build` | PR to `dev`,`release`,`main` | 테스트(Jest/Vitest)는 MVP1에서 제외 |
-| BE (Spring Boot) | `checkout → setup-jdk → build & test(Gradle) → lint(Spotless/Checkstyle)` | PR to `dev`,`release`,`main` | lint 수정예정 |
-| AI (FastAPI) | `checkout → setup-python → install → lint(ruff) → test(pytest)` | PR to `dev`,`release`,`main`| lint, test 수정예정 |
-
+| FE (Next.js) | `checkout → install → lint(ESLint) → build` | PR to `dev`,`release`,`main`<br> Push on `main` | 테스트(Jest/Vitest)는 MVP1에서 제외 |
+| BE (Spring Boot) | `checkout → setup-jdk → build & test(Gradle) → lint(Spotless/Checkstyle)` | PR to `dev`,`release`,`main`<br> Push on `main` | lint 수정예정 |
+| AI (FastAPI) | `checkout → setup-python → install → lint(ruff) → test(pytest)` | PR to `dev`,`release`,`main`<br> Push on `main`| lint, test 수정예정 |
 
 ## 5. GitHub Actions 설정 파일 예시
+> 아래 설정 파일은 FE / BE / AI 각 레포에 적용되는 CI 파이프라인의 공통 구조를 설명하기 위한 예시이다.<br>
+각 레포에서는 기술 스택에 맞게 Setup 단계, 명령어, 캐시 설정만 개별 조정한다.
 
+```
+name: CI
+
+on:
+  pull_request:
+    branches: [ "dev", "release/*", "main" ]   # PR 대상(base)이 dev/release/main일 때 실행
+  push:
+    branches: [ "main" ]          # main merge 후 push에서 실행
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js / Java / Python
+        uses: actions/setup-node@v4
+        # 기술 스택마다 다르게 기재
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Lint (ESLint / Spotless / Checkstyle / ruff)
+        run: npm run lint
+
+      # test 존재시 실행
+      - name: Run Test ( Jest / JUnit / pytest )
+        run: npm run test --if-present
+
+      - name: Build (Next.js / Jar)
+        run: npm run build
+```
 
 ## 6. 향후 계획
 
