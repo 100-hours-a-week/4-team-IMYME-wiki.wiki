@@ -438,7 +438,7 @@ HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드 (Front Act
 413 | FILE_TOO_LARGE | 오디오 용량 초과 | "10MB 이하의 파일만 가능합니다."
 429 | TOO_MANY_REQUESTS | 마감 직전 트래픽 폭주로 인한 차단 | "접속자가 많습니다. 잠시 후 다시 시도해주세요."
 
-
+<p><code>GET</code>요청</p>
 <p><strong>상황:</strong> 결과를 조회할 때 발생할 수 있는 통신 에러.</p>
 
 HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
