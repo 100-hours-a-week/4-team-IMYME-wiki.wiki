@@ -247,9 +247,6 @@ userRecord | File | ✅ | 음성 녹음 파일
     "roomId": "room_1234",
     "status": "COMPLETED",
     "result": "user_b", // 승자 ID
-    
-    // [추천] 승패의 결정적 이유 (User A vs User B 비교)
-    "winning_reason": "User B는 핵심 키워드를 모두 포함하여 논리적으로 설명한 반면, User A는 사실 관계 오류가 있었습니다.",
 
     // 나의 상세 결과
     "my": {
@@ -315,11 +312,15 @@ GAME_CANCELLED | [예외] 서버 오류로 매치 취소 | "일시적 오류로 
 <hr>
 <h2>4. Challenge 모드 API 명세서 (v1.0)</h2>
 <h3>4.1. 공통 응답 구조 (Common Response)</h3>
-<pre><code class="language-json">{
-  &quot;success&quot;: boolean,
-  &quot;data&quot;: object | null,
-  &quot;error&quot;: object | null
+
+```json
+{
+  "success": boolean,
+  "data": object | null,
+  "error": object | null
 }
+```
+
 </code></pre>
 <hr>
 <h3>4.2. 챌린지 제출 (Submit)</h3>
@@ -364,21 +365,6 @@ userRecord | File | ✅ | 음성 녹음 파일
 - **Query Params:** `?userId={myId}` (내 등수를 찾기 위함)
 
 **Response (HTTP 200 OK)**
-**Scenario A: 집계 중 (Calculating) - 22:10 ~ 22:30**
-
-```json
-{
-  "success": true,
-  "data": {
-    "challengeId": "20260105_process",
-    "status": "CALCULATING", // 아직 결과 안 나옴
-    "topRanker": null,
-    "my_result": null
-  },
-  "error": null
-}
-```
-
 **Scenario A: 집계 중 (Calculating) - 22:10 ~ 22:30**
 
 ```json
