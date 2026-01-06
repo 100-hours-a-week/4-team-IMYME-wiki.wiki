@@ -1,36 +1,36 @@
-## 배포 방식
+# 개요
+
+## 개요배포 방식
 
 ### MVP 단일 인스턴스 빅뱅 배포
 
-- N개의 최소기능만 모아놓은 서비스를 단일 인스턴스에서 빅뱅 배포를 진행
+- 개발 2주 후 배포를 목적으로 하는 N개의 최소기능만 모아놓은 서비스를 단일 인스턴스에서 빅뱅 배포로 진행
 
 ## 도입 배경
 
-- 시장 반응 확인을 위한 3주 이내의 빠른 MVP 배포 필요
-- 서비스 인지도 및 정기 사용자 부재로 인해 예상되는 낮은 약 초기 50명 정도의 사용자 트래픽에 적합한 인스턴스 고려 필요
+- 한정된 돈과 시간같은 회사의 자원을 낭비하지 않기 위한 빠른 시장성 검증을 목표로하는 3주 이내의 MVP 배포 필요
+- 서비스 인지도 및 정기 사용자 부재로 인해 예상되는 낮은 약 초기 50명 정도의 사용자 트래픽에 적합한 낮은 사양의 인스턴스 고려 필요
 - 기능 검증과 최소한의 운영이 목적인 MVP 단계에서 배포의 빈도수가 10회 이하로 낮기 때문에 CI/CD 도입의 긴급성이 낮음
 
-## 한계점
+> 위의 도입배경으로 인해 단일 인스턴스 + 빅뱅 배포 선택
+> 
 
-- 배포시에 ssh를 활용한 scp 명령어를 사용하여 파일을 서버에 전송하기 때문에, 1회 배포시 평균 5줄의 코드를 작성해야한다는 점에서 개발자에게 별도의 Task 부여
-- 위의 경우로 인한 코드 오타 및 여러 이유로 잦은 실수 가능성
-- 빅뱅 배포시에는 기존 프로세스를 먼저 종료하고 새 버전을 올리기 때문에, 1회 배포시 서비스가 약 5분간  중단된다는 위험성 존재
-- 테스트가 완료되었더라도, 실제 배포 시점에 서비스 간 연결 오류가 발견될 위험이 존재
+## 한계점 및 추후 개선 방향
 
-## 
+한계점 | 추후 개선 방향
+-- | --
+배포시에 ssh를 활용한 scp 명령어를 사용하여 파일을 서버에 전송하기 때문에, 1회 배포시 평균 5줄의 코드를 작성해야한다는 점에서 개발자에게 별도의 Task 부여 | CI/CD를 사용한 배포 자동화 도입으로 개발자 Task 부담 감소하는 방향으로 해결 가능
+위의 경우로 인한 코드 오타 및 여러 이유로 잦은 실수 가능성 | 이 한계점 또한 위의 방법으로 해결가능
+빅뱅 배포시에는 기존 프로세스를 먼저 종료하고 새 버전을 올리기 때문에, 1회 배포시 서비스가 약 5분간  중단된다는 위험성 존재 | Blue-Green 또는 Canary 배포 등 점진적 배포 방식 도입으로 개선 가능
+
 
 # 아키텍쳐
 
-> 1차배포 전까지는 별도의 테스트 서버가 필요없다고 판단하에 서비스용 서버 1개
+> 1차배포 전까지는 서비스할 배포 서버에서 테스트가 이루어지므로 서비스용 서버 1개 존재
 
 <img width="632" height="554" alt="image" src="https://github.com/user-attachments/assets/f50a960a-45a7-41e1-928d-f02f6831b850"/>
 
 ## 주요 기술적 요소
-
-### 1) 보안
-
-- 인프라 보안을 최소화하고 데이터 보호는 필수적으로 진행한 1개의 단일 인스턴스 구축
-    - 추가 예정
 
 ## 서비스 구성
 
@@ -46,7 +46,7 @@
 
 ### 3) Was Server
 
-- 빠른 배포를 위해 서브넷 미분리로 인프라적 보안을 낮추는 대신 인증 및 인가, 데이터 암호화, 환경변수 관리, 입력값 검증 등으로 애플리케이션 측면 보안을 보완
+- 빠른 배포를 위해 단일 퍼블릭 서브넷에 배치함으로서 인프라적 보안을 낮추는 대신 인증 및 인가, 데이터 암호화, 환경변수 관리, 입력값 검증 등으로 애플리케이션 측면 보안을 보완
 
 ### 4) DB
 
@@ -60,7 +60,7 @@
 ### 1) AWS
 
 - 초기 개발 환경을 2주안에 빠르게 구축하기 위한 Devops 엔지니어들이 익숙한 툴 사용
-- VPC, Route 53 및 Internet Gateway 등 약 5개의 다양한 서비스 연결
+- VPC, Route 53, Internet Gateway, IAM 및 CloudWatch 총 5개의 서비스 연결
 
 ### 2) VPC 및 서브넷
 
@@ -79,30 +79,31 @@
 - 도메인 이름을 인스턴스 IP 주소와 연결하기 위해 사용
 - HTTPS 인증서 발급 시, 도메인 소유 검증에 사용
 - TLS Termination을 위해 사용
+- 결과적으로 총 3개의 목적을 위해 존재
+
+### 
 
 ## 보안 및 모니터링
 
-### 1) IAM
+### 1) 보안그룹 및 OS 방화벽
 
-- 인스턴스 접근 권한을 사용자/역할별로 제한하기 위해 사용
-- SSH, API, 서비스 접근 권한을 최소 권한 원칙으로 관리
+- 보안그룹에서 인바운드 및 아웃바운드 포트를 제어하여 공격 받을 수 있는 포트 범위 축소
+- OS 방화벽을 사용하여 서버 내부에서 추가적으로 IP별 및 프로토콜 별 접근 제한으로 보안 한층 더 강화
 
 ### 2) 모니터링
 
-- 서버 상태, 애플리케이션 성능, 로그를 실시간으로 관찰하기 위해 사용
-- CloudWatch로 CPU, 메모리, 트래픽, 에러 등을 수집 및 알람 설정
+- CloudWatch로 서버 상태 및 성능, CPU, 메모리, 트래픽, 에러 등을 수집, 알람 설정 및 시각화를 통해 장애 대응
 
 # 4. 배포 절차 설명서
 
 > 각 빅뱅배포는서비스 담당 팀원이 테스트 및 실제 서비스 배포하는 시점에 진행된다.
-> 
 
-## 1. 각 서버 개요
+### 1. 각 서버 개요
 
 
 구성 요소 | 기술 스택
 -- | --
-프론트엔드 (FE) | nextjs (정적 파일 빌드, Nginx로 서빙)
+프론트엔드 (FE) | nextjs (정적 파일 빌드)
 백엔드 (BE) | Spring Boot (JAR 실행, /api)
 AI 서버 | Python FastAPI (/ai)
 데이터베이스 (DB) | Postgresql (postgres db) – EC2 내부 로컬 DB
@@ -110,7 +111,16 @@ AI 서버 | Python FastAPI (/ai)
 
 ## 2. 도메인 및 라우팅
 
+담당자 | 사용도구 | 예상 소요시간
+-- | -- | --
+Halo | AWS, EC2 CLI | 2시간
+
+
 ### 2-1 DNS 설정
+
+1. 도메인 등록 (ex. [mine.com](http://mine.com/))
+2. 호스팅 영역 생성
+3. A 레코드 등록 (IPv4 → Elastic IP 연결)
 
 ### 2-2 Nginx 설정
 
@@ -118,27 +128,51 @@ AI 서버 | Python FastAPI (/ai)
 sudo nano /etc/nginx/sites-available/default
 ```
 
-```
+```yaml
+# 1. HTTP 요청을 HTTPS로 리다이렉트
 server {
     listen 80;
-    server_name moa.com www.moa.com;
+    server_name example.com www.example.com;
 
+    return 301 https://$host$request_uri;
+}
+
+# 2. HTTPS 요청 처리
+server {
+    listen 443 ssl;
+    server_name example.com www.example.com;
+
+    # SSL 인증서 경로
+    ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    root /var/www/html;
+    index index.html;
+
+    # 정적 파일 서빙
     location / {
-        root /var/www/html;
-        index index.html;
         try_files $uri $uri/ /index.html;
     }
 
+    # 백엔드 API 프록시
     location /api/ {
         proxy_pass http://localhost:8080/;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 
+    # AI 서버 프록시
     location /ai/ {
         proxy_pass http://localhost:5000/;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     }
 }
+
 ```
 
 ```
@@ -156,6 +190,12 @@ sudo certbot --nginx -d [example.com](http://example.com/) -d [www.example.com](
 
 ## 3. 프론트엔드 배포 (NextJs)
 
+담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
+-- | -- | -- | -- | --
+Sue | Local bash CLI | 10분 | - | 로컬에서 빌드, EC2로 업로드
+Halo | ec2 sh CLI | 5분 | 1~2분 | 배포
+
+
 ### 로컬에서 빌드
 
 ```jsx
@@ -171,16 +211,28 @@ npm run export
 scp -r out/* ubuntu@<EC2-IP주소>:/var/www/html/
 ```
 
-### 배포 방법
+### 배포
 
-1. 
+```yaml
+sudo nginx -t
+sudo systemctl reload nginx
+```
 
 ## 4. 백엔드 배포 (Spring Boot)
-### 빌드
+
+담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
+-- | -- | -- | -- | --
+Nj | Local bash CLI | 10분 | - | 로컬에서 빌드 및 EC2로 업로드
+Yujin | ec2 sh CLI | 5분 | 1~2분 | 배포
+
+
+### 로컬에서 빌드 및 EC2로 업로드
 
 ```jsx
 cd backend/
 ./gradlew clean build
+
+scp build/libs/app.jar ubuntu@<EC2-IP주소>:/home/ubuntu/
 ```
 
 ### application.yaml
@@ -193,142 +245,53 @@ spring:
     password: password
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
     database-platform: org.hibernate.dialect.MySQL8Dialect
 ```
 
-### **EC2 업로드 및 systemd 등록**
+### EC2에서 실행
 
-```jsx
-scp build/libs/app.jar ubuntu@<EC2-IP주소>:/home/ubuntu/
-```
+```yaml
+cd /home/ubuntu
+java -jar app.jar
 
-```jsx
-sudo nano /etc/systemd/system/backend.service
-```
-
-```jsx
-[Unit]
-Description=Spring Boot Backend
-After=network.target
-
-[Service]
-User=ubuntu
-ExecStart=/usr/bin/java -jar /home/ubuntu/app.jar
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
 ```
 
 ## 5. DB 배포
 
+담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
+-- | -- | -- | -- | --
+Halo | ec2 sh CLI | 5분 | - | -
+
+
 ### **설치 및 초기 설정**
 
 ```jsx
-sudo apt install mysql-server
-sudo mysql_secure_installation
+sudo apt update
+sudo apt install postgresql postgresql-contrib -y
 ```
 
 ### **DB 생성**
 
 ```jsx
-CREATE DATABASE moa_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'dev_user'@'localhost' IDENTIFIED BY 'password';
-GRANT ALL PRIVILEGES ON moa_db.* TO 'dev_user'@'localhost';
+-- 1. 데이터베이스 생성
+CREATE DATABASE mine
+WITH 
+ENCODING 'UTF8'
+LC_COLLATE='en_US.UTF-8'
+LC_CTYPE='en_US.UTF-8'
+TEMPLATE template0;
+
+-- 2. 사용자 생성
+CREATE USER dev_user WITH PASSWORD 'password';
+
+-- 3. 권한 부여
+GRANT ALL PRIVILEGES ON DATABASE mine TO dev_user;
+
+-- 4. 권한 적용
+\c mine  -- mine 데이터베이스 접속
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO dev_user;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO dev_user;
+
 ```
 
-## 6. AI 서버 배포 (FastAPI)
-
-```jsx
-from fastapi import FastAPI
-import mysql.connector
-
-app = FastAPI()
-
-@app.get("/ai/ping")
-def ping():
-    return {"status": "ok"}
-
-@app.get("/ai/log")
-def log_model_usage():
-    conn = mysql.connector.connect(
-        host="localhost",
-        user="dev_user",
-        password="password",
-        database="moa_db"
-    )
-    cursor = conn.cursor()
-    cursor.execute("INSERT INTO ai_logs (message) VALUES ('used')")
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return {"result": "logged"}
-```
-
-### **requirements.txt**
-
-```jsx
-fastapi
-uvicorn
-mysql-connector-python
-```
-
-### **배포 및 서비스 등록**
-
-```jsx
-scp -r ai-server/ ubuntu@<EC2-IP주소>:/home/ubuntu/
-cd /home/ubuntu/ai-server
-pip3 install -r requirements.txt
-```
-
-```jsx
-sudo nano /etc/systemd/system/aiservice.service
-```
-
-```jsx
-[Unit]
-Description=AI Service
-After=network.target
-
-[Service]
-User=ubuntu
-WorkingDirectory=/home/ubuntu/ai-server
-ExecStart=/usr/bin/python3 -m uvicorn app:app --host 0.0.0.0 --port 5000
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```jsx
-sudo systemctl daemon-reexec
-sudo systemctl enable aiservice
-sudo systemctl start aiservice
-```
-
-## 7. 최종 점검 체크리스트
-
-항목 | 내용
--- | --
-도메인 접속 | https://moa.com 접속 확인
-SSL | 인증서 정상 적용 및 HTTPS 리다이렉션 확인
-API 응답 | /api, /ai 경로 테스트
-DB 연동 | 백엔드 및 AI 서버 DB 접근 테스트
-로그 확인 | journalctl -u backend, aiservice, /var/log/nginx
-백업 | mysqldump 통한 정기 백업 고려
-모니터링 | CloudWatch 및 시스템 내부 로그 (/var/log/nginx) 확인
-
-
-# 5. 추가논의 사항
-
-### 1. CI/CD 계획
-
-### 2.
-
-(추가예정)
-
-### 2. (추가예정)
-
-> 📌 본 페이지는 2025년 4월 22일에 마지막으로 업데이트되었습니다.
->
