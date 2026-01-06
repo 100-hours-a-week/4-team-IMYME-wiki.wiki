@@ -24,6 +24,8 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 
 각 모드의 트래픽 성격이 다르므로, 범용 API 하나로 처리하지 않고 모드별 전용 엔드포인트를 설계하여 유지보수성과 확장성을 극대화했습니다.
 
+### 1.4. API표
+[google sheets](https://docs.google.com/spreadsheets/d/1rJQWxRfvz-8FOcsuIFUVsdjQhSy-2x8I9h03AHU-J_8/edit?gid=0#gid=0)
 
 <h2>2. Solo 모드 API 명세서 (v1.0)</h2>
 <h3>2.1. 공통 응답 구조 (Common Response)</h3>
