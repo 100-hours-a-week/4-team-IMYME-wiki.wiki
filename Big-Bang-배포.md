@@ -239,13 +239,14 @@ scp build/libs/app.jar ubuntu@<EC2-IP주소>:/home/ubuntu/
 ```jsx
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/moa_db
+    url: jdbc:postgresql://localhost:5432/mine
     username: dev_user
     password: password
   jpa:
     hibernate:
       ddl-auto: none
-    database-platform: org.hibernate.dialect.MySQL8Dialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
 ```
 
 ### 4-2.EC2에서 실행
