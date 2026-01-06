@@ -294,7 +294,7 @@ GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO dev_user;
 
 ```
 
-6. AI 서버 배포 (FastAPI)
+## 6. AI 서버 배포 (FastAPI)
 
 담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
 -- | -- | -- | -- | --
