@@ -194,7 +194,7 @@ Sue | Local bash CLI | 10분 | - | 로컬에서 빌드, EC2로 업로드
 Halo | ec2 sh CLI | 5분 | 1~2분 | 배포
 
 
-### 로컬에서 빌드
+### 3-1. 로컬에서 빌드
 
 ```jsx
 cd frontend/
@@ -203,13 +203,13 @@ npm run build
 npm run export
 ```
 
-### EC2로 업로드
+### 3-2.EC2로 업로드
 
 ```jsx
 scp -r out/* ubuntu@<EC2-IP주소>:/var/www/html/
 ```
 
-### 배포
+### 3-3.배포
 
 ```yaml
 sudo nginx -t
@@ -224,7 +224,7 @@ Nj | Local bash CLI | 10분 | - | 로컬에서 빌드 및 EC2로 업로드
 Yujin | ec2 sh CLI | 5분 | 1~2분 | 배포
 
 
-### 로컬에서 빌드 및 EC2로 업로드
+### 4-1. 로컬에서 빌드 및 EC2로 업로드
 
 ```jsx
 cd backend/
@@ -247,7 +247,7 @@ spring:
     database-platform: org.hibernate.dialect.MySQL8Dialect
 ```
 
-### EC2에서 실행
+### 4-2.EC2에서 실행
 
 ```yaml
 cd /home/ubuntu
@@ -262,14 +262,14 @@ java -jar app.jar
 Halo | ec2 sh CLI | 5분 | - | -
 
 
-### **설치 및 초기 설정**
+### 5-1. **설치 및 초기 설정**
 
 ```jsx
 sudo apt update
 sudo apt install postgresql postgresql-contrib -y
 ```
 
-### **DB 생성**
+### 5-2.**DB 생성**
 
 ```jsx
 -- 1. 데이터베이스 생성
@@ -300,7 +300,7 @@ GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO dev_user;
 Chris | Local bash CLI | 5분 | - | 로컬에서 빌드 및 EC2로 업로드,
 Halo | ec2 sh CLI | 5분 | 1~2분 | 배포
 
-### 로컬에서 빌드 및 EC2로 업로드
+### 6-1. 로컬에서 빌드 및 EC2로 업로드
 
 ```jsx
 cd fastapi_app/
@@ -312,7 +312,7 @@ scp -r fastapi_app/* ubuntu@<EC2-IP주소>:/home/ubuntu/fastapi_app/
 
 ```
 
-### **배포**
+### 6-2. **배포**
 
 ```jsx
 cd /home/ubuntu/fastapi_app
