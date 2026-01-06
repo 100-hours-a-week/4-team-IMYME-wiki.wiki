@@ -28,7 +28,8 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 <h3>2. Solo 모드 API 명세서 (v1.0)</h3>
 <h3>2.1. 공통 응답 구조 (Common Response)</h3>
 <p>모든 API 응답은 아래 형식.</p>
-<pre><code class="language-json">{
+```json
+{
   &quot;success&quot;: boolean,      // true: 성공, false: 실패
   &quot;data&quot;: object | null,   // 성공 시 데이터, 실패 시 null
   &quot;error&quot;: {               // 성공 시 null, 실패 시 에러 정보
@@ -36,7 +37,7 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
     &quot;message&quot;: string
   }
 }
-</code></pre>
+```
 <hr>
 <h3>2.2. 학습 제출 및 분석 요청 (Submit)</h3>
 <p>사용자의 음성 녹음과 학습 정보를 전송하여 분석 작업을 시작.</p>
