@@ -343,6 +343,11 @@ API 응답 | /api, /ai 경로 테스트
 DB 연동 | 백엔드 및 AI 서버 DB 접근 테스트
 모니터링 | CloudWatch 및 시스템 내부 로그 (/var/log/nginx) 확인
 
+# 5. 추가 자료
+
+### 1. 배포 플로우 차트
+<img width="2750" height="312" alt="image" src="https://github.com/user-attachments/assets/38c4a174-61be-4275-a430-bbb01f7cf4ed" />
+
 
 # 6. 추가 개선 요구 사항
 
