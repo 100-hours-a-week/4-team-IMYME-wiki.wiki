@@ -1,7 +1,7 @@
 # 말하면서 내 것으로, MINE
 
 ### 프로젝트 기간: 2025.12.22 ~ 2026.03.26 <br>
-### [서비스 바로가기](https://mine.app) | [디스콰이엇](https://disquiet.io/product/mine)
+### [서비스 바로가기]() | [디스콰이엇](https://disquiet.io/product/mine)
 <br>
 
 ##  목차
