@@ -16,7 +16,7 @@
 > - [테스트 전략](#테스트-전략)
 
 <br />
-## 1단계: 기술 스택 선정 https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BFE%5D-%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D-%EC%84%A0%EC%A0%95
+## 1단계: 기술 스택 선정 [FE - 기술 스택 Wiki](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BFE%5D-%EA%B8%B0%EC%88%A0-%EC%8A%A4%ED%83%9D-%EC%84%A0%EC%A0%95)
 <br />
 
 ## 개발 일정
