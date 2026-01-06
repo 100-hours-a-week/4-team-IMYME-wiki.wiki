@@ -346,7 +346,8 @@ DB 연동 | 백엔드 및 AI 서버 DB 접근 테스트
 # 5. 추가 자료
 
 ### 1. 배포 플로우 차트
-<img width="2750" height="312" alt="image" src="https://github.com/user-attachments/assets/38c4a174-61be-4275-a430-bbb01f7cf4ed" />
+<img width="2750" height="312" alt="image" src="https://github.com/user-attachments/assets/6f1314a6-a488-4405-bfb9-aba024cfc744" />
+
 
 
 # 6. 추가 개선 요구 사항
