@@ -49,31 +49,43 @@ MINE 프로젝트는 **Frontend / Backend / AI 가 각각 독립된 레포지토
 
 ### 브랜치 전략 
 
-| 브랜치 | 역할 설명 | 브랜치 생성 기준 | CI 트리거 |
-|------|---------------|--------------|---------|
-| `feature/*` | 기능 개발용 브랜치 | `dev` | - |
-| `dev` | 통합 개발 브랜치 | `main` | PR 시 |
-| `release/*` | 다음 버전 출시 준비 | `dev` | PR 시 |
-| `hotfix/*` | 배포 직전/후 긴급 수정 | `main` | PR 시 |
-| `main` | 배포 기준 브랜치 (항상 안정 상태) | - | PR + push |
+| 브랜치 | 역할 설명 | 브랜치 생성 기준 | CI 트리거 |비고|
+|------|---------------|--------------|---------|---------|
+| `feature/*` | 기능 개발용 브랜치 | `dev` | - | |
+| `dev` | 통합 개발 브랜치 | `main` | ✅ PR to `dev` (ex. `feature/*` → `dev`) | |
+| `release/*` | 다음 버전 출시 준비 | `dev` | ✅ PR to `release` (ex. `dev` → `release/*`)| MVP1 배포시에는 사용 X|
+| `hotfix/*` | 배포 직전/후 긴급 수정 | `main` | ✅ PR to `main` (ex. `hotfix/*` → `main`) | |
+| `main` | 배포 기준 브랜치 (항상 안정 상태) | - | ✅ PR to `main` (ex. `dev/release/*` → `main`) <br> + ✅ Push on `main` (merge 후) | |
 
 ```
 #  브랜치 흐름도 요약
 
-feature/로그인 → dev → release/1.0.0 → main
-                                       ↑
-                                    hotfix/*
+feature/로그인 → dev → (release/1.0.0) → main
+                                         ↑
+                                      hotfix/*
 ```
 #### CI 트리거 원칙
 - **PR 기반 CI를 기본 게이트로 사용**한다. (머지 전에 품질 검증)
 - `main`은 항상 배포 가능한 상태를 유지해야 하므로, **main으로 들어오는 모든 PR은 CI 통과가 필수**
 
-### CI 파이프라인 
+
+### CI 파이프라인
+#### 단계정의
+1. Build: 종속성 설치, 빌드 (ex. npm install, npm run build)
+2. Test: 유닛 및 통합 테스트 수행 (ex. npm run test)
+3. Lint : 코드 스타일 점검 (ex. eslint)
+
+| Repo | 주요 단계 (순서) | CI Trigger | 비고 |
+|------|------------------|------------|------|
+| FE (Next.js) | `checkout → install → lint(ESLint) → build` | PR to `dev`,`release`,`main` | 테스트(Jest/Vitest)는 MVP1에서 제외 |
+| BE (Spring Boot) | `checkout → setup-jdk → build & test(Gradle) → lint(Spotless/Checkstyle)` | PR to `dev`,`release`,`main` | lint 수정예정 |
+| AI (FastAPI) | `checkout → setup-python → install → lint(ruff) → test(pytest)` | PR to `dev`,`release`,`main`| lint, test 수정예정 |
 
 
-## 4. 개선점
+## 5. GitHub Actions 설정 파일 예시
 
 
+## 6. 향후 계획
 
 
-> 📌 본 페이지는 2026년 1월 5일에 마지막으로 업데이트되었습니다
+> 📌 본 페이지는 2026년 1월 6일에 마지막으로 업데이트되었습니다
