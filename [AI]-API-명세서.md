@@ -31,11 +31,11 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 
 ```json
 {
-  &quot;success&quot;: boolean,      // true: 성공, false: 실패
-  &quot;data&quot;: object | null,   // 성공 시 데이터, 실패 시 null
-  &quot;error&quot;: {               // 성공 시 null, 실패 시 에러 정보
-    &quot;code&quot;: string,
-    &quot;message&quot;: string
+  "success": boolean,      // true: 성공, false: 실패
+  "data": object | null,   // 성공 시 데이터, 실패 시 null
+  "error": {               // 성공 시 null, 실패 시 에러 정보
+    "code": string,
+    "message": string
   }
 }
 ```
