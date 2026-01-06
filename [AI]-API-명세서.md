@@ -1,4 +1,4 @@
-### 1. 설계 배경 및 목적
+## 1. 설계 배경 및 목적
 본 프로젝트의 핵심 기능인 'AI 기반 음성 분석 및 피드백'은 대용량 오디오 데이터 처리, STT(Speech-to-Text) 변환, 그리고 LLM(Large Language Model)의 추론 과정을 포함합니다. 
 
 이러한 무거운 연산 작업(Heavy Computing Tasks)을 안정적으로 서비스하기 위해 다음과 같은 이유로 표준화된 API 인터페이스를 설계했습니다.
@@ -25,7 +25,7 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 각 모드의 트래픽 성격이 다르므로, 범용 API 하나로 처리하지 않고 모드별 전용 엔드포인트를 설계하여 유지보수성과 확장성을 극대화했습니다.
 
 
-<h3>2. Solo 모드 API 명세서 (v1.0)</h3>
+<h2>2. Solo 모드 API 명세서 (v1.0)</h2>
 <h3>2.1. 공통 응답 구조 (Common Response)</h3>
 <p>모든 API 응답은 아래 형식.</p>
 
@@ -154,7 +154,7 @@ STT_FAILURE | Whisper 모델 변환 오류 | "음성을 텍스트로 변환하�
 LLM_TIMEOUT | Gemini 응답 지연 (Time over) | "AI 응답 시간이 초과되었습니다. 다시 시도해주세요."
 FILTERED_CONTENT | 부적절한 언어 감지 | "부적절한 내용이 포함되어 분석할 수 없습니다."
 
-###3. PvP 모드 API 명세서 (v1.0)
+## 3. PvP 모드 API 명세서 (v1.0)
 
 ### 3.1. 공통 응답 구조 (Common Response)
 
@@ -313,7 +313,7 @@ GAME_CANCELLED | [예외] 서버 오류로 매치 취소 | "일시적 오류로 
 
 
 <hr>
-<h3>4. Challenge 모드 API 명세서 (v1.0)</h3>
+<h2>4. Challenge 모드 API 명세서 (v1.0)</h2>
 <h3>4.1. 공통 응답 구조 (Common Response)</h3>
 <pre><code class="language-json">{
   &quot;success&quot;: boolean,
