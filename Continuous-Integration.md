@@ -65,15 +65,16 @@ feature/로그인 → dev → (release/1.0.0) → main
                                       hotfix/*
 ```
 #### CI 트리거 원칙
-- **PR 기반 CI를 기본 게이트로 사용**한다. (머지 전에 품질 검증)
-- `main`은 항상 배포 가능한 상태를 유지해야 하므로, **main으로 들어오는 모든 PR은 CI 통과가 필수**
+- CI는 **PR 이벤트(pull_request)**를 기본 트리거로 사용하며, **머지 전 품질 게이트**로 운영한다.
+- `dev`, `release/*`, `main`으로 **들어오는 PR(= base 브랜치 기준 PR)** 은 CI 통과를 머지 조건으로 한다.
+- `main` 브랜치에 **merge된 이후(push on main)** 에는 배포 준비를 위해 CI를 추가 실행한다.
 
+#### 트리거 설계 근거
+- `dev/release`는 통합 브랜치이므로, **PR 시점에만 CI를 수행**해도 머지 전 검증이 가능하며,
+  merge 후 동일 커밋에 대한 **중복 CI 실행을 방지**할 수 있다.
+- `main`은 항상 배포 가능한 상태를 유지해야 하므로, merge 후에도 CI를 실행하여 **배포 산출물(artifact) 생성/보관** 등 후속 작업을 수행한다.
 
-### CI 파이프라인
-#### 단계정의
-1. Build: 종속성 설치, 빌드 (ex. npm install, npm run build)
-2. Test: 유닛 및 통합 테스트 수행 (ex. npm run test)
-3. Lint : 코드 스타일 점검 (ex. eslint)
+### repo별 CI 파이프라인
 
 | Repo | 주요 단계 (순서) | CI Trigger | 비고 |
 |------|------------------|------------|------|
@@ -112,7 +113,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Lint (ESLint / Spotless / Checkstyle / ruff)
+      - name: Run Lint ( ESLint / Spotless / Checkstyle / ruff )
         run: npm run lint
 
       # test 존재시 실행
