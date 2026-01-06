@@ -295,3 +295,70 @@ GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO dev_user;
 
 ```
 
+6. AI 서버 배포 (FastAPI)
+
+담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
+-- | -- | -- | -- | --
+Chris | Local bash CLI | 5분 | - | 로컬에서 빌드 및 EC2로 업로드,
+Halo | ec2 sh CLI | 5분 | 1~2분 | 배포
+
+### 로컬에서 빌드 및 EC2로 업로드
+
+```jsx
+cd fastapi_app/
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+scp -r fastapi_app/* ubuntu@<EC2-IP주소>:/home/ubuntu/fastapi_app/
+
+```
+
+### **배포**
+
+```jsx
+cd /home/ubuntu/fastapi_app
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 5000
+
+```
+
+### **requirements.txt**
+```jsx
+fastapi==0.114.0
+uvicorn[standard]==0.23.2
+psycopg2-binary==2.9.8       # PostgreSQL 드라이버
+sqlalchemy==2.0.20            # ORM 사용 시
+python-dotenv==1.0.1          # 환경변수 사용 시
+```
+
+## 7. 최종 점검 체크리스트
+
+항목 | 내용
+-- | --
+도메인 접속 | https://mine.com 접속 확인
+SSL | 인증서 정상 적용 및 HTTPS 리다이렉션 확인
+API 응답 | /api, /ai 경로 테스트
+DB 연동 | 백엔드 및 AI 서버 DB 접근 테스트
+모니터링 | CloudWatch 및 시스템 내부 로그 (/var/log/nginx) 확인
+
+
+# 5. 추가논의 사항
+
+### 1. CI/CD 파이프라인 도입
+
+(추가예정)
+
+### 2. 로컬 DB에서 관리형DB(RDS 등)으로 이전
+
+(추가예정)
+
+### 3. 인프라 구조 개선
+
+(추가예정)
+
+### 
+
+> 📌 본 페이지는 2026년 1월 6일에 마지막으로 업데이트되었습니다.
