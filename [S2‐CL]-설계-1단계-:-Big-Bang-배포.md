@@ -122,7 +122,7 @@ MINE 서비스의 1차 배포는 기능 완성도보다 시장성 검증 속도�
 ## 4.1 전체 구성도
 > 1차배포 전까지는 서비스할 배포 서버에서 테스트가 이루어지므로 서비스용 서버 1개 존재
 
-<img width="632" height="554" alt="image" src="https://github.com/user-attachments/assets/f50a960a-45a7-41e1-928d-f02f6831b850"/>
+<img width="491" height="398" alt="Image" src="https://github.com/user-attachments/assets/0b488df7-331b-4b2c-a381-49ca9faa639d" />
 
 ## 4.2 AWS 인프라 구성
 
