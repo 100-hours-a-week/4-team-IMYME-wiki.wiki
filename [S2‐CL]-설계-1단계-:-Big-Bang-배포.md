@@ -46,8 +46,6 @@ t3.medium | 0.1083
 
 - 동시접속자 최대 5명 기준, 초당 2 RPS 충분히 처리 가능
     
-    ![image.png](attachment:462c62b2-9960-4331-afc1-bf612090bb22:image.png)
-    
     - 1000rps를 t2.micro 기준으로 여유있게 처리했다라는 경험 존재
         - 2rps t2.micro로 충분하다고 판단 + runpod서버에 피드백 요청 보내고 처리하는 것도 남은 998 rps로도 충분히 처리 가능하다고 판단
 
