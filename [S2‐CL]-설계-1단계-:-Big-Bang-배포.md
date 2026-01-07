@@ -16,7 +16,7 @@
 ## 1.2 MVP 트래픽 가정 (근거 포함)
 * 초기 사용자: 50명
   * 팀원 섭외 48 + 커뮤니티 유입 2(디스콰이엇 평균 조회수 100회에 전환율 2.7% 가정 근거)
-  * 전환률 출처 : https://www.twinstrata.com/conversion-rate-optimization-statistics/?utm_source=chatgpt.com, Statista, Shopify 및 Adobe Digital Economy Index
+  * 전환률 출처 : Statista, Shopify 및 Adobe Digital Economy Index
 
 * 초기 동시 접속: 2~3명
     * 동시접속 비율 4~5%
