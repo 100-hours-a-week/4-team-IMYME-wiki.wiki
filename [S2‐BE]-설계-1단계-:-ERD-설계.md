@@ -1,3 +1,8 @@
+## MINE ERD
+### [테이블 정의서](https://www.notion.so/MINE-ERD-2dcb5ab3a8c280e1bdb4f41352311690)
+
+<br>
+
 ## 🧑‍💻 회원 도메인
 
 ---
