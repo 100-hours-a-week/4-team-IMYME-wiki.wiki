@@ -22,8 +22,39 @@
 
 - 확인 사항 2.  루틴과 자기주도적 학습의 관계성 → 규칙적 자율학습 습관을 가진 사람은 자기주도학습을 진행할 확률이 높다.
 <img width="1246" height="276" alt="image" src="https://github.com/user-attachments/assets/0c546db6-7faf-4ccb-a2d9-18a2e945fa68" />
-
 https://www.researchgate.net/publication/333422083_Students%27_Study_Routines_Learning_Preferences_and_Self-regulation_Are_They_Related(규칙적인 자율 학습 습관(루틴)을 가진 학생들은 자기 조절 점수가 높았습니다) - Technology and Innovation in Learning, Teaching and Education 책의 출판사 Springer - 세계적으로 인정받는 학술 출판사
+
+나. 사용자 분류
+
+- 고정 사용자 → MAU중 우리 서비스를 루틴에 넣어서 사용하는 사용자 → MAU x 0.4 → 57
+
+- ~~간헐적 사용자 : MAU - 고정 사용자 = 85~~
+
+세계적으로 유명한 스타트업이나 신생 기업에 투자하는 금융 기관인 밴처 캐피털의 Sequoia에 따르면 → DAU = MAU x (0.1~0.2) → 14.2 → 고정사용자 57 → 이미 너무 높다고 판단 → 간헐적 사용자 배제
+![image.png](attachment:8bb45791-c4cd-49ea-9b95-fba4f1501e23:image.png)
+https://www.geckoboard.com/best-practice/kpi-examples/dau-mau-ratio/ (Paul Graham(Y Combinator 공동창업자), Josh Elman(Greylock 파트너), Andrew Chen(엔젤투자자) 같은 VC 및 스타트업 전문가들의 인용, Sequoia → **세계적으로 유명한 벤처캐피털** )
+
+다. 결론
+우리 서비스는 DAU를 고정사용자만 고려하므로 57명으로 결정
+
+### CCU(동시접속자) : 3
+
+가. 사용 장소에 따른 사용 가능 시간대 : 20~24시 (4h)
+
+- 말하면서 공부를 하는 사용자 → 공간적 제약 → 집 → 퇴근 후나 학교 끝난 시간대 → 20~24시 → 4시간
+- 까페와 같이 소음이 있는 곳은 MVP 단계에서 별도의 필터링 기능이 추가되지 않아 고려하기 어렵다고 판단
+
+나. 서비스 사용 시간 (10m)
+
+- 녹음시간 1분
+- 피드백 소요 시간 1분
+- 피드백 읽는 시간 3분
+- 피드백 이해하고 공부하는 시간 최소 5분
+
+다. CCU(동시 접속자) : 3
+
+- 57(DAU)명이 240분(4시간) 동안 10분씩 사용 → 240 : 10 = 57 : **2.3** → 오차 계산해서 +0.7 =  3 = CCU : 3
+- CCU 기준으로 부하 넣어서 인프라 얼마까지 버티는지 계산 예정
 
 
 
