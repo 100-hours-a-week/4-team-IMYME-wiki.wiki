@@ -18,7 +18,9 @@
 - 말하면서 공부하고 피드백 받는 자기주도적 학습의 루틴 속에서 우리앱을 사용할 것이다. → 루틴 → 고정된 시간대 → 고정 사용자
 - 확인 사항 1 : 실제 사람들이 공부법에 루틴을 적용하는가 → 40.8%가 적용중이다.
     
-    ![image.png](attachment:03f3fda6-6d51-46d7-9fb8-01302a498198:image.png)
+   
+<img width="562" height="96" alt="image" src="https://github.com/user-attachments/assets/10649e94-efc7-41f2-8e47-834b29607a88" />
+
     
     - https://www.ijsrp.org/research-paper-0223/ijsrp-p13405.pdf?utm_source=chatgpt.com (나는 공부루틴을 가지고 있다 : 40.8) - 논문 (IJSRP)
 
