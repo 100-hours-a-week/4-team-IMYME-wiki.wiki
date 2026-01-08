@@ -4,6 +4,7 @@
 
 - MINE : 말하기 기반 AI 학습/코칭 플랫폼
 - 말하면서 공부를 하고 피드백을 받는 자기주도적 학습 플랫폼입니다.
+- 타겟: 개발자 취준생, CS/프레임워크 학습자, 면접·발표 준비생 등 개발 관련 공부를 하고 싶은 사람들
 
 
 ## 1.2 사용자 규모
@@ -88,8 +89,11 @@
 ## 3.2 Backend (Spring Boot)
 - 메모리 측정 결과
   - 빌드 시 최대 메모리 사용량 : 약 648 MB
+    - ![image.png](https://github.com/user-attachments/assets/e4aba8f5-f965-4600-a78c-8cf7e948c481)
   - 실행 시 기본 메모리 사용량 : 약 272 MB
   - 동시 접속자 3명 부하 테스트(ab -n 180 -c 3) 시 : 약 39 MB
+    - 부하 전 ![image.png](https://github.com/user-attachments/assets/61ee4764-0892-4017-a762-1d6cc5a4001a)
+    - 부하 후![image.png](https://github.com/user-attachments/assets/46872146-ac29-4d9d-ac25-2192659e1973)
 - 최종 산정
   - 기준 메모리: 빌드 메모리
   - Backend 최종 필요 메모리 : 약 648 MB
@@ -97,11 +101,18 @@
 ## 3.3 Frontend (Next.js)
 - 메모리 측정 결과
   - 빌드 시 최대 메모리 사용량 : 약 608.45 MB
+    - ![image.png](https://github.com/user-attachments/assets/7dffe7a9-2322-43b2-b4bb-08e74541ae81)
+    - 638009344 (단위: Bytes) → 638,009,344 / 1,024 / 1,024 → 약 608.45MB
   - 실행 시 기본 메모리 사용량 : 약 58 MB
+      ![image.png](https://github.com/user-attachments/assets/7bdbdab6-0fdb-42ac-ba20-bb1e939212f6)
+
   - 동시 접속자 3명 부하 테스트(autocannon -c 3 -d 180) 시 : 약 440~460 MB 사용
+      ![image.png](https://github.com/user-attachments/assets/aa2b7d4c-3253-444b-aee7-e6a66ba4b4e2)
+
 - 최종 산정
   - 기준 메모리: 빌드 메모리
   - Frontend 최종 필요 메모리: 약 608.45 MB
+
 
 ## 3.4 AI (FastAPI)
 - 메모리 측정 결과
