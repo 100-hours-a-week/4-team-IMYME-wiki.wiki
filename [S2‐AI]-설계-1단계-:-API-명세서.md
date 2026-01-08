@@ -142,13 +142,13 @@ HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
 <h3>2.5. 비동기 작업실패</h3>
 <p>200/ status:failed</p>
 
-Fail Reason | 설명 | 사용자 안내 메시지 예시
--- | -- | --
-AUDIO_TOO_SHORT | 녹음 길이가 너무 짧음 (예: 1초 미만) | "음성 내용이 너무 짧습니다. 3초 이상 녹음해주세요."
-AUDIO_NOISY | 잡음이 심해 STT 변환 실패 | "주변 소음이 심해 인식할 수 없습니다. 조용한 곳에서 시도해주세요."
-STT_FAILURE | Whisper 모델 변환 오류 | "음성을 텍스트로 변환하는 데 실패했습니다."
-LLM_TIMEOUT | Gemini 응답 지연 (Time over) | "AI 응답 시간이 초과되었습니다. 다시 시도해주세요."
-FILTERED_CONTENT | 부적절한 언어 감지 | "부적절한 내용이 포함되어 분석할 수 없습니다."
+Fail Reason | 설명 
+-- | -- 
+AUDIO_TOO_SHORT | 녹음 길이가 너무 짧음 (예: 1초 미만) 
+AUDIO_NOISY | 잡음이 심해 STT 변환 실패 
+STT_FAILURE | Whisper 모델 변환 오류 
+LLM_TIMEOUT | Gemini 응답 지연 (Time over) 
+FILTERED_CONTENT | 부적절한 언어 감지 
 
 ## 3. PvP 모드 API 명세서 (v1.0)
 
@@ -290,13 +290,13 @@ HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
 <h3>3.5. 비동기 로직 상태</h3>
 <p>200/ status에 대한 정의</p>
 
-Status 값 | 의미 | 프론트엔드 행동 (UI)
--- | -- | --
-WAITING_OPPONENT | 나는 냈고, 상대방 제출 대기 중 | "상대방의 제출을 기다리는 중..." (로딩 유지)
-PROCESSING | 둘 다 냈고, AI 비교 분석 중 | "AI가 승자를 판독 중입니다..." (로딩 유지)
-COMPLETED | 정상 종료 (승패 나옴) | 결과 리포트 화면 표시
-OPPONENT_ESCAPED | [예외] 상대방이 제한시간 내 미제출 (Timeout) | "상대방 기권으로 승리했습니다!" 팝업 후 승리 화면
-GAME_CANCELLED | [예외] 서버 오류로 매치 취소 | "일시적 오류로 대결이 취소되었습니다." 안내
+Status 값 | 의미 
+-- | -- 
+WAITING_OPPONENT | 나는 냈고, 상대방 제출 대기 중 
+PROCESSING | 둘 다 냈고, AI 비교 분석 중 
+COMPLETED | 정상 종료 (승패 나옴) 
+OPPONENT_ESCAPED | [예외] 상대방이 제한시간 내 미제출 (Timeout) 
+GAME_CANCELLED | [예외] 서버 오류로 매치 취소 
 
 
 <hr>
@@ -430,11 +430,143 @@ HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
 <h3>4.5. 챌린지 진행 상태 및 예외</h3>
 <p>200/ status</p>
 
-Status 값 | 의미 | 프론트엔드 행동 (UI)
--- | -- | --
-CALCULATING | [22:10 ~ 22:30] 집계 및 랭킹 산정 중 | "열심히 채점 중입니다... (오픈 예정: 22:30)" 화면 표시
-COMPLETED | [22:30 ~] 집계 완료, 결과 공개 | 랭킹(Top 3) 및 내 점수/피드백 화면 표시
-NOT_PARTICIPATED | 집계는 끝났는데, 나는 참여 안 함 | 명예의 전당(Top 3)만 보여주고, 내 결과는 "참여 기록 없음" 표시
-FAILED | 내 오디오 분석 실패 (녹음 불량 등) | 명예의 전당은 보여주되, 내 결과에 "분석 실패" 사유 표시
+Status 값 | 의미 
+-- | -- 
+CALCULATING | [22:10 ~ 22:30] 집계 및 랭킹 산정 중 
+COMPLETED | [22:30 ~] 집계 완료, 결과 공개 
+NOT_PARTICIPATED | 집계는 끝났는데, 나는 참여 안 함 
+FAILED | 내 오디오 분석 실패 (녹음 불량 등) 
 
 
+<h1>5. AI 팟캐스트 생성 API 명세서 (v1.0)</h1>
+<h2>5.1. 공통 응답 구조 (Common Response)</h2>
+<p>모든 API 응답은 아래 구조를 따릅니다.</p>
+<p>JSON</p>
+<pre><code class="language-json">{
+  &quot;success&quot;: boolean,
+  &quot;data&quot;: object | null,
+  &quot;error&quot;: object | null
+}
+</code></pre>
+<hr>
+<h2>5.2. 팟캐스트 생성 요청 (Create)</h2>
+<p>사용자의 학습 기록을 바탕으로 맞춤형 팟캐스트 생성을 요청. (비동기 처리)</p>
+<ul>
+<li><strong>URL:</strong> <code>/api/v1/podcasts</code></li>
+<li><strong>Method:</strong> <code>POST</code></li>
+<li><strong>Content-Type:</strong> <code>application/json</code></li>
+</ul>
+<h3>Request Parameters (Body)</h3>
+
+Name | Type | Required | Description
+-- | -- | -- | --
+userId | String | ✅ | 사용자 ID
+cardId | Long/String | ✅ | 생성할 학습 카드의 고유 ID (PK)
+
+### Response (HTTP 202 Accepted)
+
+JSON
+
+```json
+{
+  "success": true,
+  "data": {
+    "podcastId": 501,
+    "status": "QUEUED",
+    "message": "팟캐스트 생성이 시작되었습니다. 잠시만 기다려주세요."
+  },
+  "error": null
+}
+```
+
+---
+
+## 5.3. 팟캐스트 생성 상태 및 결과 조회 (Polling)
+
+`podcastId`를 통해 생성 진행률을 확인하고, 완료 시 재생 URL과 대본을 받음.
+
+- **URL:** `/api/v1/podcasts/{podcastId}`
+- **Method:** `GET`
+- **Content-Type:** `application/json`
+- **Query Params:** `?userId={myId}` (본인 확인용)
+
+### Response (HTTP 200 OK)
+
+### Scenario A: 생성 중 (Generating)
+
+JSON
+
+```json
+{
+  "success": true,
+  "data": {
+    "podcastId": 501,
+    "status": "SCRIPTING", // or "TTS_PROCESSING"
+    "progress": 50,        // (Optional) 진행률 % 표시용
+    "result": null
+  },
+  "error": null
+}
+```
+
+### Scenario B: 생성 완료 (Completed)
+
+JSON
+
+```json
+{
+  "success": true,
+  "data": {
+    "podcastId": 501,
+    "status": "COMPLETED",
+    "progress": 100,
+    "result": {
+      "title": "5월 20일, Docker 완전 정복하기",
+      "audioUrl": "https://s3.ap-northeast-2.amazonaws.com/bucket/podcast_501.mp3",
+      "durationSec": 185,  // 3분 5초
+      "topics": ["Docker", "Container", "Layer"], // 다룬 주제 태그
+      
+      // 플레이어 자막용 스크립트
+      "script": [
+        {"time": "00:00", "speaker": "Host A", "text": "안녕하세요! 오늘의 개발 공부를 정리해 드리는 AI 팟캐스트입니다."},
+        {"time": "00:05", "speaker": "Host B", "text": "오늘 사용자님은 Docker의 Layer 개념을 조금 헷갈려 하셨더라고요."}
+      ]
+    }
+  },
+  "error": null
+}
+```
+
+---
+
+## **5.4. 예외 상황 및 오류 코드**
+
+단일 카드 처리에 특화된 에러 코드.
+
+<p><strong>POST 요청 (생성 시)</strong></p>
+
+HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
+-- | -- | -- | --
+400 | MISSING_CARD_ID | cardId가 비어있음 | "잘못된 요청입니다. 카드 정보가 없습니다."
+403 | ACCESS_DENIED | 본인의 카드가 아닌 cardId를 요청함 | "권한이 없는 카드입니다."
+404 | CARD_NOT_FOUND | cardId에 해당하는 카드가 DB에 없음 | "존재하지 않거나 삭제된 카드입니다."
+409 | DUPLICATE_REQUEST | 이미 해당 카드로 생성된(혹은 생성 중인) 팟캐스트가 있음 | (선택사항) 기존에 생성된 팟캐스트 ID를 반환하거나 재생성 안내
+
+<p><strong>GET 요청 (조회 시)</strong></p>
+
+HTTP Code | Error Code | 발생 상황 | 해결 가이드
+-- | -- | -- | --
+404 | PODCAST_NOT_FOUND | 잘못된 팟캐스트 ID | "파일을 찾을 수 없습니다."
+500 | GENERATION_FAILED | AI 모델 오류로 생성 실패 | "생성에 실패했습니다. 잠시 후 다시 시도해주세요."
+
+<h2>5.5. 비동기 로직 상태 (Status Flow)</h2>
+<p>서버 내부에서 처리되는 단계별 상태값 정의.</p>
+
+Status 값 | 의미
+-- | --
+QUEUED | 요청이 접수되어 대기열에 들어감
+ANALYZING | 학습 데이터를 수집하고 분석 중
+SCRIPTING | LLM이 대본을 작성 중
+TTS_PROCESSING | 텍스트를 오디오로 변환 중 (가장 오래 걸림)
+COMPLETED | 생성 완료 (MP3 업로드 끝)
+FAILED | 시스템 오류로 생성 실패
