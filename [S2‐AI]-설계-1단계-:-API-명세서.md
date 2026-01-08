@@ -526,12 +526,6 @@ JSON
       "audioUrl": "https://s3.ap-northeast-2.amazonaws.com/bucket/podcast_501.mp3",
       "durationSec": 185,  // 3분 5초
       "topics": ["Docker", "Container", "Layer"], // 다룬 주제 태그
-      
-      // 플레이어 자막용 스크립트
-      "script": [
-        {"time": "00:00", "speaker": "Host A", "text": "안녕하세요! 오늘의 개발 공부를 정리해 드리는 AI 팟캐스트입니다."},
-        {"time": "00:05", "speaker": "Host B", "text": "오늘 사용자님은 Docker의 Layer 개념을 조금 헷갈려 하셨더라고요."}
-      ]
     }
   },
   "error": null
