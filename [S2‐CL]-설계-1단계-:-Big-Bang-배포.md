@@ -131,7 +131,7 @@
   - [참고:server-resource-allocation-best-practices](https://moss.sh/server-management/server-resource-allocation-best-practices/)
 - 결론 : MVP1 환경에서 약 2.1GB의 메모리가 필요하므로, 최소 3GB 이상의 메모리를 제공하는 인스턴스를 사용하는 것이 적절하다고 판단
 
-# 4. 클라우드 플랫폼 및 인스턴스 선택
+# 4. 클라우드
 ## 4.1 클라우드 사용이유
 MINE 서비스의 1차 배포는 기능 완성도보다 시장성 검증 속도가 중요한 MVP 단계이므로,
 이에 따라 인프라는 빠른 구축, 낮은 초기 비용, 구조 변경의 용이성을 우선 고려
