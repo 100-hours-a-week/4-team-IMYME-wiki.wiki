@@ -1,5 +1,6 @@
 ## MINE ERD
 ### [테이블 정의서](https://www.notion.so/MINE-ERD-2dcb5ab3a8c280e1bdb4f41352311690)
+### [ERD CLOUD](https://www.erdcloud.com/d/nGvAdeciuc4X2SszK)
 
 <br>
 
