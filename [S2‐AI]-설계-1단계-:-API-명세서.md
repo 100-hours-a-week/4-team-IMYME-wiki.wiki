@@ -441,12 +441,13 @@ FAILED | 내 오디오 분석 실패 (녹음 불량 등)
 <h2>5. AI 팟캐스트 생성 API 명세서 (v1.0)</h2>
 <h3>5.1. 공통 응답 구조 (Common Response)</h3>
 <p>모든 API 응답은 아래 구조를 따릅니다.</p>
-<p>JSON</p>
-<pre><code class="language-json">{
-  &quot;success&quot;: boolean,
-  &quot;data&quot;: object | null,
-  &quot;error&quot;: object | null
+```json
+{
+  "success": boolean,
+  "data": object | null,
+  "error": object | null
 }
+```
 </code></pre>
 <hr>
 <h3>5.2. 팟캐스트 생성 요청 (Create)</h3>
