@@ -502,7 +502,6 @@ JSON
   "data": {
     "podcastId": 501,
     "status": "SCRIPTING", // or "TTS_PROCESSING"
-    "progress": 50,        // (Optional) 진행률 % 표시용
     "result": null
   },
   "error": null
