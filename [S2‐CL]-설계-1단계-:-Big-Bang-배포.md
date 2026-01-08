@@ -21,8 +21,7 @@
    
 <img width="562" height="96" alt="image" src="https://github.com/user-attachments/assets/10649e94-efc7-41f2-8e47-834b29607a88" />
 
-    
-    - https://www.ijsrp.org/research-paper-0223/ijsrp-p13405.pdf?utm_source=chatgpt.com (나는 공부루틴을 가지고 있다 : 40.8) - 논문 (IJSRP)
+ - https://www.ijsrp.org/research-paper-0223/ijsrp-p13405.pdf?utm_source=chatgpt.com (나는 공부루틴을 가지고 있다 : 40.8) - 논문 (IJSRP)
 
 
 
