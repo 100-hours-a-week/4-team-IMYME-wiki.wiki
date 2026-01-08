@@ -29,15 +29,7 @@
 https://www.researchgate.net/publication/333422083_Students%27_Study_Routines_Learning_Preferences_and_Self-regulation_Are_They_Related(규칙적인 자율 학습 습관(루틴)을 가진 학생들은 자기 조절 점수가 높았습니다) - Technology and Innovation in Learning, Teaching and Education 책의 출판사 Springer - 세계적으로 인정받는 학술 출판사
 
 나. 사용자 분류
-
 - 고정 사용자 → MAU중 우리 서비스를 루틴에 넣어서 사용하는 사용자 → MAU x 0.4 → 57
-
-- ~~간헐적 사용자 : MAU - 고정 사용자 = 85~~
-세계적으로 유명한 스타트업이나 신생 기업에 투자하는 금융 기관인 밴처 캐피털의 Sequoia에 따르면 → DAU = MAU x (0.1~0.2) → 14.2 → 고정사용자 57 → 이미 너무 높다고 판단 → 간헐적 사용자 배제
-
-![image.png](attachment:8bb45791-c4cd-49ea-9b95-fba4f1501e23:image.png)
-
-https://www.geckoboard.com/best-practice/kpi-examples/dau-mau-ratio/ (Paul Graham(Y Combinator 공동창업자), Josh Elman(Greylock 파트너), Andrew Chen(엔젤투자자) 같은 VC 및 스타트업 전문가들의 인용, Sequoia → **세계적으로 유명한 벤처캐피털** )
 
 다. 결론
 우리 서비스는 DAU를 고정사용자만 고려하므로 57명으로 결정
