@@ -16,13 +16,13 @@
 가. 사용자 파악
 - 말하면서 공부하고 피드백 받는 자기주도적 학습의 루틴 속에서 우리앱을 사용할 것이다. → 루틴 → 고정된 시간대 → 고정 사용자
 
-- 확인 사항 1 : 실제 사람들이 공부법에 루틴을 적용하는가 → 40.8%가 적용중이다.   
+- 확인 필요 사항 1 : 실제 사람들이 공부법에 루틴을 적용하는가 → 40.8%가 적용중이다.   
 
 <img width="562" height="96" alt="image" src="https://github.com/user-attachments/assets/10649e94-efc7-41f2-8e47-834b29607a88" />
 
 - https://www.ijsrp.org/research-paper-0223/ijsrp-p13405.pdf?utm_source=chatgpt.com (나는 공부루틴을 가지고 있다 : 40.8) - 논문 (IJSRP)
 
-- 확인 사항 2.  루틴과 자기주도적 학습의 관계성 → 규칙적 자율학습 습관을 가진 사람은 자기주도학습을 진행할 확률이 높다.
+- 확인 필요 사항 2.  루틴과 자기주도적 학습의 관계성 → 규칙적 자율학습 습관을 가진 사람은 자기주도학습을 진행할 확률이 높다.
 
 <img width="1246" height="276" alt="image" src="https://github.com/user-attachments/assets/0c546db6-7faf-4ccb-a2d9-18a2e945fa68" />
 
