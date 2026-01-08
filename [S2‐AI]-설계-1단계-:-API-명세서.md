@@ -438,8 +438,8 @@ NOT_PARTICIPATED | 집계는 끝났는데, 나는 참여 안 함
 FAILED | 내 오디오 분석 실패 (녹음 불량 등) 
 
 
-<h1>5. AI 팟캐스트 생성 API 명세서 (v1.0)</h1>
-<h2>5.1. 공통 응답 구조 (Common Response)</h2>
+<h2>5. AI 팟캐스트 생성 API 명세서 (v1.0)</h2>
+<h3>5.1. 공통 응답 구조 (Common Response)</h3>
 <p>모든 API 응답은 아래 구조를 따릅니다.</p>
 <p>JSON</p>
 <pre><code class="language-json">{
@@ -449,7 +449,7 @@ FAILED | 내 오디오 분석 실패 (녹음 불량 등)
 }
 </code></pre>
 <hr>
-<h2>5.2. 팟캐스트 생성 요청 (Create)</h2>
+<h3>5.2. 팟캐스트 생성 요청 (Create)</h3>
 <p>사용자의 학습 기록을 바탕으로 맞춤형 팟캐스트 생성을 요청. (비동기 처리)</p>
 <ul>
 <li><strong>URL:</strong> <code>/api/v1/podcasts</code></li>
@@ -481,7 +481,7 @@ JSON
 
 ---
 
-## 5.3. 팟캐스트 생성 상태 및 결과 조회 (Polling)
+### 5.3. 팟캐스트 생성 상태 및 결과 조회 (Polling)
 
 `podcastId`를 통해 생성 진행률을 확인하고, 완료 시 재생 URL과 대본을 받음.
 
@@ -539,7 +539,7 @@ JSON
 
 ---
 
-## **5.4. 예외 상황 및 오류 코드**
+### **5.4. 예외 상황 및 오류 코드**
 
 단일 카드 처리에 특화된 에러 코드.
 
@@ -559,7 +559,7 @@ HTTP Code | Error Code | 발생 상황 | 해결 가이드
 404 | PODCAST_NOT_FOUND | 잘못된 팟캐스트 ID | "파일을 찾을 수 없습니다."
 500 | GENERATION_FAILED | AI 모델 오류로 생성 실패 | "생성에 실패했습니다. 잠시 후 다시 시도해주세요."
 
-<h2>5.5. 비동기 로직 상태 (Status Flow)</h2>
+<h3>5.5. 비동기 로직 상태 (Status Flow)</h3>
 <p>서버 내부에서 처리되는 단계별 상태값 정의.</p>
 
 Status 값 | 의미
