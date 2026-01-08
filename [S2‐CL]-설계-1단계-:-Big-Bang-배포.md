@@ -6,12 +6,17 @@
 
 ## 1.2 서비스 MVP1의 목표
 
-본 서비스는 초기 단계로, 실제 사용자 반응과 시장성을 아직 예측하기 어렵다.
+초기 단계로, 실제 사용자 반응과 시장성을 아직 예측하기 어렵다.
 따라서 MVP1의 1차 목표는 완성도 높은 확장 구조를 갖추는 것이 아니라,
 핵심 기능을 빠르게 배포하여 실제 사용 환경에서 시장성과 사용성을 검증하는 것이다.
 
-또한 내부 가설(사용 흐름, 학습 방식, AI 피드백 효과 등)을 실제 사용자 행동을 통해 확인하고,
-이를 기반으로 기능 개선 및 이후 아키텍처 확장 여부를 판단하기 위한 기초 데이터를 확보하는 것을 목표로 한다.
+또한 실제 사용자가 서비스를 어떻게 사용하는지, 말하면서 학습하는 방식이 자연스럽게 이어지는지,
+그리고 AI 피드백이 학습에 도움이 되는지를 직접 사용자 행동을 통해 확인하는 것을 목표로 한다.
+
+이를 통해 현재 기능들이 의도한 방향대로 사용되고 있는지를 검증하고,
+수집된 데이터를 바탕으로
+어떤 기능을 개선해야 할지,
+이후 단계에서 아키텍처를 확장할 필요가 있는지를 판단하기 위한 기초 데이터를 확보하는 것을 목표로 한다.
 
 이를 위해 MVP1 단계에서는
 - 운영 복잡도를 최소화
@@ -33,17 +38,17 @@
 1) 사용자 파악
   - 말하면서 공부하고 피드백 받는 자기주도적 학습의 루틴 속에서 우리앱을 사용할 것이다. → 루틴 → 고정된 시간대 → 고정 사용자
 
-  - 확인 필요 사항 1 : 실제 사람들이 공부법에 루틴을 적용하는가 → 40.8%가 적용중이다.   
+  - 확인 필요 사항 1 : 실제 사람들이 공부법에 루틴을 적용하는가? → 40.8%가 적용중이다.   
 
   <img width="562" height="96" alt="image" src="https://github.com/user-attachments/assets/10649e94-efc7-41f2-8e47-834b29607a88" />
 
-  - https://www.ijsrp.org/research-paper-0223/ijsrp-p13405.pdf?utm_source=chatgpt.com (나는 공부루틴을 가지고 있다 : 40.8) - 논문 (IJSRP)
+  - [참고: 논문 (IJSRP)](https://www.ijsrp.org/research-paper-0223/ijsrp-p13405.pdf)
 
   - 확인 필요 사항 2.  루틴과 자기주도적 학습의 관계성 → 규칙적 자율학습 습관을 가진 사람은 자기주도학습을 진행할 확률이 높다.
 
   <img width="1246" height="276" alt="image" src="https://github.com/user-attachments/assets/0c546db6-7faf-4ccb-a2d9-18a2e945fa68" />
 
-https://www.researchgate.net/publication/333422083_Students%27_Study_Routines_Learning_Preferences_and_Self-regulation_Are_They_Related(규칙적인 자율 학습 습관(루틴)을 가진 학생들은 자기 조절 점수가 높았습니다) - Technology and Innovation in Learning, Teaching and Education 책의 출판사 Springer - 세계적으로 인정받는 학술 출판사
+  - [참고: Technology and Innovation in Learning, Teaching and Education 책의 출판사 Springer - 세계적으로 인정받는 학술 출판사 ](https://www.researchgate.net/publication/333422083_Students%27_Study_Routines_Learning_Preferences_and_Self-regulation_Are_They_Related)
 
 2) 사용자 분류
 - 고정 사용자 → MAU중 우리 서비스를 루틴에 넣어서 사용하는 사용자 → MAU x 0.4 → 57
@@ -127,10 +132,10 @@ https://www.researchgate.net/publication/333422083_Students%27_Study_Routines_Le
 
 ## 3.5 Database (PostgreSQL)
 - 메모리 측정 결과
-  - 실행 시 기본 메모리 사용량 : 약 19 MiB
+  - 실행 시 기본 메모리 사용량 : 약 19 MB
 
 - 최종 산정
-  - DB 최종 필요 메모리: 약 19 MiB
+  - DB 최종 필요 메모리: 약 19 MB
 
 ## 3.6 메모리 산정 요약
 | 구성 요소 | 메모리 사용량(측정값 반올림) |
@@ -184,11 +189,11 @@ GCP | N1 | 1 | 3.75 | 0.04 | 31.66 | 0
 
 
 # 5. 시스템 아키텍처
-## 4.1 전체 구성도
+## 5.1 전체 구성도
 <img width="491" height="398" alt="Image" src="https://github.com/user-attachments/assets/0b488df7-331b-4b2c-a381-49ca9faa639d" />
 
-## 4.2 인프라 구성요소
-### 4.2.1 네트워크 구성
+## 5.2 인프라 구성요소
+### 5.2.1 네트워크 구성
 #### Public Subnet 
 
 아래와 같은 이유로 Public Subnet에 배치
@@ -210,7 +215,7 @@ GCP | N1 | 1 | 3.75 | 0.04 | 31.66 | 0
 - 추가 보안 조치
   - 비밀번호 기반 로그인 대신 SSH 키 기반 인증 사용
 
-### 4.2.2 웹 서버 구성
+### 5.2.2 웹 서버 구성
 
 #### Nginx
 - 웹 서버 선택 배경
@@ -242,8 +247,20 @@ GCP | N1 | 1 | 3.75 | 0.04 | 31.66 | 0
 - 팀의 숙련도
   - 팀 내 사용 경험이 있는 웹 서버로, 설정 오류 및 배포 장애 가능성을 줄이고 빠른 문제 대응이 가능
 
-# 6. 배포 절차
-> 각 빅뱅배포는서비스 담당 팀원이 테스트 및 실제 서비스 배포하는 시점에 진행된다.
+# 6. 배포 프로세스 설계
+## 6.1 배포 흐름요약
+
+## 6.2 배포 일정
+### 6.2.1 배포 주기 및 시간대
+
+
+## 6.3 배포 절차
+- 배포 전 사전 준비
+- 배포중
+- 배포 완료 확인 - 테스트
+
+
+
 
 ### 1. 각 서버 개요
 
@@ -492,7 +509,7 @@ DB 연동 | 백엔드 및 AI 서버 DB 접근 테스트
 모니터링 | CloudWatch 및 시스템 내부 로그 (/var/log/nginx) 확인
 
 
-# 6. 추가논의 사항
+# 7. 추가논의 사항
 
 ### 1. CI/CD 파이프라인 도입
 
