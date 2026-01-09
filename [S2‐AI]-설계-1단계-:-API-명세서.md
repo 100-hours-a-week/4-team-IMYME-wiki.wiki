@@ -36,9 +36,14 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 </ol>
 <hr>
 <h3>2.2. 공통 응답 구조</h3>
-<p>JSON</p>
-<p><code>{   &quot;success&quot;: boolean,   &quot;data&quot;: object | null,   &quot;error&quot;: object | null }</code></p>
-<hr>
+```json
+{
+  "success": boolean,
+  "data": object | null,
+  "error": object | null
+}
+```
+
 <h3>2.3. [Step 1] 음성 텍스트 변환 (Sync)</h3>
 <p>빠른 수정을 위해 이 단계는 **동기(200 OK)**로 처리.</p>
 <ul>
