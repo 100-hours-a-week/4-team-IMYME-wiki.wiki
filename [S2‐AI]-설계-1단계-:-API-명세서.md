@@ -594,7 +594,7 @@ HTTP Code | Error Code | 발생 상황
 <h3>4.7. 챌린지 진행 상태 (Status Lifecycle)</h3>
 
 Status | 시간대 | 의미 
--- | -- | -- | --
+-- | -- | -- 
 OPEN | 22:00 ~ 22:10 | 제출 가능 시간 
 CALCULATING | 22:10 ~ 22:30 | 제출 마감, 집계 중 
 COMPLETED | 22:30 ~ | 집계 완료, 결과 공개 
