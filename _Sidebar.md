@@ -1,7 +1,7 @@
 # Main Page
 
 ## Overview
-* 서비스 이름: 빌리지
+* 서비스 이름: MINE
 * 기간: 2025.12.22 ~ present
 
 ## Main Page
