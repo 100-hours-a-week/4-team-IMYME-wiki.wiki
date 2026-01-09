@@ -204,7 +204,7 @@ TEXT_TOO_SHORT | 텍스트가 너무 짧음 (예: "음...") | "내용이 너무 
 FILTERED_CONTENT | 부적절한 단어 포함 | "부적절한 내용이 감지되었습니다."
 LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습니다. 다시 시도해주세요."
 
-## 3.PvP 모드 API 명세서 (v3.0 - Preview & Fairness)
+## 3.PvP 모드 API 명세서 (v1.01)
 
 ### 3.1. 아키텍처 및 프로세스 흐름
 
@@ -399,15 +399,19 @@ PROCESSING | Count == 2 | 두 번째 제출 도착 시. 두 텍스트를 합쳐 
 COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 OPPONENT_ESCAPED | Timeout | 상대방 미제출 시 부전승 처리.
 
+## 4.Challenge 모드 API 명세서 (v1.01)
 
-<!-- notionvc: ef625514-04a0-4147-9891-f0e11990bbc2 -->
+### 4.1. 아키텍처 흐름 (Architecture Flow)
 
+대용량 트래픽 처리를 위해 **[STT 변환]**과 **[데이터 제출]**을 분리.
 
+1. **[Step 1] STT 변환 (Sync):** 오디오 전송 → 텍스트 반환 (사용자 확인용).
+2. **[Step 2] 챌린지 제출 (Async):** 확정된 텍스트 전송 → **제출 완료 (202 Accepted)**.
+3. **[Step 3] 결과 발표 (Batch):** 마감(22:30) 후 일괄 집계된 랭킹 조회.
 
+---
 
-
-<h2>4. Challenge 모드 API 명세서 (v1.0)</h2>
-<h3>4.1. 공통 응답 구조 (Common Response)</h3>
+### 4.2. 공통 응답 구조
 
 ```json
 {
@@ -418,22 +422,54 @@ OPPONENT_ESCAPED | Timeout | 상대방 미제출 시 부전승 처리.
 ```
 
 
-<hr>
-<h3>4.2. 챌린지 제출 (Submit)</h3>
-<p>매일 정해진 시간(예: 22:00~22:10) 내에 특정 챌린지에 도전.</p>
-<ul>
-<li><strong>URL:</strong> <code>/api/v1/challenge/submit</code></li>
-<li><strong>Method:</strong> <code>POST</code></li>
-<li><strong>Content-Type:</strong> <code>multipart/form-data</code></li>
-</ul>
+
+### 4.3. [Step 1] 음성 텍스트 변환 (Preview)
+
+오디오를 텍스트로 변환
+
+- **URL:** `/api/v1/challenge/stt`
+- **Method:** `POST`
+- **Content-Type:** `multipart/form-data`
+
 <p><strong>Request Parameters (Body)</strong></p>
 
 Name | Type | Required | Description
 -- | -- | -- | --
-challengeId | String | ✅ | 챌린지 회차 ID (예: "20240105_earth")
-userId | String | ✅ | 사용자 ID
-userRecord | File | ✅ | 음성 녹음 파일
+userRecord | File | ✅ | 사용자의 음성 녹음 파일
+challengeId | String | ✅ | 챌린지 ID (로그용)
 
+**Response (HTTP 200 OK)**
+
+```json
+{
+  "success": true,
+  "data": {
+    "text": "프로세스는 실행 중인 프로그램입니다." // 사용자 확인용 텍스트
+  },
+  "error": null
+}
+```
+
+---
+
+### 4.4. [Step 2] 챌린지 제출 (Submit)
+
+사용자의 음성 텍스트를 최종 제출.
+
+- **URL:** `/api/v1/challenge/submit`
+- **Method:** `POST`
+- **Content-Type:** `application/json`
+
+**Request Parameters (Body)**
+
+<p>서명(<code>signature</code>) 필드가 삭제되었습니다.</p>
+
+Name | Type | Required | Description
+-- | -- | -- | --
+challengeId | String | ✅ | 챌린지 회차 ID
+userId | String | ✅ | 사용자 ID
+userText | String | ✅ | Step 1에서 변환된 텍스트 (최종 답안)
+criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 
 **Response (HTTP 202 Accepted)**
 
@@ -442,25 +478,22 @@ userRecord | File | ✅ | 음성 녹음 파일
   "success": true,
   "data": {
     "challengeId": "20240105_earth",
-    "status": "UPLOADED",
+    "status": "SUBMITTED",
     "message": "제출되었습니다. 22:30에 결과가 공개됩니다."
   },
   "error": null
 }
 ```
+### 4.5. [Step 3] 챌린지 결과 및 랭킹 조회 (Result)
 
----
-
-### 4.3. 챌린지 결과 및 랭킹 조회 (Ranking)
-
-집계 시간(22:30) 이후, 전체 순위(명예의 전당)와 나의 분석 결과를 조회.
+집계 시간(22:30) 이후, 랭킹을 조회합니다. **1등과 나머지(2,3등)의 데이터 구조가 다름!**
 
 - **URL:** `/api/v1/challenge/result/{challengeId}`
 - **Method:** `GET`
-- **Content-Type:** `application/json`
-- **Query Params:** `?userId={myId}` (내 등수를 찾기 위함)
+- **Query Params:** `?userId={myId}`
 
 **Response (HTTP 200 OK)**
+
 **Scenario A: 집계 중 (Calculating) - 22:10 ~ 22:30**
 
 ```json
@@ -468,7 +501,8 @@ userRecord | File | ✅ | 음성 녹음 파일
   "success": true,
   "data": {
     "challengeId": "20260105_process",
-    "status": "CALCULATING", // 아직 결과 안 나옴
+    "status": "CALCULATING",
+    "message": "채점 중입니다. (22:30 공개 예정)",
     "topRanker": null,
     "my_result": null
   },
@@ -485,103 +519,48 @@ userRecord | File | ✅ | 음성 녹음 파일
     "challengeId": "20260105_process",
     "status": "COMPLETED",
     
-    // [명예의 전당] 1위 ~ 3위 정보
+    // [명예의 전당] 1위 ~ 3위
     "topRanker": [
       {
         "rank": 1,
-        "userId": "AI마스터",
+        "userId": "AI마스터", // 닉네임
         "score": 98,
-        "stt_summary": "프로세스의 정의와 해결책을 완벽히 설명함" // 1등이 무슨 말 했는지 요약
+        // [1등 특전] 전체 텍스트와 코멘트 공개 (모범 답안 역할)
+        "text": "프로세스는 실행 중인 프로그램이며, PCB를 통해 문맥 교환이 이루어집니다...", 
+        "ai_comment": "군더더기 없는 완벽한 정의입니다."
       },
-      { "rank": 2, "userId": "스피킹고수", "score": 95, "stt_summary": "..." },
-      { "rank": 3, "userId": "도전왕", "score": 92, "stt_summary": "..." }
+      { 
+        "rank": 2, 
+        "userId": "스피킹고수", 
+        "score": 95
+        // 2등은 텍스트/코멘트 없음 (null 또는 필드 생략)
+      },
+      { 
+        "rank": 3, 
+        "userId": "도전왕", 
+        "score": 92
+        // 3등은 텍스트/코멘트 없음
+      }
     ],
 
     // [나의 결과]
     "my_result": {
       "rank": 154,
       "score": 75,
+      "percentile": 15, // 상위 15%
+      "text": "프로세스는 실행 중인 프로그램입니다.", // 내가 제출한 텍스트
       
       // 상세 피드백
-      "feedback": "---\n### [평가 기준]\n**주제**: 프로세스 (Process)\n**필수 포함 키워드**:\n1. **실행 중인 프로그램**: 가장 기본이 되는 정의.\n2. **메모리 적재**: 프로그램이 프로세스가 되기 위한 물리적 위치 변화.\n3. **PCB (프로세스 제어 블록)**: 운영체제가 프로세스를 관리하는 핵심 데이터 구조.\n4. **문맥 교환 (Context Switching)**: CPU를 다른 프로세스로 넘겨주는 과정.\n5. **독립적 메모리 공간 (Code, Data, Stack, Heap)**: 스레드와 구분되는 프로세스만의 가장 큰 특징(자원 할당).\n\n---\n### [피드백] (미싱 링크 헌터 스타일)\n\n0. **요약**: \"정적인 프로그램이 동적인 프로세스로 변환되는 과정과, 이를 관리하는 PCB의 역할까지 논리적인 흐름으로 잘 설명해 주셨습니다.\"\n\n1. **키워드 체크 (40점 구간)**:\n   - 위 [평가 기준]과 대조해 보겠습니다. '실행 중인 프로그램', '메모리 적재', 'PCB', '문맥 교환'까지 아주 잘 짚어내셨습니다.\n   - 하지만 핵심 키워드 5개 중 **'[독립적 메모리 공간 (Code, Data, Stack, Heap)]'**에 대한 언급이 빠져서 **20점**이 감점되었습니다. 프로세스가 운영체제로부터 구체적으로 '무엇'을 할당받는지 설명하지 않으면, 스레드(Thread)와의 차이점을 설명할 때 막히게 됩니다.\n\n2. **팩트 체크 (30점 구간 - 감점형)**:\n   - 팩트 오류는 없습니다. 특히 \"하드디스크의 정적인 코드가 메모리에 적재되어 CPU 할당 가능 상태가 된다\"는 설명은 아주 정확합니다.\n\n3. **이해도 체크 (30점 구간 - 파인만)**:\n   - PCB와 문맥 교환의 인과관계를 본인의 언어로 자연스럽게 연결하셨기에 이해도 점수는 **30점 만점**입니다.\n\n4. **소크라테스 질문 (Plus Alpha - 전략적 배치)**:\n   - 방금 놓치신 키워드가 **'독립적 메모리 공간(Code, Data, Stack, Heap)'**인데요, 왜 운영체제는 프로세스마다 이 공간을 **'독립적'**으로 할당할까요?\n   - 만약 프로세스끼리 메모리 공간을 공유한다면 어떤 치명적인 문제가 발생할지 상상해 보시겠습니까? (이 질문에 답할 수 있어야 프로세스의 '안정성'을 이해하게 됩니다.)\n\n5. **동료 학습자 비교 (강점 분석 모드)**:\n   - **승부처 발견 (Winning Point)**: 동료 학습자는 정의와 구성 요소를 나열하는 데 그쳤지만, 회원님은 **'PCB가 왜 필요한지(Why)'**에 대한 인과관계를 훨씬 명확하게 설명했습니다.\n   - **구체적 비교 분석 (Evidence)**: 상대방은 \"PCB에 상태를 저장하며...\"라고 기능만 서술했지만, 회원님은 \"PCB에는... 중요한 정보가 담겨 있는데, **나중에 문맥 교환이 일어날 때 현재 상태를 저장하기 위해 반드시 필요합니다**\"라고 *목적과 수단*을 완벽하게 연결했습니다.\n   - **가치 부여 (Value Assertion)**: 단순히 \"무엇이다\"라고 아는 것과 \"왜 필요하다\"를 아는 것은 천지 차이입니다. 흐름을 꿰뚫는 논리력(Logic) 면에서는 회원님의 설명이 훨씬 설득력 있고 이해하기 쉽습니다. 이 부분은 완벽한 승리(Perfect Win)입니다!"
+      "feedback": {
+        "summarize": "정의에 대해서만 설명함.",
+        "keyword": ["온실가스", "탄소중립"], 
+        "facts": "오개념 없음",
+        "understanding": "기본 숙지함",
+        
+        // ★ 1등과의 비교 피드백 (Personalized)
+        "personalized": "1위 유저는 'PCB'와 '문맥 교환'의 관계까지 설명했습니다. 회원님도 구조적인 특징을 더하면 더 높은 점수가 가능합니다."
+      }
     }
-  },
-  "error": null
-}
-```
-<h3>4.4. 예외상황과 오류코드</h3>
-<p><code>POST</code>요청</p>
-<p><strong>상황:</strong> 정해진 제출 시간(예: 22:00 ~ 22:10) 외에 접근하거나, 중복 제출을 시도할 때 발생하는 에러.</p>
-
-HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드 (Front Action)
--- | -- | -- | --
-400 | INVALID_PARAMETER | challengeId 누락 또는 파일 없음 | 필수 파라미터 확인
-403 | SUBMISSION_CLOSED | [핵심] 마감 시간(22:10) 이후 제출 시도 | "제출 시간이 마감되었습니다." 안내 (가장 빈번함)
-403 | SUBMISSION_NOT_OPEN | 시작 시간(22:00) 이전에 제출 시도 | "아직 챌린지 시작 전입니다." 안내
-404 | CHALLENGE_NOT_FOUND | challengeId가 유효하지 않음 | "존재하지 않는 챌린지입니다." 안내
-409 | ALREADY_SUBMITTED | 이미 제출했는데 다시 제출 시도 (중복 방지) | "이미 제출하셨습니다. 결과를 기다려주세요."
-413 | FILE_TOO_LARGE | 오디오 용량 초과 | "10MB 이하의 파일만 가능합니다."
-429 | TOO_MANY_REQUESTS | 마감 직전 트래픽 폭주로 인한 차단 | "접속자가 많습니다. 잠시 후 다시 시도해주세요."
-
-<p><code>GET</code>요청</p>
-<p><strong>상황:</strong> 결과를 조회할 때 발생할 수 있는 통신 에러.</p>
-
-HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
--- | -- | -- | --
-400 | MISSING_USER_ID | userId 파라미터 누락 | 잘못된 요청 처리
-404 | CHALLENGE_NOT_FOUND | 잘못된 challengeId로 조회 | "해당 챌린지 정보를 찾을 수 없습니다."
-404 | RESULT_NOT_FOUND | (오류) 집계가 끝났는데 데이터가 소실됨 | "결과 데이터를 불러올 수 없습니다."
-
-
-<h3>4.5. 챌린지 진행 상태 및 예외</h3>
-<p>200/ status</p>
-
-Status 값 | 의미 
--- | -- 
-CALCULATING | [22:10 ~ 22:30] 집계 및 랭킹 산정 중 
-COMPLETED | [22:30 ~] 집계 완료, 결과 공개 
-NOT_PARTICIPATED | 집계는 끝났는데, 나는 참여 안 함 
-FAILED | 내 오디오 분석 실패 (녹음 불량 등) 
-
-
-<h2>5. AI 팟캐스트 생성 API 명세서 (v1.0)</h2>
-<h3>5.1. 공통 응답 구조 (Common Response)</h3>
-<p>모든 API 응답은 아래 구조를 따릅니다.</p>
-
-```json
-{
-  "success": boolean,
-  "data": object | null,
-  "error": object | null
-}
-```
-
-<hr>
-<h3>5.2. 팟캐스트 생성 요청 (Create)</h3>
-<p>사용자의 학습 기록을 바탕으로 맞춤형 팟캐스트 생성을 요청. (비동기 처리)</p>
-<ul>
-<li><strong>URL:</strong> <code>/api/v1/podcasts</code></li>
-<li><strong>Method:</strong> <code>POST</code></li>
-<li><strong>Content-Type:</strong> <code>application/json</code></li>
-</ul>
-<h3>Request Parameters (Body)</h3>
-
-Name | Type | Required | Description
--- | -- | -- | --
-userId | String | ✅ | 사용자 ID
-cardId | Long/String | ✅ | 생성할 학습 카드의 고유 ID (PK)
-
-### Response (HTTP 202 Accepted)
-
-JSON
-
-```json
-{
-  "success": true,
-  "data": {
-    "podcastId": 501,
-    "status": "QUEUED",
-    "message": "팟캐스트 생성이 시작되었습니다. 잠시만 기다려주세요."
   },
   "error": null
 }
@@ -589,49 +568,142 @@ JSON
 
 ---
 
-### 5.3. 팟캐스트 생성 상태 및 결과 조회 (Polling)
+### 4.6. 예외상황 및 오류코드
+<p><strong>POST <code>/stt</code> (Step 1)</strong></p>
 
-`podcastId`를 통해 생성 진행률을 확인하고, 완료 시 재생 URL과 대본을 받음.
+HTTP Code | Error Code | 발생 상황 | 해결 가이드
+-- | -- | -- | --
+403 | SUBMISSION_CLOSED | 마감 시간(22:10) 이후 | "제출 시간이 마감되었습니다."
+500 | STT_FAILURE | 서버 STT 변환 실패 | "음성 인식 실패. 다시 시도해주세요."
 
-- **URL:** `/api/v1/podcasts/{podcastId}`
-- **Method:** `GET`
-- **Content-Type:** `application/json`
-- **Query Params:** `?userId={myId}` (본인 확인용)
+<p><strong>POST <code>/submit</code> (Step 2)</strong></p>
 
-### Response (HTTP 200 OK)
+HTTP Code | Error Code | 발생 상황 | 해결 가이드
+-- | -- | -- | --
+403 | SUBMISSION_CLOSED | 마감 시간(22:10) 이후 | "아쉽게도 시간이 마감되었습니다."
+409 | ALREADY_SUBMITTED | 중복 제출 | "이미 제출하셨습니다."
+400 | MISSING_TEXT | 텍스트 누락 | "내용이 없습니다."
 
-### Scenario A: 생성 중 (Generating)
+<p><strong>GET <code>/result</code> (Step 3)</strong></p>
 
-JSON
+HTTP Code | Error Code | 발생 상황
+-- | -- | --
+404 | RESULT_NOT_FOUND | 집계 데이터 누락
+200 | status: FAILED | 내 텍스트 분석 실패
+
+<h3>4.7. 챌린지 진행 상태 (Status Lifecycle)</h3>
+
+Status | 시간대 | 의미 
+-- | -- | -- | --
+OPEN | 22:00 ~ 22:10 | 제출 가능 시간 
+CALCULATING | 22:10 ~ 22:30 | 제출 마감, 집계 중 
+COMPLETED | 22:30 ~ | 집계 완료, 결과 공개 
+NOT_PARTICIPATED | 22:30 ~ | 미참여 유저 접속 
+
+
+
+
+<h2>5. AI 팟캐스트 생성 API 명세서 (v2.0 - Stateless)</h2>
+<h3>5.1. 아키텍처 흐름 (Architecture Flow)</h3>
+<ol>
+<li><strong>생성 요청 (Async):</strong> 클라이언트가 <strong>[피드백]</strong> 데이터를 전송 → 서버가 <code>podcastId</code> 발급 (202 Accepted).</li>
+<li><strong>작업 처리 (Background):</strong> 서버는 받은 데이터를 바탕으로 대본 작성(LLM) → 음성 합성(TTS) 수행.</li>
+<li><strong>결과 조회 (Polling):</strong> <code>podcastId</code>로 진행률 확인 및 최종 MP3 다운로드.</li>
+</ol>
+<hr>
+<h3>5.2. 공통 응답 구조</h3>
+<pre><code class="language-json">{
+  &quot;success&quot;: boolean,
+  &quot;data&quot;: object | null,
+  &quot;error&quot;: object | null
+}
+</code></pre>
+<hr>
+<h3>5.3. 팟캐스트 생성 요청 (Create)</h3>
+<p>DB를 조회하지 않으므로, 팟캐스트 생성에 필요한 **모든 재료(Context)**를 Body에 담아 보냄.</p>
+<ul>
+<li><strong>URL:</strong> <code>/api/v1/podcasts</code></li>
+<li><strong>Method:</strong> <code>POST</code></li>
+<li><strong>Content-Type:</strong> <code>application/json</code></li>
+</ul>
+<p><strong>Request Parameters (Body)</strong></p>
+<p>기존의 <code>cardId</code> 대신 <code>podcastContext</code> 객체가 핵심.</p>
+
+Name | Type | Required | Description
+-- | -- | -- | --
+userId | String | ✅ | 사용자 ID (파일 경로 생성용)
+podcastContext | Object | ✅ | 팟캐스트 대본 생성에 필요한 학습 데이터 (아래 상세)
+
+**JSON Body 예시:**
+
+```json
+{
+  "userId": "user_123456",
+  "podcastContext": {
+    "topic": "운영체제 - 프로세스와 스레드", // 팟캐스트 주제
+    "aiFeedback": {
+      "score": 75,
+      "summary": "프로세스의 정의는 맞지만 메모리 구조에서 오개념이 있음.",
+      ...
+      "personalized": "메모리 공유는 스레드의 특징입니다. 이 부분을 집중적으로 복습해보세요."
+    }
+  }
+}
+```
+
+**Response (HTTP 202 Accepted)**
+
+서버는 데이터를 받아 작업 큐(Queue)에 넣고 즉시 응답.
 
 ```json
 {
   "success": true,
   "data": {
-    "podcastId": 501,
-    "status": "SCRIPTING", // or "TTS_PROCESSING"
+    "podcastId": "podcast_stateless_abc123", // 결과 조회용 ID
+    "status": "QUEUED",
+  },
+  "error": null
+}
+```
+
+---
+
+### 5.4. 팟캐스트 생성 상태 및 결과 조회 (Polling)
+
+기존과 동일하게 `podcastId`를 통해 진행 상황을 확인.
+
+- **URL:** `/api/v1/podcasts/{podcastId}`
+- **Method:** `GET`
+- **Content-Type:** `application/json`
+
+**Response (HTTP 200 OK)**
+
+**Scenario A: 생성 중 (Generating)**
+
+```json
+{
+  "success": true,
+  "data": {
+    "podcastId": "podcast_stateless_abc123",
+    "status": "TTS_PROCESSING", // 진행 상태 (SCRIPTING -> TTS_PROCESSING)
     "result": null
   },
   "error": null
 }
 ```
 
-### Scenario B: 생성 완료 (Completed)
-
-JSON
+**Scenario B: 생성 완료 (Completed)**
 
 ```json
 {
   "success": true,
   "data": {
-    "podcastId": 501,
+    "podcastId": "podcast_stateless_abc123",
     "status": "COMPLETED",
-    "progress": 100,
     "result": {
-      "title": "5월 20일, Docker 완전 정복하기",
-      "audioUrl": "https://s3.ap-northeast-2.amazonaws.com/bucket/podcast_501.mp3",
-      "durationSec": 185,  // 3분 5초
-      "topics": ["Docker", "Container", "Layer"], // 다룬 주제 태그
+      "title": "오늘의 학습 정리: 프로세스와 스레드",
+      "audioUrl": "https://s3.ap-northeast-2.amazonaws.com/bucket/podcast_abc123.mp3",
+      "durationSec": 185,
     }
   },
   "error": null
@@ -640,34 +712,32 @@ JSON
 
 ---
 
-### **5.4. 예외 상황 및 오류 코드**
-
-단일 카드 처리에 특화된 에러 코드.
-
+### 5.5. 예외 상황 및 오류 코드
 <p><strong>POST 요청 (생성 시)</strong></p>
 
 HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
 -- | -- | -- | --
-400 | MISSING_CARD_ID | cardId가 비어있음 | "잘못된 요청입니다. 카드 정보가 없습니다."
-403 | ACCESS_DENIED | 본인의 카드가 아닌 cardId를 요청함 | "권한이 없는 카드입니다."
-404 | CARD_NOT_FOUND | cardId에 해당하는 카드가 DB에 없음 | "존재하지 않거나 삭제된 카드입니다."
-409 | DUPLICATE_REQUEST | 이미 해당 카드로 생성된(혹은 생성 중인) 팟캐스트가 있음 | (선택사항) 기존에 생성된 팟캐스트 ID를 반환하거나 재생성 안내
+400 | MISSING_CONTEXT | podcastContext 또는 필수 필드(userText, aiFeedback) 누락 | "학습 데이터가 부족하여 팟캐스트를 만들 수 없습니다."
+400 | TEXT_TOO_SHORT | userText가 너무 짧아 대본 생성 불가 | "학습 내용이 너무 짧습니다."
+500 | QUEUE_ERROR | 작업 큐(Redis) 접속 실패 | "일시적인 오류입니다. 잠시 후 다시 시도해주세요."
+
 
 <p><strong>GET 요청 (조회 시)</strong></p>
 
 HTTP Code | Error Code | 발생 상황 | 해결 가이드
 -- | -- | -- | --
-404 | PODCAST_NOT_FOUND | 잘못된 팟캐스트 ID | "파일을 찾을 수 없습니다."
-500 | GENERATION_FAILED | AI 모델 오류로 생성 실패 | "생성에 실패했습니다. 잠시 후 다시 시도해주세요."
+404 | PODCAST_NOT_FOUND | podcastId가 없거나 TTL 만료 | "파일을 찾을 수 없습니다."
+200 | status: FAILED | AI 대본 생성 또는 TTS 변환 실패 | "생성에 실패했습니다." (재시도 버튼 노출)
 
-<h3>5.5. 비동기 로직 상태 (Status Flow)</h3>
-<p>서버 내부에서 처리되는 단계별 상태값 정의.</p>
 
-Status 값 | 의미
--- | --
-QUEUED | 요청이 접수되어 대기열에 들어감
-ANALYZING | 학습 데이터를 수집하고 분석 중
-SCRIPTING | LLM이 대본을 작성 중
-TTS_PROCESSING | 텍스트를 오디오로 변환 중 (가장 오래 걸림)
-COMPLETED | 생성 완료 (MP3 업로드 끝)
-FAILED | 시스템 오류로 생성 실패
+<h3>5.6. 비동기 로직 상태 (Status Flow)</h3>
+
+Status | 의미 | 비고
+-- | -- | --
+QUEUED | 요청 접수 및 대기열 등록 | -
+SCRIPTING | LLM이 podcastContext를 읽고 대본 작성 중 | "대본 쓰는 중..."
+TTS_PROCESSING | 작성된 대본을 오디오로 변환 중 | "녹음 중..." (가장 오래 걸림)
+COMPLETED | 생성 완료 (MP3 업로드 끝) | 재생 가능
+FAILED | 시스템 오류로 생성 실패 | -
+
+
