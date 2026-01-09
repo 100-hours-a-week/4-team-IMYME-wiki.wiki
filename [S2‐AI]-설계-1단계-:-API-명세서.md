@@ -1,19 +1,19 @@
 ## 1. 설계 배경 및 목적
-본 프로젝트의 핵심 기능인 'AI 기반 음성 분석 및 피드백'은 대용량 오디오 데이터 처리, STT(Speech-to-Text) 변환, 그리고 LLM(Large Language Model)의 추론 과정을 포함합니다. 
+본 프로젝트의 핵심 기능인 'AI 기반 음성 분석 및 피드백'은 대용량 오디오 데이터 처리, STT(Speech-to-Text)와 TTS(Podcast Generation) 변환, 그리고 LLM(Large Language Model)의 추론 과정이 포함됨.
 
 이러한 무거운 연산 작업(Heavy Computing Tasks)을 안정적으로 서비스하기 위해 다음과 같은 이유로 표준화된 API 인터페이스를 설계했습니다.
 
 ### 1.1. 서비스와 모델의 결합도 감소
-클라이언트(앱/웹)가 AI 모델의 복잡한 내부 로직(전처리, 추론, 후처리)을 알 필요가 없도록 **관심사를 분리(Separation of Concerns)**했습니다.
+클라이언트(앱/웹)가 AI 모델의 복잡한 내부 로직(전처리, 추론, 후처리)을 알 필요가 없도록 **관심사를 분리(Separation of Concerns)**.
 
-이를 통해 모델이 변경되거나 업데이트되더라도, 클라이언트 코드는 수정할 필요 없이 API 명세만 유지하면 되는 유연한 아키텍처를 확보했습니다.
+이를 통해 모델이 변경되거나 업데이트되더라도, 클라이언트 코드는 수정할 필요 없이 API 명세만 유지하면 되는 유연한 아키텍처 확보.
 
 ### 1.2. 비동기 처리를 통한 사용자 경험(UX) 보호
-AI 모델의 추론 시간은 입력 데이터의 길이나 서버 부하에 따라 가변적입니다.
+AI 모델의 추론 시간은 입력 데이터의 길이나 서버 부하에 따라 가변적.
 
-클라이언트가 응답을 받을 때까지 무한정 대기(Blocking)하는 것을 방지하기 위해, 제출(POST)과 조회(GET)를 분리한 비동기 폴링(Asynchronous Polling) 패턴을 채택했습니다.
+클라이언트가 응답을 받을 때까지 무한정 대기(Blocking)하는 것을 방지하기 위해, 제출(POST)과 조회(GET)를 분리한 비동기 폴링(Asynchronous Polling) 패턴을 채택.
 
-이는 사용자가 앱이 멈춘 것처럼 느끼지 않게 하고, 진행 상황(PENDING, PROCESSING)을 시각적으로 제공할 수 있게 합니다.
+이는 사용자가 앱이 멈춘 것처럼 느끼지 않게 하고, 진행 상황(PENDING, PROCESSING)을 시각적으로 제공할 수 있게 됨.
 
 ### 1.3. 모드별 트래픽 특성 최적화
 Solo 모드: 개인화된 피드백의 정합성 보장.
@@ -22,133 +22,177 @@ PvP 모드: 실시간 경쟁을 위한 두 사용자 간의 상태 동기화.
 
 Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 대규모 집계 및 캐싱 전략.
 
-각 모드의 트래픽 성격이 다르므로, 범용 API 하나로 처리하지 않고 모드별 전용 엔드포인트를 설계하여 유지보수성과 확장성을 극대화했습니다.
+각 모드의 트래픽 성격이 다르므로, 범용 API 하나로 처리하지 않고 모드별 전용 엔드포인트를 설계하여 유지보수성과 확장성을 극대화함.
 
 ### 1.4. API정리
 [google sheets](https://docs.google.com/spreadsheets/d/1rJQWxRfvz-8FOcsuIFUVsdjQhSy-2x8I9h03AHU-J_8/edit?gid=0#gid=0)
 
-<h2>2. Solo 모드 API 명세서 (v1.0)</h2>
-<h3>2.1. 공통 응답 구조 (Common Response)</h3>
-<p>모든 API 응답은 아래 형식.</p>
-
-```json
-{
-  "success": boolean,      // true: 성공, false: 실패
-  "data": object | null,   // 성공 시 데이터, 실패 시 null
-  "error": {               // 성공 시 null, 실패 시 에러 정보
-    "code": string,
-    "message": string
-  }
-}
-```
-
+<h2>Solo 모드 API 명세서 (v1.01)</h2>
+<h3>2.1. 아키텍처 흐름도 (Architecture Flow)</h3>
+<ol>
+<li><strong>[Step 1] STT 변환:</strong> (동기) 녹음 파일 전송 → <strong>즉시 텍스트 반환</strong></li>
+<li><strong>[Step 2] 분석 요청:</strong> (비동기) 텍스트 + 학습 데이터 전송 → <strong>접수증(taskId) 발급 (202 Accepted)</strong></li>
+<li><strong>[Step 3] 결과 조회:</strong> (폴링) <code>taskId</code>로 주기적 확인 → <strong>최종 피드백 반환</strong></li>
+</ol>
 <hr>
-<h3>2.2. 학습 제출 및 분석 요청 (Submit)</h3>
-<p>사용자의 음성 녹음과 학습 정보를 전송하여 분석 작업을 시작.</p>
+<h3>2.2. 공통 응답 구조</h3>
+<p>JSON</p>
+<p><code>{   &quot;success&quot;: boolean,   &quot;data&quot;: object | null,   &quot;error&quot;: object | null }</code></p>
+<hr>
+<h3>2.3. [Step 1] 음성 텍스트 변환 (Sync)</h3>
+<p>빠른 수정을 위해 이 단계는 **동기(200 OK)**로 처리.</p>
 <ul>
-<li><strong>URL:</strong> <code>/api/v1/solo/submit</code></li>
+<li><strong>URL:</strong> <code>/api/v1/solo/stt</code></li>
 <li><strong>Method:</strong> <code>POST</code></li>
 <li><strong>Content-Type:</strong> <code>multipart/form-data</code></li>
 </ul>
-<p><strong>Request Parameters (Body)</strong></p>
+<h3><strong>Request (Body)</strong></h3>
 
 Name | Type | Required | Description
 -- | -- | -- | --
-userId | String | ✅ | 사용자 고유 ID
-cardId | String | ✅ | 학습 카드의 ID (주제 식별용)
-keyword | String | ✅ | 학습 목표 키워드
-userRecord | File | ✅ | 사용자의 음성 녹음 파일 (.mp3, .wav, .m4a)
+userRecord | File | ✅ | 사용자의 음성 녹음 파일
+
+**Response (HTTP 200 OK)**
+
+```json
+{
+  "success": true,
+  "data": {
+    "text": "프로세스는 실행 중인 프로그램입니다." // AI가 변환한 텍스트 (사용자가 수정 가능)
+  },
+  "error": null
+}
+```
+
+---
+
+### 2.4. [Step 2] 심층 분석 요청 (Async - 202)
+
+텍스트와 방대한 문맥 데이터를 받아 작업을 큐(Queue)에 넣고, **즉시 202 응답**.
+
+- **URL:** `/api/v1/solo/analyze`
+- **Method:** `POST`
+- **Content-Type:** `application/json`
+
+**Request (Body)**
+<p>DB 조회 없이 모든 판단 기준을 메인서버가 보내줌.</p>
+
+Name | Type | Required | Description
+-- | -- | -- | --
+userText | String | ✅ | Step 1에서 받은(혹은 수정한) 텍스트
+criteria | Object | ✅ | 정답지 및 모델 가이드 (JSON)
+history | Array | ✅ | 이전 피드백 기록 (JSON)
+
+**Payload 예시:**
+
+```json
+{
+  "userText": "프로세스는 실행 중인 프로그램이고...",
+  "criteria": {
+    "keywords": ["PCB", "Context Switching"],
+    "modelAnswer": "..."
+  },
+  "history": [
+    { "round": 1, "feedback": "...", "score": 50 }
+  ]
+}
+```
 
 **Response (HTTP 202 Accepted)**
 
-- 비동기 처리가 시작되었음을 알림.
+AI서버는 "알겠어, 작업 큐에 넣었으니 이 번호표(`taskId`) 가지고 기다려."라고 응답.
 
 ```json
 {
   "success": true,
   "data": {
-    "taskId": "task_a1b2c3d4",  // 이 ID로 결과를 조회.
+    "taskId": "task_stateless_xyz789", // 결과 조회용 티켓
     "status": "PENDING",
-    "message": "분석 작업이 큐에 등록되었습니다."
+    "message": "분석 작업이 시작되었습니다. 잠시만 기다려주세요."
   },
   "error": null
 }
 ```
 
-<h3>2.3. 분석 결과 조회 (Polling)</h3>
-<p>작업 ID(<code>taskId</code>)를 통해 분석 진행 상황과 최종 결과를 조회합니다.</p>
-<ul>
-<li><strong>URL:</strong> <code>/api/v1/solo/result/{taskId}</code></li>
-<li><strong>Method:</strong> <code>GET</code></li>
-<li><strong>Content-Type:</strong> <code>application/json</code></li>
-</ul>
-<p><strong>Request Parameters (Path)</strong></p>
+---
 
-Name | Type | Required | Description
--- | -- | -- | --
-taskId | String | ✅ | 제출 시 발급받은 작업 ID
-**Response (HTTP 200 OK)**
+### 2.5. [Step 3] 분석 결과 조회 (Polling)
 
-**Scenario A: 분석 진행 중 (Processing)**
+클라이언트는 `taskId`를 가지고 결과가 나올 때까지 주기적으로 확인.
+
+- **URL:** `/api/v1/solo/result/{taskId}`
+- **Method:** `GET`
+
+### **Response (HTTP 200 OK)**
+
+**Scenario A: 아직 분석 중 (Processing)**
 
 ```json
 {
   "success": true,
   "data": {
-    "taskId": "task_a1b2c3d4",
-    "status": "PROCESSING", // 진행 상태
-    "level": null,
-    "feedback": null
+    "taskId": "task_stateless_xyz789",
+    "status": "PROCESSING", // "아직 계산 중이야!"
+    "result": null
   },
   "error": null
 }
 ```
 
-**Scenario B: 분석 완료 (Completed)**
+Scenario B: 분석 완료 (Completed)
+
+Redis(임시 저장소)에서 결과를 꺼내줌.
+
 ```json
 {
   "success": true,
   "data": {
-    "taskId": "task_a1b2c3d4",
+    "taskId": "task_stateless_xyz789",
     "status": "COMPLETED",
-    "level": "B",  // 사용자의 학습 레벨 또는 등급 (예: S, A, B, C)
-    "feedback": "---\n### [평가 기준]\n**주제**: 프로세스 (Process) - 오개념 교정\n**필수 포함 키워드**: (프로세스와 스레드를 명확히 구분하고 오개념을 바로잡기 위한 핵심 단어 5개)\n1. **실행 중인 프로그램** (기본 정의)\n2. **독립된 메모리 영역 (Code/Data/Stack/Heap)** (가장 중요한 구조적 특징)\n3. **PCB** (관리 객체)\n4. **문맥 교환 (Context Switching)의 오버헤드** (성능적 특징)\n5. **IPC (Inter-Process Communication)** (독립성의 반증)\n\n---\n### [피드백] (미싱 링크 헌터 스타일)\n\n0. **요약**: \"PCB와 상태 전이(Running/Ready/Blocked)에 대한 설명은 정확합니다. 하지만, **프로세스와 스레드의 개념이 머릿속에서 완전히 뒤섞여 있습니다.** 현재 답변은 프로세스에 대한 설명이라기보다 '스레드'에 대한 설명에 가깝습니다.\"\n\n1. **키워드 체크 (40점 구간)**:\n   - 위 [평가 기준]과 대조해 보겠습니다.\n   - 핵심 키워드 5개 중 **'[독립된 메모리 영역]'**이라는 개념이 완전히 누락되었을 뿐만 아니라, 정반대로 설명하셨기에 **[20]점**이 감점되었습니다.\n   - **[심각한 퇴보 감지]**: 학습자님은 과거 **#2번 대화**에서 \"코드, 데이터, 스택, 힙 같은 메모리 공간을 독립적으로 가진다\"고 완벽하게 답변하신 적이 있습니다. 그런데 이번에는 \"메모리 공간을 공유한다\"고 잘못된 지식으로 회귀하셨습니다. 알고 있던 지식이 왜곡된 상태입니다.\n\n2. **팩트 체크 (30점 구간 - 감점형)**:\n   - **[치명적 오류 지적]**:\n     1. \"메모리 공간을 다른 프로세스와 공유한다\" -> **틀렸습니다.** 프로세스는 운영체제로부터 **독립된** 메모리를 할당받습니다. 공유하는 것은 **스레드(Thread)**입니다.\n     2. \"문맥 교환이 아주 빠르다\" -> **틀렸습니다.** 프로세스는 독립된 메모리 영역(캐시, TLB 등)을 교체해야 하므로 문맥 교환 비용(Overhead)이 **크고 무겁습니다.**\n     3. \"서로 긴밀하게 연결된 실행 흐름\" -> **틀렸습니다.** 프로세스는 기본적으로 남남입니다.\n\n3. **이해도 체크 (30점 구간 - 파인만)**:\n   - \"효율성을 위해 공유한다\"는 논리 자체는 맞지만, 그 주체가 '프로세스'가 아닌 '스레드'여야 했습니다. 용어의 정의가 뒤바뀌어 있어, 이대로 면접에 가시면 탈락 1순위가 됩니다. 이해도 점수는 **[10점]** 드립니다.\n\n4. **소크라테스 질문 (Plus Alpha - 전략적 배치)**:\n   - **피드백 내용**: 답변에서 가장 치명적인 오개념인 **'[독립된 메모리 영역]'**을 주제로 질문을 던져 바로잡겠습니다.\n   - \"답변하신 대로 프로세스가 메모리를 공유한다면 참 효율적이겠죠. 하지만 운영체제는 굳이 비용을 들여 프로세스마다 **'독립된 벽(메모리 공간)'**을 세웁니다.\n   \n   **만약 프로세스끼리 메모리를 자유롭게 공유한다면, '크롬 브라우저'의 탭 하나(프로세스 A)가 오류로 멈췄을 때, 옆에 켜둔 '유튜브' 탭(프로세스 B)에는 어떤 일이 벌어질까요? 이 상황을 통해 왜 프로세스에는 '독립성'이 필수적인지 설명해 보시겠습니까?**\ "
-},
+    "result": {
+      "score": 85,
+      "level": "A",
+      "feedback": {
+        "summarize": "완벽합니다.",
+        "keyword": [],
+        "facts": "오류 없음",
+        "understanding": "매우 높음",
+        "personalized": "지난번 실수했던 부분을 완벽히 이해하셨네요."
+      }
+    }
+  },
   "error": null
 }
 ```
 
-<h3>2.4. 예외상황과 오류코드</h3>
-<p><code>POST</code> 요청</p>
-<p><strong>상황:</strong> 클라이언트가 데이터를 전송했으나, 서버가 접수를 거부한 경우.</p>
+---
 
-HTTP Code | Error Code (Internal) | 발생 상황 (Condition) | 해결 가이드 (Front Action)
--- | -- | -- | --
-400 | INVALID_PARAMETER | 필수 파라미터(userId, cardId) 누락 또는 공백 | 필수 입력값을 확인하는 경고창 표시
-404 | CARD_NOT_FOUND | 요청한 cardId가 DB에 존재하지 않음 | "존재하지 않는 학습 카드입니다" 안내 후 목록 이동
-429 | RATE_LIMIT_EXCEEDED | 단시간 내 과도한 요청 발생 | "잠시 후 다시 시도해주세요" 안내
-500 | SERVER_ERROR | 서버 내부 오류 (S3 업로드 실패, DB 연결 실패 등) | "일시적인 오류입니다. 잠시 후 다시 시도해주세요"
+### 2.6. 에러 및 예외 상황 (Exception Spec)
+<strong>POST <code>/stt</code> (Step 1)</strong>
 
-<p><code>GET</code>요청</p>
-<p>상황: 클라이언트가 데이터를 요청했으나, 유효하지 않은 요청인 경우</p>
+HTTP Code | Error Code | 발생 상황
+-- | -- | --
+400 | INVALID_FILE | 파일 손상 또는 미지원 형식
+500 | STT_FAILURE | Whisper 변환 실패
 
-HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
--- | -- | -- | --
-400 | INVALID_TASK_ID | taskId 형식이 잘못됨 (UUID가 아님 등) | 잘못된 접근 처리
-401 | UNAUTHORIZED_ACCESS | 본인의 taskId가 아닌 작업에 접근 시도 | "접근 권한이 없습니다" 안내
-404 | TASK_NOT_FOUND | 해당 taskId 데이터가 없음 (잘못된 ID) | "유효하지 않은 작업입니다" 안내
-500 | SERVER_ERROR | 조회 도중 DB/Redis 장애 발생 | 자동 재시도(Retry) 또는 에러 페이지 표시
+<strong>POST <code>/analyze</code> (Step 2)</strong>
 
-<h3>2.5. 비동기 작업실패</h3>
-<p>200/ status:failed</p>
+HTTP Code | Error Code | 발생 상황
+-- | -- | --
+400 | MISSING_CONTEXT | userText 또는 criteria 누락
+400 | INVALID_JSON | JSON 형식이 깨짐
+500 | QUEUE_ERROR | 작업 대기열(Redis/RabbitMQ) 접속 실패
 
-Fail Reason | 설명 
--- | -- 
-AUDIO_TOO_SHORT | 녹음 길이가 너무 짧음 (예: 1초 미만) 
-AUDIO_NOISY | 잡음이 심해 STT 변환 실패 
-STT_FAILURE | Whisper 모델 변환 오류 
-LLM_TIMEOUT | Gemini 응답 지연 (Time over) 
-FILTERED_CONTENT | 부적절한 언어 감지 
+<strong>GET <code>/result</code> (Step 3)</strong>
+
+HTTP Code | Error Code | 발생 상황
+-- | -- | --
+404 | TASK_NOT_FOUND | taskId가 없거나 만료됨 (Redis TTL 경과)
+200 | status: FAILED | 중요: 통신은 됐으나 AI가 분석 포기 (사유: LLM_TIMEOUT, FILTERED_CONTENT)
+
+
+
+
 
 ## 3. PvP 모드 API 명세서 (v1.0)
 
