@@ -603,7 +603,7 @@ NOT_PARTICIPATED | 22:30 ~ | 미참여 유저 접속
 
 
 
-<h2>5. AI 팟캐스트 생성 API 명세서 (v2.0 - Stateless)</h2>
+<h2>5. AI 팟캐스트 생성 API 명세서 (v1.01)</h2>
 <h3>5.1. 아키텍처 흐름 (Architecture Flow)</h3>
 <ol>
 <li><strong>생성 요청 (Async):</strong> 클라이언트가 <strong>[피드백]</strong> 데이터를 전송 → 서버가 <code>podcastId</code> 발급 (202 Accepted).</li>
