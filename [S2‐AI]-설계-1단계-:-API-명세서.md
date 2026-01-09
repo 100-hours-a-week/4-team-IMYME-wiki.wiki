@@ -36,6 +36,7 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 </ol>
 <hr>
 <h3>2.2. 공통 응답 구조</h3>
+
 ```json
 {
   "success": boolean,
@@ -63,7 +64,7 @@ userRecord | File | ✅ | 사용자의 음성 녹음 파일
 {
   "success": true,
   "data": {
-    "text": "프로세스는 실행 중인 프로그램입니다." // AI가 변환한 텍스트 (사용자가 수정 가능)
+    "text": "프로세스는 실행 중인 프로그램입니다." // AI가 변환한 텍스트
   },
   "error": null
 }
@@ -193,15 +194,29 @@ HTTP Code | Error Code | 발생 상황
 HTTP Code | Error Code | 발생 상황
 -- | -- | --
 404 | TASK_NOT_FOUND | taskId가 없거나 만료됨 (Redis TTL 경과)
-200 | status: FAILED | 중요: 통신은 됐으나 AI가 분석 포기 (사유: LLM_TIMEOUT, FILTERED_CONTENT)
 
+<h3><strong>2.7. 비동기 작업 실패 (Logic Failure)</strong></h3>
+<p>통신은 성공(200 OK)했지만, AI 모델 내부 사정으로 실패한 경우.</p>
 
+Fail Reason | 설명 | 사용자 안내 메시지
+-- | -- | --
+TEXT_TOO_SHORT | 텍스트가 너무 짧음 (예: "음...") | "내용이 너무 짧아 분석할 수 없습니다."
+FILTERED_CONTENT | 부적절한 단어 포함 | "부적절한 내용이 감지되었습니다."
+LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습니다. 다시 시도해주세요."
 
+## 3.PvP 모드 API 명세서 (v3.0 - Preview & Fairness)
 
+### 3.1. 아키텍처 및 프로세스 흐름
 
-## 3. PvP 모드 API 명세서 (v1.0)
+공정성을 위해 **"텍스트 수정"은 불가능**하지만, **"제출 여부 결정(Confirm)"**은 가능하도록 단계 분리.
 
-### 3.1. 공통 응답 구조 (Common Response)
+1. **[Step 1] 단순 변환 (Preview):** 녹음 파일 전송 → 텍스트로 변환하여 보여줌. (사용자가 확인: 오인식 심하면 재녹음)
+2. **[Step 2] 최종 제출 (Submit):** 확정된 **오디오 파일**을 전송. (텍스트 변조 방지를 위해 오디오를 다시 보냄)
+3. **[Step 3] 결과 조회 (Polling):** 두 명의 데이터가 모이면 AI 분석 시작 → 결과 반환.
+
+---
+
+### 3.2. 공통 응답 구조
 
 ```json
 {
@@ -213,31 +228,27 @@ HTTP Code | Error Code | 발생 상황
 
 ---
 
-### 3.2. PvP 대결 제출 (Submit)
+## 3.3. [Step 1] 단순 변환 및 확인 (STT Preview)
 
-매칭된 방(`roomId`)에서 나의 음성을 제출.
+백엔드에서 결과물 확인 후 DB에 저장.
 
-- **URL:** `/api/v1/pvp/submit`
+- **URL:** `/api/v1/pvp/stt`
 - **Method:** `POST`
 - **Content-Type:** `multipart/form-data`
 
-**Request Parameters (Body)**
+<strong>Request Parameters (Body)</strong>
 
 Name | Type | Required | Description
 -- | -- | -- | --
-roomId | String | ✅ | 매칭된 방 번호
-userId | String | ✅ | 사용자 ID
-userRecord | File | ✅ | 음성 녹음 파일
+userRecord | File | ✅ | 확인해볼 음성 녹음 파일
 
-**Response (HTTP 202 Accepted)**
+**Response (HTTP 200 OK)**
 
 ```json
 {
   "success": true,
   "data": {
-    "roomId": "room_1234",
-    "status": "UPLOADED",
-    "message": "제출이 완료되었습니다."
+    "text": "프로세스는 실행 중인 프로그램입니다." // 변환된 텍스트
   },
   "error": null
 }
@@ -245,45 +256,78 @@ userRecord | File | ✅ | 음성 녹음 파일
 
 ---
 
-### 3.3. PvP 결과 및 상태 조회 (Polling)
+### 3.4. [Step 2] PvP 대결 제출 (Submit - Text Only)
 
-방의 상태를 주기적으로 조회하여, 상대방의 제출 여부와 최종 승패 결과를 확인.
-
-- **URL:** `/api/v1/pvp/result/{roomId}`
-- **Method:** `GET`
+- **URL:** `/api/v1/pvp/submit`
+- **Method:** `POST`
 - **Content-Type:** `application/json`
-- **Query Params:** `?userId={myId}` (누가 요청했는지 식별하기 위함)
 
-**Response (HTTP 200 OK)**
+**Request Parameters (Body)**
+<p><code>userText</code>(String)를 받음.</p>
 
-**Scenario A: 진행 중 (상대방 미제출 or 분석 중)**
+Name | Type | Required | Description
+-- | -- | -- | --
+roomId | String | ✅ | 매칭된 방 번호
+userId | String | ✅ | 사용자 ID
+userText | String | ✅ | Step 1에서 변환된 텍스트 (최종 답안)
+criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
+
+**Response (HTTP 202 Accepted)**
+
+서버는 텍스트를 받아 Redis에 `WAITING` 상태로 저장.
 
 ```json
 {
   "success": true,
   "data": {
     "roomId": "room_1234",
-    "status": "WAITING_OPPONENT", // or "PROCESSING"
-    "result": null,               // 아직 승자 없음
+    "status": "SUBMITTED",
+    "message": "제출되었습니다. 상대방을 기다리는 중입니다."
+  },
+  "error": null
+}
+```
+
+---
+
+### 3.5. [Step 3] PvP 결과 및 상태 조회 (Polling)
+
+주기적으로 상태를 조회. 서버(Redis)에 두 명의 제출이 모두 확인되면 AI 분석(`PROCESSING`)이 시작.
+
+- **URL:** `/api/v1/pvp/result/{roomId}`
+- **Method:** `GET`
+- **Query Params:** `?userId={myId}`
+
+**Response (HTTP 200 OK)**
+
+Scenario A: 대기 중 (Waiting)
+
+나는 제출했고, 상대방을 기다리는 중.
+
+```json
+{
+  "success": true,
+  "data": {
+    "roomId": "room_1234",
+    "status": "WAITING_OPPONENT",
+    "result": null,
     
-    // 나의 상태
     "my": {
       "submitted": true,
-      "stt_completed": true,
-      "feedback": null            // 아직 결과 안 나옴
+      // 최종 인식된 텍스트 (Step 1에서 본 것과 동일함)
+      "text": "프로세스는 실행 중인 프로그램입니다." 
     },
-    
-    // 상대방 상태 (이걸 보고 UI 로딩바 처리)
     "opponent": {
-      "submitted": false,         // 아직 안 냄
-      "stt_completed": false
+      "submitted": false 
     }
   },
   "error": null
 }
 ```
 
-**Scenario B: 대결 완료 (Completed)**
+Scenario B: 분석 완료 (Completed)
+
+두 명의 텍스트를 AI가 비교하여 승자와 패자를 가린 상태.
 
 ```json
 {
@@ -291,64 +335,77 @@ userRecord | File | ✅ | 음성 녹음 파일
   "data": {
     "roomId": "room_1234",
     "status": "COMPLETED",
-    "result": "user_b", // 승자 ID
+    "result": "user_my_id", // 내가 승리 (또는 user_opponent_id)
+    
+    // [핵심] 비교 분석 결과 (양쪽 데이터를 종합하여 생성됨)
+    "winning_reason": "회원님은 'PCB'의 역할을 정확히 설명했지만, 상대방은 해당 개념을 누락하여 논리적 완결성에서 앞섰습니다.",
 
-    // 나의 상세 결과
+    // [나의 상세 피드백]
     "my": {
-      "submitted": true,
-      "stt_completed": true,
-      
-      // 상세 피드백 5가지
-      "feedback": "---\n### [평가 기준]\n**주제**: 프로세스 (Process)\n**필수 포함 키워드**:\n1. **실행 중인 프로그램**: 가장 기본이 되는 정의.\n2. **메모리 적재**: 프로그램이 프로세스가 되기 위한 물리적 위치 변화.\n3. **PCB (프로세스 제어 블록)**: 운영체제가 프로세스를 관리하는 핵심 데이터 구조.\n4. **문맥 교환 (Context Switching)**: CPU를 다른 프로세스로 넘겨주는 과정.\n5. **독립적 메모리 공간 (Code, Data, Stack, Heap)**: 스레드와 구분되는 프로세스만의 가장 큰 특징(자원 할당).\n\n---\n### [피드백] (미싱 링크 헌터 스타일)\n\n0. **요약**: \"정적인 프로그램이 동적인 프로세스로 변환되는 과정과, 이를 관리하는 PCB의 역할까지 논리적인 흐름으로 잘 설명해 주셨습니다.\"\n\n1. **키워드 체크 (40점 구간)**:\n   - 위 [평가 기준]과 대조해 보겠습니다. '실행 중인 프로그램', '메모리 적재', 'PCB', '문맥 교환'까지 아주 잘 짚어내셨습니다.\n   - 하지만 핵심 키워드 5개 중 **'[독립적 메모리 공간 (Code, Data, Stack, Heap)]'**에 대한 언급이 빠져서 **20점**이 감점되었습니다. 프로세스가 운영체제로부터 구체적으로 '무엇'을 할당받는지 설명하지 않으면, 스레드(Thread)와의 차이점을 설명할 때 막히게 됩니다.\n\n2. **팩트 체크 (30점 구간 - 감점형)**:\n   - 팩트 오류는 없습니다. 특히 \"하드디스크의 정적인 코드가 메모리에 적재되어 CPU 할당 가능 상태가 된다\"는 설명은 아주 정확합니다.\n\n3. **이해도 체크 (30점 구간 - 파인만)**:\n   - PCB와 문맥 교환의 인과관계를 본인의 언어로 자연스럽게 연결하셨기에 이해도 점수는 **30점 만점**입니다.\n\n4. **소크라테스 질문 (Plus Alpha - 전략적 배치)**:\n   - 방금 놓치신 키워드가 **'독립적 메모리 공간(Code, Data, Stack, Heap)'**인데요, 왜 운영체제는 프로세스마다 이 공간을 **'독립적'**으로 할당할까요?\n   - 만약 프로세스끼리 메모리 공간을 공유한다면 어떤 치명적인 문제가 발생할지 상상해 보시겠습니까? (이 질문에 답할 수 있어야 프로세스의 '안정성'을 이해하게 됩니다.)\n\n5. **동료 학습자 비교 (강점 분석 모드)**:\n   - **승부처 발견 (Winning Point)**: 동료 학습자는 정의와 구성 요소를 나열하는 데 그쳤지만, 회원님은 **'PCB가 왜 필요한지(Why)'**에 대한 인과관계를 훨씬 명확하게 설명했습니다.\n   - **구체적 비교 분석 (Evidence)**: 상대방은 \"PCB에 상태를 저장하며...\"라고 기능만 서술했지만, 회원님은 \"PCB에는... 중요한 정보가 담겨 있는데, **나중에 문맥 교환이 일어날 때 현재 상태를 저장하기 위해 반드시 필요합니다**\"라고 *목적과 수단*을 완벽하게 연결했습니다.\n   - **가치 부여 (Value Assertion)**: 단순히 \"무엇이다\"라고 아는 것과 \"왜 필요하다\"를 아는 것은 천지 차이입니다. 흐름을 꿰뚫는 논리력(Logic) 면에서는 회원님의 설명이 훨씬 설득력 있고 이해하기 쉽습니다. 이 부분은 완벽한 승리(Perfect Win)입니다!"
+      "score": 90,
+      "text": "프로세스는 실행 중인 프로그램이며 PCB를 가집니다.",
+      "feedback": {
+        "summarize": "핵심 개념을 잘 전달했습니다.",
+        "keyword": ["PCB", "실행 중인 프로그램"],
+        "facts": "정확함",
+        // ★ 상대방과의 비교 (Comparative Feedback)
+        "personalized": "상대방은 '스레드'와 혼동하는 모습을 보였으나, 회원님은 둘의 차이를 명확히 구분했습니다. 아주 훌륭한 답변입니다."
+      }
     },
 
-    // 상대방 정보 (벤치마킹용, 필요 시 feedback 포함 가능)
+    // [상대방 정보] (상대방 답안 벤치마킹)
     "opponent": {
-      "submitted": true,
-      "stt_completed": true
+      "userId": "user_opponent",
+      "score": 60,
+      "text": "프로세스는 메모리를 공유하는 것입니다." // 상대방의 오답 내용
     }
   },
   "error": null
 }
 ```
 
-### 3.4. 예외상황과 오류코드
+---
 
-`POST`요청
-<p>상황: 사용자가 녹음 파일을 제출하려고 할 때 발생할 수 있는 에러</p>
+### 3.6. 예외상황 및 오류코드
+<strong>POST <code>/stt</code> (Step 1)</strong>
 
-HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드 (Front Action)
+HTTP Code | Error Code | 발생 상황 | 해결 가이드
 -- | -- | -- | --
-400 | INVALID_PARAMETER | roomId 또는 userId 누락 | 필수 파라미터 확인
-403 | FORBIDDEN_USER | 해당 방(roomId)의 참가자가 아닌 유저가 제출 시도 | "잘못된 접근입니다." 경고 후 로비로 이동
-404 | ROOM_NOT_FOUND | roomId가 없거나 이미 폭파된 방일 때 | "존재하지 않거나 종료된 대결입니다." 안내
-409 | ALREADY_SUBMITTED | 이미 제출했는데 또 제출 버튼을 누름 (중복 제출) | "이미 제출되었습니다. 결과를 기다려주세요." 안내
-409 | GAME_FINISHED | 대결이 이미 종료된 후 제출 시도 (타임아웃 등) | "대결 시간이 종료되었습니다." 안내
+400 | INVALID_FILE | 오디오 파일이 없거나 손상됨 | "파일을 다시 확인해주세요"
+500 | STT_FAILURE | 서버에서 STT 변환 실패 | "음성 인식 실패. 다시 녹음해주세요."
 
+<strong>POST <code>/submit</code> (Step 2)</strong>
 
-<p><code>GET</code>요청</p>
-<p>상황: 방의 상태를 조회하는 과정에서 발생하는 통신 에러</p>
-
-HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
+HTTP Code | Error Code | 발생 상황 | 해결 가이드
 -- | -- | -- | --
-400 | MISSING_USER_ID | Query Param에 userId가 없음 | 개발자 수정 필요 (요청 규격 오류)
-404 | ROOM_NOT_FOUND | 방 정보가 Redis/DB에서 소실됨 | "대결 정보를 찾을 수 없습니다." 안내
-500 | SERVER_ERROR | 조회 중 DB 장애 | 재시도(Retry) 로직 수행
+403 | FORBIDDEN_USER | 방 참가자가 아님 | 로비로 이동
+409 | ALREADY_SUBMITTED | 이미 제출됨 | "이미 제출되었습니다"
+409 | GAME_FINISHED | 타임아웃 종료 후 제출 | "대결 시간이 종료되었습니다"
+500 | STT_MISMATCH | (보안) 오디오 검증 실패 | "제출 과정에 오류가 있습니다."
 
+<strong>GET <code>/result</code> (Step 3)</strong>
 
-<h3>3.5. 비동기 로직 상태</h3>
-<p>200/ status에 대한 정의</p>
-
-Status 값 | 의미 
--- | -- 
-WAITING_OPPONENT | 나는 냈고, 상대방 제출 대기 중 
-PROCESSING | 둘 다 냈고, AI 비교 분석 중 
-COMPLETED | 정상 종료 (승패 나옴) 
-OPPONENT_ESCAPED | [예외] 상대방이 제한시간 내 미제출 (Timeout) 
-GAME_CANCELLED | [예외] 서버 오류로 매치 취소 
-
+HTTP Code | Error Code | 발생 상황
+-- | -- | --
+404 | ROOM_NOT_FOUND | 방 정보 소실 (TTL 만료)
 
 <hr>
+<h3>3.7. 비동기 로직 상태 (Status Flow)</h3>
+
+Status | Trigger | 설명
+-- | -- | --
+WAITING_OPPONENT | Count == 1 | 한 명만 제출함. Redis 대기.
+PROCESSING | Count == 2 | 두 번째 제출 도착 시. 두 텍스트를 합쳐 LLM 요청.
+COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
+OPPONENT_ESCAPED | Timeout | 상대방 미제출 시 부전승 처리.
+
+
+<!-- notionvc: ef625514-04a0-4147-9891-f0e11990bbc2 -->
+
+
+
+
+
 <h2>4. Challenge 모드 API 명세서 (v1.0)</h2>
 <h3>4.1. 공통 응답 구조 (Common Response)</h3>
 
