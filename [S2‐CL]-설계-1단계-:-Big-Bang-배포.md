@@ -88,7 +88,7 @@
 
 ## 3.2 Backend (Spring Boot)
 - 메모리 측정 결과
-  - 빌드 시 최대 메모리 사용량 : 약 567 MB
+  - 빌드 시 최대 메모리 사용량 : 1,515(빌드 전 메모리)-944(빌드 후 메모리) = 567 MB
     - ![image.png](https://github.com/user-attachments/assets/e4aba8f5-f965-4600-a78c-8cf7e948c481)
   - 실행 시 기본 메모리 사용량 : 약 272 MB
   - 동시 접속자 3명 부하 테스트(ab -n 180 -c 3) 시 : 약 39 MB
@@ -100,7 +100,7 @@
 
 ## 3.3 Frontend (Next.js)
 - 메모리 측정 결과
-  - 빌드 시 최대 메모리 사용량 : 1,515(빌드 전 메모리)-944(빌드 후 메모리) = 608.45 MB 
+  - 빌드 시 최대 메모리 사용량 : 약 608.45 MB 
     - ![image.png](https://github.com/user-attachments/assets/7dffe7a9-2322-43b2-b4bb-08e74541ae81)
     - 638009344 (단위: Bytes) → 638,009,344 / 1,024 / 1,024 → 약 608.45MB
   - 실행 시 기본 메모리 사용량 : 약 58 MB
