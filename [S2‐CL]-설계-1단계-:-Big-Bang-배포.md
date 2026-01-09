@@ -88,7 +88,7 @@
 
 ## 3.2 Backend (Spring Boot)
 - 메모리 측정 결과
-  - 빌드 시 최대 메모리 사용량 : 약 648 MB
+  - 빌드 시 최대 메모리 사용량 : 약 567 MB
     - ![image.png](https://github.com/user-attachments/assets/e4aba8f5-f965-4600-a78c-8cf7e948c481)
   - 실행 시 기본 메모리 사용량 : 약 272 MB
   - 동시 접속자 3명 부하 테스트(ab -n 180 -c 3) 시 : 약 39 MB
@@ -96,7 +96,7 @@
     - 부하 후![image.png](https://github.com/user-attachments/assets/46872146-ac29-4d9d-ac25-2192659e1973)
 - 최종 산정
   - 기준 메모리: 빌드 메모리
-  - Backend 최종 필요 메모리 : 약 648 MB
+  - Backend 최종 필요 메모리 : 약 567 MB
 
 ## 3.3 Frontend (Next.js)
 - 메모리 측정 결과
@@ -132,11 +132,11 @@
 | 구성 요소 | 메모리 사용량(측정값 반올림) |
 | -- | --  |
 | OS,SSH 등 | 약 600MB |
-| Backend | 약 650 MB |
+| Backend | 약 570 MB |
 | Frontend | 약 610 MB |
 | AI Server | 약 30 MB |
 | Database | 약 20 MB |
-| 총합 | 약 2.1 GB ( 600MB + 1310 MB + OS 제외한 총합의 오차 20% ) |
+| 총합 | 약 2.1 GB ( 600MB + 1230 MB + OS 제외한 총합의 오차 20% ) |
 - 오차 20% 산정 근거
   - 서버 자원 산정 시 권장되는 20~50% 안전 여유 기준을 참고하여, MVP 단계에 적합한 20% 오차 범위를 적용
   - [참고:server-resource-allocation-best-practices](https://moss.sh/server-management/server-resource-allocation-best-practices/)
