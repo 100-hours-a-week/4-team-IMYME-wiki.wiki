@@ -1,9 +1,10 @@
 [Notion - User Flow Chart](https://www.figma.com/design/2Oza5im7wq6F43xRuX7rvl/MINE---User-Flow-Chart?node-id=11-1056&t=bRVnKkp3cjqMQKWv-1)
+<br />
+[Figma - User Flow Chart](https://www.figma.com/design/2Oza5im7wq6F43xRuX7rvl/MINE---User-Flow-Chart?node-id=11-1056&t=bRVnKkp3cjqMQKWv-1)
 
 ## 1. 로그인
 
-<img width="1000" height="318" alt="Image" src="https://github.com/user-attachments/assets/a0274bcb-16db-4829-8c49-7d3d2ef07b31" />
-
+<img width="1000" height="318" alt="Image" src="https://github.com/user-attachments/assets/c872482c-f2a9-46e3-b5ad-53cea810c4ab" />
 
 - 카카오 소셜 로그인
 
@@ -30,7 +31,7 @@
 
 ## 5. PvP 모드
 
-<img width="1000" height="256" alt="Image" src="https://github.com/user-attachments/assets/5c80b3bd-5534-4098-8f5d-da817a97aac0" />
+<img width="1000" height="256" alt="Image" src="https://github.com/user-attachments/assets/e2c8ee41-6a54-4be2-b51b-c838c36fa6ac" />
 
 - 방 만들기 - 호스트
 - 방 입장하기 - 게스트
@@ -38,7 +39,7 @@
 
 ## 6. 챌린지 모드
 
-<img width="1000" height="451" alt="Image" src="https://github.com/user-attachments/assets/62a58172-8d56-4e26-b913-45622dbb964f" />
+<img width="1000" height="451" alt="Image" src="https://github.com/user-attachments/assets/4134f990-27a9-45e1-abfc-4ab085f82ea6" />
 
 - 챌린지 모드는 매일 오후 10시에 접속 가능
 - 하루에 한 번 참여 가능
