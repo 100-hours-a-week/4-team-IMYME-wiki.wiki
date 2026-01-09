@@ -18,6 +18,8 @@
 1.2.2.1) 사용자 파악
   - 말하면서 공부하고 피드백 받는 자기주도적 학습의 루틴 속에서 우리앱을 사용할 것이다. → 루틴 → 고정된 시간대 → 고정 사용자
 
+  - 실제 사람들이 공부법에 루틴을 적용하는가? → 40.8%가 적용중이다. ([참고: 논문 (IJSRP)](https://www.ijsrp.org/research-paper-0223/ijsrp-p13405.pdf))
+
 
   - 루틴과 자기주도적 학습의 관계성 → 규칙적 자율학습 습관을 가진 사람은 자기주도학습을 진행할 확률이 높다. ( [참고: Technology and Innovation in Learning, Teaching and Education 책의 출판사 Springer - 세계적으로 인정받는 학술 출판사 ](https://www.researchgate.net/publication/333422083_Students%27_Study_Routines_Learning_Preferences_and_Self-regulation_Are_They_Related)
 
