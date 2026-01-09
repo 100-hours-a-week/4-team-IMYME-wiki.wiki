@@ -399,6 +399,7 @@ npm -v
 ```
 
 2. 레포지토리 클론 및 실행 테스트
+> 클론 후에 `.env`가 존재한다는 가정
 ```
 # 클론
 git clone https://github.com/100-hours-a-week/4-team-IMYME-fe
@@ -438,6 +439,7 @@ spring:
 ```
 
 2. 레포지토리 클론 및 실행 테스트
+> 클론 후에 `.env`가 존재한다는 가정
 ```
 # 클론
 git clone https://github.com/100-hours-a-week/4-team-IMYME-be
@@ -481,6 +483,8 @@ APP_DIR=/home/ubuntu/imyme
 FE_REPO=https://github.com/100-hours-a-week/4-team-IMYME-fe
 BE_REPO=https://github.com/100-hours-a-week/4-team-IMYME-be
 AI_REPO=https://github.com/100-hours-a-week/4-team-IMYME-ai
+LOG_DIR="$APP_DIR/logs"
+NOW=$(date +%Y-%m-%d)
 
 # 2. 서비스 중지
 echo "=== 기존 서비스 중지 ==="
@@ -489,8 +493,7 @@ pkill -f "uvicorn" 2>/dev/null || true
 fuser -k 3000/tcp 2>/dev/null || true
 
 # 3. 디렉토리 생성
-mkdir -p $APP_DIR
-
+mkdir -p "$APP_DIR" "$LOG_DIR"
 
 # 4. 코드 준비 
 echo "=== 코드 준비 ==="
@@ -511,7 +514,7 @@ wait
 # 5. 빌드 (병렬)
 echo "=== 빌드 시작 ==="
 cd $APP_DIR/fe && npm ci --silent &
-cd $APP_DIR/be && ./gradlew bootJar -x test --quiet &
+cd $APP_DIR/be && ./gradlew bootJar -x test --no-daemon --quiet &
 cd $APP_DIR/ai && pip install -q -r requirements.txt &
 wait
 
@@ -521,9 +524,9 @@ cd $APP_DIR/fe && npm run build
 
 # 7. 서비스 실행
 echo "=== 서비스 실행 ==="
-cd $APP_DIR/fe && nohup npm start > frontend.log 2>&1 &
-cd $APP_DIR/be && nohup java -jar build/libs/*[!-plain].jar > backend.log 2>&1 &
-cd $APP_DIR/ai && nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
+cd "$APP_DIR/fe" && nohup npm start >> "$LOG_DIR/fe-$NOW.log" 2>&1 &
+cd "$APP_DIR/be" && nohup java -jar build/libs/*[!-plain].jar >> "$LOG_DIR/be-$NOW.log" 2>&1 &
+cd "$APP_DIR/ai" && nohup uvicorn main:app --host 0.0.0.0 --port 8000 >> "$LOG_DIR/ai-$NOW.log" 2>&1 &
 
 
 # 8. 헬스체크
@@ -545,6 +548,8 @@ echo "=== 배포 완료 ==="
 set -e
 
 APP_DIR=/home/ubuntu/imyme
+LOG_DIR="$APP_DIR/logs"
+NOW=$(date +%Y-%m-%d)
 
 # 1. 롤백할 커밋 수 (기본 1)
 ROLLBACK_COUNT=${1:-1}
@@ -575,7 +580,7 @@ rollback $APP_DIR/ai "AI"
 # 4. 재빌드 (병렬), requirements.txt 미정
 echo "=== 재빌드 ==="
 cd $APP_DIR/fe && npm ci --silent &
-cd $APP_DIR/be && ./gradlew bootJar -x test --quiet &
+cd $APP_DIR/be && ./gradlew bootJar -x test --no-daemon --quiet &
 cd $APP_DIR/ai && pip install -q -r requirements.txt &
 wait
 
@@ -584,9 +589,9 @@ cd $APP_DIR/fe && npm run build
 
 # 6. 서비스 실행
 echo "=== 서비스 실행 ==="
-cd $APP_DIR/fe && nohup npm start > frontend.log 2>&1 &
-cd $APP_DIR/be && nohup java -jar build/libs/*[!-plain].jar > backend.log 2>&1 &
-cd $APP_DIR/ai && nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
+cd "$APP_DIR/fe" && nohup npm start >> "$LOG_DIR/fe-$NOW.log" 2>&1 &
+cd "$APP_DIR/be" && nohup java -jar build/libs/*[!-plain].jar >> "$LOG_DIR/be-$NOW.log" 2>&1 &
+cd "$APP_DIR/ai" && nohup uvicorn main:app --host 0.0.0.0 --port 8000 >> "$LOG_DIR/ai-$NOW.log" 2>&1 &
 
 # 7. 헬스체크
 sleep 10
