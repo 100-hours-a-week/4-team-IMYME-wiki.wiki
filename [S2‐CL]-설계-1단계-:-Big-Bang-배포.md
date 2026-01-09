@@ -238,280 +238,409 @@ GCP | N1 | 1 | 3.75 | 0.04 | 31.66 | o | 0
   - 팀 내 사용 경험이 있는 웹 서버로, 설정 오류 및 배포 장애 가능성을 줄이고 빠른 문제 대응이 가능
 
 # 6. 배포 절차 설명서
-## 6.1 배포 흐름요약
+## 6.1 배포 일정
+### 6.1.1 배포 주기 및 시간대
+1. 배포 주기
 
-## 6.2 배포 일정
-### 6.2.1 배포 주기 및 시간대
+- 정기 배포 주기: 주 1회
 
+- 배포 요일: 매주 월요일
 
-## 6.3 배포 절차
-- 배포 전 사전 준비
-- 배포중
-- 배포 완료 확인 - 테스트
+- 선택 근거
+  - 서비스의 주요 타겟은 개발 취업 준비생 / 주니어 개발자 / 면접 준비생으로, 주중 초반(월요일)에 서비스 사용 빈도가 상대적으로 낮을 것으로 판단
+  - 주말 학습 이후 월요일은 학습 리듬을 다시 정비하는 날로, 적극적인 서비스 사용 가능성이 낮음
+  - 월요일에 배포함으로써, 주중 전체 기간(월~금)을 안정화 및 모니터링 기간으로 확보 가능
 
+2. 배포 시간대
 
+- 배포 시간: 오전 07:00 ~ 08:00 (KST)
 
+- 선택 근거
+  - Big Bang 배포 특성상 리스크가 집중되므로, 가장 안전한 시간대를 선택하여 안정적으로 운영하는것이 목표
+  - 서비스 특성상 ‘말하면서 학습’하려면 출근·등교 전 이른 아침 시간대의 사용률은 낮을 것으로 예상
+  - 반대로 심야 시간대(새벽)는 취업 준비생·개발자들의 학습 사용 가능성이 높아 서비스 영향도를 최소화하기 위해 선택하지 않음
+  - 오전 일찍 배포를 진행함으로써:
+     - 오전 중 1차 안정성 확인
+     - 오후 시간대에 에러 대응 및 긴급사항 처리
+     - 업무 시간 내 팀원 간 소통 원활
 
-### 1. 각 서버 개요
-
-
-구성 요소 | 기술 스택
--- | --
-프론트엔드 (FE) | nextjs
-백엔드 (BE) | Spring Boot (JAR 실행, /api)
-AI 서버 | Python FastAPI (/ai)
-데이터베이스 (DB) | Postgresql (postgres db) – EC2 내부 로컬 DB
-
-
-## 2. 도메인 및 라우팅
-
-담당자 | 사용도구 | 예상 소요시간
--- | -- | --
-Halo | AWS, EC2 CLI | 2시간
-
-
-### 2-1 DNS 설정
-
-1. 도메인 등록 (ex. [mine.com](http://mine.com/))
+## 6.2 사전 환경 세팅
+### 6.2.1 DNS 설정
+1. 가비아에서 도메인 구매 ([imymemine.kr](http://imymemine.kr/))
 2. 호스팅 영역 생성
-3. A 레코드 등록 (IPv4 → Elastic IP 연결)
+3. EC2의 Elastic IP를 A 레코드로 등록
 
-### 2-2 Nginx 설정
+### 6.2.2 Nginx 설정
+1. 서버에 NginX 수동 설치, SSL 인증서 발급(Let's Encrypt)
 
 ```jsx
-sudo nano /etc/nginx/sites-available/default
-```
+# 1. 시스템 패키지 업데이트
+sudo apt update
 
+# 2. nginx 설치 
+sudo apt install nginx -y 
+
+# 3. nginx 실행상태 확인 → 설치하면 자동 실행됨
+# 성공 결과 : Active: active (running)
+sudo systemctl status nginx
+
+# 4. 실행안되어 있을시에 실행시키고 자동 시작 설정
+sudo systemctl start nginx
+sudo systemctl enable nginx
+
+# 5. 방화벽(ufw) 확인
+sudo ufw status
+
+# 6. UFW를 사용하는 경우, HTTP(80), HTTPS(443) 트래픽을 허용
+sudo ufw allow 'Nginx Full'
+
+# 7. SSL 인증서 발급
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d imymemine.kr
+```
+2. NginX 설정 파일 작성
 ```yaml
-# 1. HTTP 요청을 HTTPS로 리다이렉트
+# 1. 기본 설정파일 수정
+sudo nano /etc/nginx/sites-available/default
+
+# default 파일 내부 코드
 server {
     listen 80;
-    server_name example.com www.example.com;
+    server_name imymemine.kr;
 
-    return 301 https://$host$request_uri;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
 }
 
-# 2. HTTPS 요청 처리
 server {
     listen 443 ssl;
-    server_name example.com www.example.com;
+    server_name imymemine.kr;
 
-    # SSL 인증서 경로
-    ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    # SSL 설정 (Let's Encrypt)
+    ssl_certificate     /etc/letsencrypt/live/imymemine.kr/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/imymemine.kr/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers HIGH:!aNULL:!MD5;
-
-    root /var/www/html;
-    index index.html;
-
-    # 정적 파일 서빙
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
-
-    # 백엔드 API 프록시
+    ssl_prefer_server_ciphers on;
+    
+    # 공통 프록시 헤더
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    
+  
+    # 백엔드 API 
     location /api/ {
         proxy_pass http://localhost:8080/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    }
 
-    # AI 서버 프록시
+    }
+    
+    # AI 서버
     location /ai/ {
-        proxy_pass http://localhost:5000/;
+        proxy_pass http://localhost:8000/;
+    }
+    
+     # 프론트엔드
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
         proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_cache_bypass $http_upgrade;
     }
 }
 
 ```
-
+3. 설정 수정 시 reload 적용
 ```
+# 설정 문법 체크
 sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-### **2-3. SSL 인증서 발급 (Let's Encrypt)**
-
-```jsx
-sudo apt update
-sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx -d [example.com](http://example.com/) -d [www.example.com](http://www.example.com/)
+### 6.2.3 DB : PostGreSql
+1. DB 설치
 ```
-
-## 3. 프론트엔드 배포 (NextJs)
-
-담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
--- | -- | -- | -- | --
-Sue | Local bash CLI | 10분 | - | 로컬에서 빌드, EC2로 업로드
-Halo | ec2 sh CLI | 5분 | 1~2분 | 배포
-
-
-### 로컬에서 빌드
-
-```jsx
-cd frontend/
-npm install
-npm run build
-npm run export
-```
-
-### EC2로 업로드
-
-```jsx
-scp -r out/* ubuntu@<EC2-IP주소>:/var/www/html/
-```
-
-### 배포
-
-```yaml
-sudo nginx -t
-sudo systemctl reload nginx
-```
-
-## 4. 백엔드 배포 (Spring Boot)
-
-담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
--- | -- | -- | -- | --
-Nj | Local bash CLI | 10분 | - | 로컬에서 빌드 및 EC2로 업로드
-Yujin | ec2 sh CLI | 5분 | 1~2분 | 배포
-
-
-### 로컬에서 빌드 및 EC2로 업로드
-
-```jsx
-cd backend/
-./gradlew clean build
-
-scp build/libs/app.jar ubuntu@<EC2-IP주소>:/home/ubuntu/
-```
-
-### application.yaml
-
-```jsx
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/moa_db
-    username: dev_user
-    password: password
-  jpa:
-    hibernate:
-      ddl-auto: none
-    database-platform: org.hibernate.dialect.MySQL8Dialect
-```
-
-### EC2에서 실행
-
-```yaml
-cd /home/ubuntu
-java -jar app.jar
-
-```
-
-## 5. DB 배포
-
-담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
--- | -- | -- | -- | --
-Halo | ec2 sh CLI | 5분 | - | -
-
-
-### **설치 및 초기 설정**
-
-```jsx
 sudo apt update
 sudo apt install postgresql postgresql-contrib -y
-```
-
-### **DB 생성**
-
-```jsx
--- 1. 데이터베이스 생성
-CREATE DATABASE mine
-WITH 
-ENCODING 'UTF8'
-LC_COLLATE='en_US.UTF-8'
-LC_CTYPE='en_US.UTF-8'
-TEMPLATE template0;
-
--- 2. 사용자 생성
-CREATE USER dev_user WITH PASSWORD 'password';
-
--- 3. 권한 부여
-GRANT ALL PRIVILEGES ON DATABASE mine TO dev_user;
-
--- 4. 권한 적용
-\c mine  -- mine 데이터베이스 접속
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO dev_user;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO dev_user;
 
 ```
 
-## 6. AI 서버 배포 (FastAPI)
+2. DB 생성
+```
+# PostgreSQL 접속
+sudo -u postgres psql;
 
-담당자 | 사용도구 | 예상 소요시간 | 다운 타임 계획 | 진행 목록
--- | -- | -- | -- | --
-Chris | Local bash CLI | 5분 | - | 로컬에서 빌드 및 EC2로 업로드,
-Halo | ec2 sh CLI | 5분 | 1~2분 | 배포
+# db 생성
+CREATE DATABASE mine;
 
-### 로컬에서 빌드 및 EC2로 업로드
-
-```jsx
-cd fastapi_app/
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-
-scp -r fastapi_app/* ubuntu@<EC2-IP주소>:/home/ubuntu/fastapi_app/
+# 사용자 및 비밀번호 설정
+CREATE USER admin WITH ENCRYPTED PASSWORD '1234';
 
 ```
 
-### **배포**
+### 6.2.4 FrontEnd : NextJs
+1. Node.js 설치
+```
+# Node.js 설치 (NodeSource)
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
 
-```jsx
-cd /home/ubuntu/fastapi_app
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 5000
+# 설치 확인
+node -v
+npm -v
 
 ```
 
-### **requirements.txt**
-```jsx
-fastapi==0.114.0
-uvicorn[standard]==0.23.2
-psycopg2-binary==2.9.8       # PostgreSQL 드라이버
-sqlalchemy==2.0.20            # ORM 사용 시
-python-dotenv==1.0.1          # 환경변수 사용 시
+2. 레포지토리 클론 및 실행 테스트
+```
+# 클론
+git clone https://github.com/100-hours-a-week/4-team-IMYME-fe
+
+# 레포지토리로 이동
+cd 4-team-IMYME-fe
+
+# 의존성 설치
+npm install  
+
+# 정상 실행 테스트
+npm run dev
+
 ```
 
-## 7. 최종 점검 체크리스트
+### 6.2.5 Backend : SpringBoot
+1. OpenJDK 21 설치
+```
+sudo apt update
+sudo apt install openjdk-21-jdk -y
 
-항목 | 내용
+```
+
+2. application.yaml 추가(예시)
+
+```
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mine
+    username: admin
+    password: 1234
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+```
+
+2. 레포지토리 클론 및 실행 테스트
+```
+# 클론
+git clone https://github.com/100-hours-a-week/4-team-IMYME-be
+
+# 정상적인 실행을 테스트 하기 위해 빌드 파일 생성
+cd ./4-team-IMYME-be
+./gradlew clean build -x test
+
+# 빌드된 파일 실행
+java -jar build/libs/snapshot.jar
+```
+
+### 6.2.6 AI : FastAPI
+1. FastApi 설치
+
+```
+# FastAPI 설치
+pip install fastapi
+
+# ASGI 서버(Uvicorn)도 같이 설치
+pip install "uvicorn[standard]"
+```
+2. 레포지토리 클론 및 실행 테스트
+```
+# 클론
+git clone https://github.com/100-hours-a-week/4-team-IMYME-ai
+
+# 실행 테스트
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+## 6.3 배포
+- `./deploy.sh` : bash 파일 형태로 인스턴스 내부에 존재
+
+```bash
+#!/bin/bash
+set -e  # 에러 발생 시 즉시 중단
+
+# 1. 환경 변수
+APP_DIR=/home/ubuntu/imyme
+FE_REPO=https://github.com/100-hours-a-week/4-team-IMYME-fe
+BE_REPO=https://github.com/100-hours-a-week/4-team-IMYME-be
+AI_REPO=https://github.com/100-hours-a-week/4-team-IMYME-ai
+
+# 2. 서비스 중지
+echo "=== 기존 서비스 중지 ==="
+pkill -f "java -jar" 2>/dev/null || true
+pkill -f "uvicorn" 2>/dev/null || true
+fuser -k 3000/tcp 2>/dev/null || true
+
+# 3. 디렉토리 생성
+mkdir -p $APP_DIR
+
+
+# 4. 코드 준비 
+echo "=== 코드 준비 ==="
+pull_or_clone() {
+    local dir=$1 repo=$2
+    if [ -d "$dir" ]; then
+        cd $dir && git fetch && git reset --hard origin/main
+    else
+        git clone --depth 1 $repo $dir
+    fi
+}
+
+pull_or_clone $APP_DIR/fe $FE_REPO &
+pull_or_clone $APP_DIR/be $BE_REPO &
+pull_or_clone $APP_DIR/ai $AI_REPO &
+wait
+
+# 5. 빌드 (병렬)
+echo "=== 빌드 시작 ==="
+cd $APP_DIR/fe && npm ci --silent &
+cd $APP_DIR/be && ./gradlew bootJar -x test --quiet &
+cd $APP_DIR/ai && pip install -q -r requirements.txt &
+wait
+
+# 6. Frontend 빌드
+echo "=== 프론트엔드 빌드 ==="
+cd $APP_DIR/fe && npm run build
+
+# 7. 서비스 실행
+echo "=== 서비스 실행 ==="
+cd $APP_DIR/fe && nohup npm start > frontend.log 2>&1 &
+cd $APP_DIR/be && nohup java -jar build/libs/*[!-plain].jar > backend.log 2>&1 &
+cd $APP_DIR/ai && nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
+
+
+# 8. 헬스체크
+echo "=== 헬스체크 ==="
+sleep 10
+for port in 3000 8080 8000; do
+    curl -sf http://localhost:$port > /dev/null && echo "✓ 포트 $port 정상" || echo "✗ 포트 $port 실패"
+done
+
+echo "=== 배포 완료 ==="
+
+```
+
+## 6.4 롤백 시나리오
+- `./rollback` : Git 코드를 롤백하여 빌드후 재배포하는 bash 파일 형태로 인스턴스 내부에 존재
+
+```
+#!/bin/bash
+set -e
+
+APP_DIR=/home/ubuntu/imyme
+
+# 1. 롤백할 커밋 수 (기본 1)
+ROLLBACK_COUNT=${1:-1}
+
+echo "=== $ROLLBACK_COUNT 커밋 전으로 롤백 ==="
+
+# 2. 서비스 중지
+echo "=== 서비스 중지 ==="
+pkill -f "java -jar" 2>/dev/null || true
+pkill -f "uvicorn" 2>/dev/null || true
+fuser -k 3000/tcp 2>/dev/null || true
+
+# 3. 롤백 함수
+rollback() {
+    local dir=$1 name=$2
+    if [ -d "$dir" ]; then
+        cd $dir
+        echo "[$name] 현재: $(git log --oneline -1)"
+        git reset --hard HEAD~$ROLLBACK_COUNT
+        echo "[$name] 롤백: $(git log --oneline -1)"
+    fi
+}
+
+rollback $APP_DIR/fe "FE"
+rollback $APP_DIR/be "BE"
+rollback $APP_DIR/ai "AI"
+
+# 4. 재빌드 (병렬), requirements.txt 미정
+echo "=== 재빌드 ==="
+cd $APP_DIR/fe && npm ci --silent &
+cd $APP_DIR/be && ./gradlew bootJar -x test --quiet &
+cd $APP_DIR/ai && pip install -q -r requirements.txt &
+wait
+
+# 5. 프론트엔드 빌드
+cd $APP_DIR/fe && npm run build
+
+# 6. 서비스 실행
+echo "=== 서비스 실행 ==="
+cd $APP_DIR/fe && nohup npm start > frontend.log 2>&1 &
+cd $APP_DIR/be && nohup java -jar build/libs/*[!-plain].jar > backend.log 2>&1 &
+cd $APP_DIR/ai && nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ai.log 2>&1 &
+
+# 7. 헬스체크
+sleep 10
+for port in 3000 8080 8000; do
+    curl -sf http://localhost:$port > /dev/null && echo "✓ $port 정상" || echo "✗ $port 실패"
+done
+
+echo "=== 롤백 완료 ==="
+
+```
+
+## 6.5 최종 점검 체크리스트
+항목 | 내용 | 
 -- | --
 도메인 접속 | https://mine.com 접속 확인
 SSL | 인증서 정상 적용 및 HTTPS 리다이렉션 확인
 API 응답 | /api, /ai 경로 테스트
 DB 연동 | 백엔드 및 AI 서버 DB 접근 테스트
-모니터링 | CloudWatch 및 시스템 내부 로그 (/var/log/nginx) 확인
+주요기능 테스트 | 로그인, 음성녹음, 피드백 확인
+로그 & 모니터링 | 시스템 내부 로그 확인(nginx,be,fe,ai)
+릴리즈 노트 작성 | 배포 전 릴리즈 노트 작성 여부 확인
 
 
 # 7. 추가논의 사항
 
-### 1. CI/CD 파이프라인 도입
+## 7.1 CI/CD 파이프라인 도입
 
-(추가예정)
+> CI : 코드를 중앙 저장소에 통합하고각 통합 시 자동 빌드와 테스트가 실행되어 코드 품질을 즉시 확인하는 것 <br>
+> CD : 검증된 코드가 자동으로 운영 환경에 배포되는 것
 
-### 2. 로컬 DB에서 관리형DB(RDS 등)으로 이전
+### 현재 방식의 문제점
 
-(추가예정)
+- 현재 테스팅을 목적으로 하는 배포 과정이 없다.
+- 현재 테스트의 품질을 확인하는 과정이 존재하지 않는다.
+- 현재 서비스를 목적으로 하는 배포가 자동화 되어있지 않아 별도의 일이 들어간다.
+- 현재 서비스를 목적으로 하는 배포가 수동이라 오류 가능성이 존재한다.
 
-### 3. 인프라 구조 개선
+###  해결방안
 
-(추가예정)
+- CI/CD 파이프라인을 구축하여 코드 품질 확인 및 통합 그리고 배포를 자동화 시킨다.
+- 유닛테스트, 통합 테스트 그리고 E2E 테스트를 CI/CD에 포함하여 코드 품질을 한층 더 강화한다.
+- 도커를 사용하여 코드관리가 아닌 실행파일 단위로 롤백을 진행한다.
 
+## 7.2 인프라 구조 개선
+### 7.2.1 최대 동시 접속자 : 700명
+- 동시접속자가 700명 까지는 서버가 응답을 해주는 것을 확인 → 최대 사용자 700명
+### 7.2.2 750명 이상 스파이크
+- 동시접속자 750명의 쓰기 9, 읽기 1의 요청이 3초만에 750 달성 → 부하 → 서버가 응답 못하는 상황 → 한계
+- CPU 2개가 100%가 된 모습
+  ![image.png](https://github.com/user-attachments/assets/555a406a-81cd-44fb-a3dd-2224a9010c73)
+- 최대 사용자 750명일 때, Conection reset by peer → 서버가 부하를 버티지 못해 연결을 강제로 끊는 상황
+  ![image.png](https://github.com/user-attachments/assets/416d8ed9-b308-42da-ae73-dc7ca6b21a80)
+- 결론
+  - 동시에 최대로 접속가능한 사용자 : 700명 = 인프라 확장 기준점
+<br>
 
-> 📌 본 페이지는 2026년 1월 6일에 마지막으로 업데이트되었습니다.
+> 📌 본 페이지는 2026년 1월 9일에 마지막으로 업데이트되었습니다.
