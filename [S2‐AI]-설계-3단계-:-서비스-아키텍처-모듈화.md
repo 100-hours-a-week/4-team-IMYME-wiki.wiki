@@ -129,6 +129,8 @@ Main Orchestrator | Spring Boot | [워크플로우 제어] |  
 ## 5. 설계의 서비스 시나리오 적합성 (Justification)
 
 - **Main 중심 오케스트레이션의 적합성**
+
 현재 아키텍처에서는 Main Server가 STT 결과(`userText`)를 DB에 저장하거나 로깅해야 하는 요구사항이 있을 수 있음. 따라서 AI Server가 STT를 숨어서 처리하는 것보다, **Main Server가 텍스트 데이터를 명시적으로 확보**하고 이를 다시 AI Server에 넘기는 구조가 데이터 정합성 관리 및 디버깅에 유리.
 - **Polling 방식의 안정성**
+
 Gemini 3 Pro와 같은 거대 모델은 응답 속도 변동폭이 큼. 이를 Main Server가 Connection을 계속 잡고 기다리는(Blocking) 구조는 위험하므로, **`taskId` 기반의 비동기 폴링**을 통해 Main Server의 스레드 점유를 방지하고 대규모 요청(챌린지 모드) 처리에 안정성을 더함.
