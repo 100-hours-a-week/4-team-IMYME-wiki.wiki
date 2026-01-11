@@ -1,5 +1,7 @@
 <h2>1. 새롭게 설계된 서비스 아키텍처 (Architecture Diagram)</h2>
+
 본 프로젝트는 **Main Server(Spring Boot)**가 전체 워크플로우를 통제(Orchestration)하고, **RunPod(Serverless STT)**와 **AWS EC2(AI Logic)**가 각각 독립된 연산 자원을 제공하는 <strong>중앙 집중형 모듈화 아키텍처를 가짐</strong>.
+
 <ul>
 <li><strong>구조 및 데이터 흐름:</strong>
 <ol>
