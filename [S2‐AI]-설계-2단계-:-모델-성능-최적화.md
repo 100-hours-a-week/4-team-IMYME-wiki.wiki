@@ -25,9 +25,12 @@
 • **지연 시간 (Latency):** 오디오 업로드부터 피드백 수신까지 **평균 15~20초 소요** 예상.
 
     ◦ 특히 STT(Whisper Large) 변환에만 약 8초 이상, Gemini 3 Pro의 복잡한 추론에 약 7초 이상 소요되어 실시간성(PvP 모드) 저해.
+
 • **CS 전문 용어 인식률 (STT Accuracy):**
 
-    ◦ 일반적인 대화 모델 사용 시, CS 도메인 특유의 영문 혼용(예: "Deadlock", "Throughput")이나 약어(API, DI)를 일반 명사로 오인식할 확률 높음. (예: 'Docker' $\rightarrow$ 'Doctor', 'Java' $\rightarrow$ '잡아')
+    ◦ 일반적인 대화 모델 사용 시, CS 도메인 특유의 영문 혼용(예: "Deadlock", "Throughput")이나 약어(API, DI)를 일반 명사로 오인식할 확률 높음. (예: 'Docker' 
+$\rightarrow$ 'Doctor', 'Java' $\rightarrow$ '잡아')
+
 • **평가 신뢰도 (Evaluation Reliability):**
 
     ◦ LLM이 사전 학습된 지식에만 의존할 경우, 엄밀한 CS 정의와 다른 '유사하지만 틀린 설명'을 정답으로 처리하거나, 환각(Hallucination) 현상 발생 가능성 존재.
