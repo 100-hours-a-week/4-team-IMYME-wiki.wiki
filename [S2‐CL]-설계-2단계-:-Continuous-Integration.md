@@ -125,7 +125,7 @@ CI가 병합 전 자동으로 빌드 → 1.4.1 과 같은 문제 발견
 GitHub Actions 선택 → 무료 + 서버 관리 불필요 + 설정 간단
 
 
-| 항목 | GitHub Actions | GitLab CI | Jenkins |
+| 항목 | ✅ GitHub Actions | GitLab CI | Jenkins |
 |------|----------------|-----------|---------|
 | 무료 한도 | 2,000분/월 | 400분/월 | 무제한 |
 | 예상 사용량 | 800~1,280분 | 800~1,280분 | 800~1,280분 |
@@ -176,67 +176,186 @@ GitHub Actions 선택 → 무료 + 서버 관리 불필요 + 설정 간단
 | 보안 취약점 | O | O | O | $0 | SonarCloud에 포함 / 디스콰이엇 배포 → 외부 노출 |
 | 의존성 취약점 | O | O | O | $0 | Dependabot 무료, 자동 설정 |
 
-### 3.2.2 Tool 선정
+### 3.2.2 Tool
 
 #### 3.2.2.1 Lint (문법 스타일 오류)
 
-##### Backend (Spring Boot)
+##### 가. Backend (Spring Boot)
 
-| 항목 | Checkstyle | PMD | SpotBugs |
+###### 1) 선택
+비용이 0$이고 설정 시간이 5분이내인 CheckSylte 선택
+
+| 항목 | ✅ Checkstyle  | PMD | SpotBugs |
 |------|------------|-----|----------|
 | 비용 | $0 | $0 | $0 |
 | 실행 속도 | 빠름 (몇 초) | 보통 (10~30초) | 느림 (1분+) |
 | 설정 시간 | 5분 | 10분 | 15분 |
 | 문법/스타일 | O | O | X |
 
-선택: Checkstyle
+###### 2) 설정 파일
 
-| 항목 | 내용 |
-|------|------|
-| 선택 이유 | 가장 빠름, 설정 간단 |
-| 비용 | $0 |
-| 설정 시간 | 5분 |
+build.gradle
 
----
+```groovy
+plugins {
+    id 'checkstyle'
+}
 
-Frontend (Next.js)
+checkstyle {
+    toolVersion = '10.12.5'
+    configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
+}
 
-| 항목 | ESLint | JSHint | StandardJS |
+checkstyleMain {
+    source = 'src/main/java'
+}
+
+checkstyleTest {
+    source = 'src/test/java'
+}
+```
+
+config/checkstyle/checkstyle.xml
+
+```xml
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<module name="Checker">
+    <module name="TreeWalker">
+        <!-- 들여쓰기 -->
+        <module name="Indentation">
+            <property name="basicOffset" value="4"/>
+        </module>
+        
+        <!-- 안 쓰는 import -->
+        <module name="UnusedImports"/>
+        
+        <!-- 줄 길이 -->
+        <module name="LineLength">
+            <property name="max" value="120"/>
+        </module>
+        
+        <!-- 네이밍 규칙 -->
+        <module name="MethodName"/>
+        <module name="LocalVariableName"/>
+        <module name="ConstantName"/>
+    </module>
+</module>
+```
+
+GitHub Actions yml
+
+```yaml
+- name: Checkstyle
+  run: ./gradlew checkstyleMain checkstyleTest
+```
+
+
+
+##### 나. Frontend (Next.js)
+
+###### 1) 선택
+비용이 $0이고 Next.js 기본 내장인 ESLint 선택
+
+| 항목 | ✅ ESLint | JSHint | StandardJS |
 |------|--------|--------|------------|
 | 비용 | $0 | $0 | $0 |
 | 실행 속도 | 빠름 (몇 초) | 빠름 (몇 초) | 빠름 (몇 초) |
 | 설정 시간 | 5분 | 5분 | 3분 |
 | Next.js 공식 지원 | O | X | X |
 
-선택: ESLint
+###### 2) 설정 파일
 
-| 항목 | 내용 |
-|------|------|
-| 선택 이유 | Next.js 기본 내장, 공식 지원 |
-| 비용 | $0 |
-| 설정 시간 | 5분 |
+.eslintrc.json
 
----
+```json
+{
+  "extends": [
+    "next/core-web-vitals",
+    "eslint:recommended"
+  ],
+  "rules": {
+    "no-unused-vars": "error",
+    "no-console": "warn",
+    "semi": ["error", "always"],
+    "quotes": ["error", "single"],
+    "indent": ["error", 2]
+  }
+}
+```
 
-AI (FastAPI)
+package.json
 
-| 항목 | Ruff | Flake8 | Pylint |
+```json
+{
+  "scripts": {
+    "lint": "next lint"
+  }
+}
+```
+
+GitHub Actions yml
+
+```yaml
+- name: ESLint
+  run: npm run lint
+```
+
+
+
+
+
+##### 다. AI (FastAPI)
+
+###### 1) 선택
+비용이 $0이고 Flake8보다 10~100배 빠른 Ruff 선택
+
+| 항목 | ✅ Ruff | Flake8 | Pylint |
 |------|------|--------|--------|
 | 비용 | $0 | $0 | $0 |
 | 실행 속도 | 가장 빠름 (10~100배) | 보통 | 느림 |
 | 설정 시간 | 3분 | 5분 | 10분 |
 
-선택: Ruff
+###### 2) 설정 파일
 
-| 항목 | 내용 |
-|------|------|
-| 선택 이유 | Flake8보다 10~100배 빠름 |
-| 비용 | $0 |
-| 설정 시간 | 3분 |
+pyproject.toml
 
----
+```toml
+[tool.ruff]
+line-length = 120
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "E501",  # line too long (별도 설정)
+]
 
-Lint 총합
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]  # unused import 허용
+```
+
+requirements.txt
+
+```
+ruff==0.1.9
+```
+
+GitHub Actions yml
+
+```yaml
+- name: Ruff
+  run: ruff check .
+```
+
+
+##### 라. Lint 총합
 
 | 파트 | 선택 | 비용 | 설정 시간 |
 |------|------|------|-----------|
@@ -245,68 +364,6 @@ Lint 총합
 | AI | Ruff | $0 | 3분 |
 | 총합 | | $0 | 13분 |
 
-Lint (문법 스타일 오류)
-
-Spring Boot (Java) Lint 비교
-
-| 항목 | Checkstyle | PMD | SpotBugs |
-|------|------------|-----|----------|
-| 비용 | $0 | $0 | $0 |
-| 실행 속도 | 빠름 (몇 초) | 보통 (10~30초) | 느림 (1분+) |
-| 설정 시간 | 5분 | 10분 | 15분 |
-
-선택: Checkstyle
-
-| 항목 | 내용 |
-|------|------|
-| 선택 이유 | 가장 빠름, 설정 간단 |
-| 비용 | $0 |
-
----
-
-Next.js (JavaScript/TypeScript) Lint 비교
-
-| 항목 | ESLint | JSHint | StandardJS |
-|------|--------|--------|------------|
-| 비용 | $0 | $0 | $0 |
-| 실행 속도 | 빠름 (몇 초) | 빠름 (몇 초) | 빠름 (몇 초) |
-| 설정 시간 | 5분 | 5분 | 3분 |
-| Next.js 공식 지원 | O | X | X |
-
-선택: ESLint
-
-| 항목 | 내용 |
-|------|------|
-| 선택 이유 | Next.js 기본 내장, 공식 지원 |
-| 비용 | $0 |
-
----
-
-FastAPI (Python) Lint 비교
-
-| 항목 | Ruff | Flake8 | Pylint |
-|------|------|--------|--------|
-| 비용 | $0 | $0 | $0 |
-| 실행 속도 | 가장 빠름 (10~100배) | 보통 | 느림 |
-| 설정 시간 | 3분 | 5분 | 10분 |
-
-선택: Ruff
-
-| 항목 | 내용 |
-|------|------|
-| 선택 이유 | Flake8보다 10~100배 빠름 |
-| 비용 | $0 |
-
----
-
-Lint 최종 선택
-
-| 서비스 | 선택 | 비용 | 속도 | 설정 시간 |
-|--------|------|------|------|-----------|
-| Spring Boot | Checkstyle | $0 | 빠름 | 5분 |
-| Next.js | ESLint | $0 | 빠름 | 5분 |
-| FastAPI | Ruff | $0 | 가장 빠름 | 3분 |
-| 총합 | | $0 | | 13분 |
 
 ---
 
