@@ -397,7 +397,7 @@ Status | Trigger | 설명
 WAITING_OPPONENT | Count == 1 | 한 명만 제출함. Redis 대기.
 PROCESSING | Count == 2 | 두 번째 제출 도착 시. 두 텍스트를 합쳐 LLM 요청.
 COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
-OPPONENT_ESCAPED | Timeout | 상대방 미제출 시 부전승 처리.
+
 
 ## 4.Challenge 모드 API 명세서 (v1.01)
 
@@ -525,9 +525,6 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
         "rank": 1,
         "userId": "AI마스터", // 닉네임
         "score": 98,
-        // [1등 특전] 전체 텍스트와 코멘트 공개 (모범 답안 역할)
-        "text": "프로세스는 실행 중인 프로그램이며, PCB를 통해 문맥 교환이 이루어집니다...", 
-        "ai_comment": "군더더기 없는 완벽한 정의입니다."
       },
       { 
         "rank": 2, 
@@ -547,7 +544,6 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
     "my_result": {
       "rank": 154,
       "score": 75,
-      "percentile": 15, // 상위 15%
       "text": "프로세스는 실행 중인 프로그램입니다.", // 내가 제출한 텍스트
       
       // 상세 피드백
