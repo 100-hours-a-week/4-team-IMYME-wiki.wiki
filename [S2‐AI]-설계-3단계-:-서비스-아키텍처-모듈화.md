@@ -22,20 +22,15 @@
 
 ## 2. 각 모듈의 책임(Domain)과 기능 분리
 
+
 모듈 (Module) | 인프라 (Infra) | 핵심 책임 (Responsibility) | 분리 사유 (Design Rationale)
 -- | -- | -- | --
-Main Orchestrator | Spring Boot | [워크플로우 분기 제어] |  
-• 분석 요청과 팟캐스트 요청을 구분하여 처리 |   |   |  
-• 각 단계별 데이터(Text, Audio URL) 영속화 | 사용자의 의도(채점 vs 팟캐스트)에 따라 필요한 API만 선별적으로 호출하여 시스템 리소스 낭비 방지. |   |  
-STT Engine | RunPod (Serverless) | [음성-텍스트 변환] |  
-• Track A(분석) 단계에서만 작동 | 분석 단계에서만 필요한 고비용 GPU 작업을 격리. |   |  
-AI Logic Server | AWS EC2 (FastAPI) | [지능형 로직 처리] |  
-• Endpoint 1: /analyze (평가 로직) |   |   |  
-• Endpoint 2: /podcast (대본+생성 로직) |   |   |  
-• External API 연동 담당 | 평가 로직과 콘텐츠 생성 로직을 한 서버에 두되, 엔드포인트를 분리하여 각각 독립적인 변경과 배포가 가능하도록 설계. |   |  
-Podcast Generator | External API | [미디어 합성 유틸리티] |  
-• Text → Audio 변환 |   |   |  
-• BGM/Speed 처리 | 정확도보다는 **'흥미/속도'**가 중요한 기능이므로, 직접 모델을 띄우지 않고 외부 서비스를 도구로 활용. |   |  
+Main Orchestrator | Spring Boot | [워크플로우 분기 제어]• 분석 요청과 팟캐스트 요청을 구분하여 처리• 각 단계별 데이터(Text, Audio URL) 영속화 | 사용자의 의도(채점 vs 팟캐스트)에 따라 필요한 API만 선별적으로 호출하여 시스템 리소스 낭비 방지.
+STT Engine | RunPod (Serverless) | [음성-텍스트 변환]• Track A(분석) 단계에서만 작동 | 분석 단계에서만 필요한 고비용 GPU 작업을 격리.
+AI Logic Server | AWS EC2 (FastAPI) | [지능형 로직 처리]• Endpoint 1: /analyze (평가 로직)• Endpoint 2: /podcast (대본+생성 로직)• External API 연동 담당 | 평가 로직과 콘텐츠 생성 로직을 한 서버에 두되, 엔드포인트를 분리하여 각각 독립적인 변경과 배포가 가능하도록 설계.
+Podcast Generator | External API | [미디어 합성 유틸리티]• Text → Audio 변환• BGM/Speed 처리 | 정확도보다는 **'흥미/속도'**가 중요한 기능이므로, 직접 모델을 띄우지 않고 외부 서비스를 도구로 활용.
+
+
 
 ## 3. 모듈 간 인터페이스 설계 (Interface Specification)
 
