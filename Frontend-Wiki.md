@@ -23,6 +23,13 @@
 <br />
 [FE - notion Wiki](https://www.notion.so/FE-2df1734cf3f1805a9addee1d4d4ce7aa?source=copy_link)
 
+## 2단계: 유저 플로우 차트 작성
+[FE - User Flow Chart Wiki](https://github.com/100-hours-a-week/4-team-IMYME-fe/wiki/%5BS2%E2%80%90FE%5D-%EC%84%A4%EA%B3%84-2%EB%8B%A8%EA%B3%84-:-%EC%9C%A0%EC%A0%80-%ED%94%8C%EB%A1%9C%EC%9A%B0-%EC%B0%A8%ED%8A%B8-%EC%9E%91%EC%84%B1)
+<br />
+[Notion - User Flow Chart](https://www.figma.com/design/2Oza5im7wq6F43xRuX7rvl/MINE---User-Flow-Chart?node-id=11-1056&t=bRVnKkp3cjqMQKWv-1)
+<br />
+[Figma - User Flow Chart](https://www.figma.com/design/2Oza5im7wq6F43xRuX7rvl/MINE---User-Flow-Chart?node-id=11-1056&t=bRVnKkp3cjqMQKWv-1)
+
 ## 개발 일정
 | 기간 | 주요 작업 |
 |------|-------------|

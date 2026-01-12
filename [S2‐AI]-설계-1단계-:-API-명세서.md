@@ -1,12 +1,12 @@
 ## 1. 설계 배경 및 목적
 본 프로젝트의 핵심 기능인 'AI 기반 음성 분석 및 피드백'은 대용량 오디오 데이터 처리, STT(Speech-to-Text)와 TTS(Podcast Generation) 변환, 그리고 LLM(Large Language Model)의 추론 과정이 포함됨.
 
-이러한 무거운 연산 작업(Heavy Computing Tasks)을 안정적으로 서비스하기 위해 다음과 같은 이유로 표준화된 API 인터페이스를 설계했습니다.
+이러한 무거운 연산 작업(Heavy Computing Tasks)을 안정적으로 서비스하기 위해 다음과 같은 이유로 표준화된 API 인터페이스를 설계하였음.
 
 ### 1.1. 서비스와 모델의 결합도 감소
 클라이언트(앱/웹)가 AI 모델의 복잡한 내부 로직(전처리, 추론, 후처리)을 알 필요가 없도록 **관심사를 분리(Separation of Concerns)**.
 
-이를 통해 모델이 변경되거나 업데이트되더라도, 클라이언트 코드는 수정할 필요 없이 API 명세만 유지하면 되는 유연한 아키텍처 확보.
+이를 통해 모델이 변경되거나 업데이트되더라도, 클라이언트 코드는 수정할 필요 없이 API 명세만 유지하면 되는 유연한 아키텍처를 확보.
 
 ### 1.2. 비동기 처리를 통한 사용자 경험(UX) 보호
 AI 모델의 추론 시간은 입력 데이터의 길이나 서버 부하에 따라 가변적.
@@ -397,7 +397,7 @@ Status | Trigger | 설명
 WAITING_OPPONENT | Count == 1 | 한 명만 제출함. Redis 대기.
 PROCESSING | Count == 2 | 두 번째 제출 도착 시. 두 텍스트를 합쳐 LLM 요청.
 COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
-OPPONENT_ESCAPED | Timeout | 상대방 미제출 시 부전승 처리.
+
 
 ## 4.Challenge 모드 API 명세서 (v1.01)
 
@@ -525,9 +525,6 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
         "rank": 1,
         "userId": "AI마스터", // 닉네임
         "score": 98,
-        // [1등 특전] 전체 텍스트와 코멘트 공개 (모범 답안 역할)
-        "text": "프로세스는 실행 중인 프로그램이며, PCB를 통해 문맥 교환이 이루어집니다...", 
-        "ai_comment": "군더더기 없는 완벽한 정의입니다."
       },
       { 
         "rank": 2, 
@@ -547,7 +544,6 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
     "my_result": {
       "rank": 154,
       "score": 75,
-      "percentile": 15, // 상위 15%
       "text": "프로세스는 실행 중인 프로그램입니다.", // 내가 제출한 텍스트
       
       // 상세 피드백
