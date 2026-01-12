@@ -1,4 +1,6 @@
 ## 1. 서비스 아키텍처 (Architecture Diagram)
+<img width="500" height="600" alt="image" src="https://github.com/user-attachments/assets/5ae3416c-d78f-4d86-8491-b940e9f3845d" />
+
 
 본 프로젝트는 **Main Server(Spring Boot)** 가 전체 워크플로우를 통제하며, 핵심 학습 과정인 **[분석 프로세스]**와 부가 기능인 **[팟캐스트 생성 프로세스]**가 **서로 독립적으로 동작**하는 이벤트 기반의 모듈화 아키텍처를 가짐.
 
@@ -39,7 +41,7 @@ Podcast Generator | External API | [미디어 합성 유틸리티]• Text → A
 ### 3.1 [Track A] 학습 평가 요청 API (Main → AI Server)
 
 - **Endpoint:** `POST /api/v1/solo/analyze`
-- **Description:** 오직 학습 결과(점수, 피드백)만 계산합니다. (팟캐스트 생성 안 함)
+- **Description:** 오직 학습 결과(점수, 피드백)만 계산.
 - **Request Body:**JSON
     
     ```json
@@ -66,7 +68,7 @@ Podcast Generator | External API | [미디어 합성 유틸리티]• Text → A
 ### 3.2 [Track B] 팟캐스트 생성 요청 API (Main → AI Server)
 
 - **Endpoint:** `POST /api/v1/solo/podcast`
-- **Description:** 사용자가 별도로 요청했을 때 호출됩니다. Main Server는 분석 결과를 바탕으로 `context`를 구성해 보냅니다.
+- **Description:** 사용자가 별도로 요청했을 때 호출. Main Server는 분석 결과를 바탕으로 `context`를 구성해 보냄.
 - **Request Body:**JSON
     
     ```json
@@ -108,7 +110,7 @@ Podcast Generator | External API | [미디어 합성 유틸리티]• Text → A
 
 ## 4. 모듈화로 기대되는 효과와 장점
 
-1. **비용 최적화 (Cost Efficiency):** STT용 고성능 GPU(RunPod)를 상시 켜두지 않고, **Serverless(Case 1)** 방식을 적용함으로써 요청이 없을 때의 인프라 비용을 획기적으로 절감 가능. 또한 모든 사용자가 팟캐스트를 듣는 것은 아님. On-Demand로 분리해, 사용하지 않는 기능에 대한 외부 API 호출 비용을 완벽하게 차단.
+1. **비용 최적화 (Cost Efficiency):** STT용 고성능 GPU(RunPod)를 상시 켜두지 않고, **Serverless(Case 1)** 방식을 적용함으로써 요청이 없을 때의 인프라 비용을 획기적으로 절감. 또한 모든 사용자가 팟캐스트를 듣는 것은 아니기 때문에 On-Demand로 분리해, 사용하지 않는 기능에 대한 외부 API 호출 비용을 완벽하게 차단.
 2. **명확한 책임 소재 (Troubleshooting):**
     - 음성 인식 오류 $\rightarrow$ RunPod/Whisper 문제
     - 평가 내용 이상 $\rightarrow$ AWS EC2/Prompt 문제
