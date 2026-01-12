@@ -5,6 +5,7 @@
 - [ ]  ci 실패했을 때, 어떻게 할건지
 
 # 1. CI 필요성
+
 ## 1.1 서비스 관점에서 CI의 필요성
 
 | 항목 | 설명 | 사유 |
@@ -167,12 +168,12 @@ GitHub Actions 선택 → 무료 + 서버 관리 불필요 + 설정 간단
     
 ## 3.2 정적 분석 단계
 ### 3.2.1 파트별 정적 분석 필요성
-백엔드는 전부 필요, 하지만 프론트와 AI는 혼자 개발하기 때문에 Lint와 Code Quaility 불필요 하다고 판단
+백엔드는 전부 필요, 하지만 프론트와 AI는 혼자 개발하기 때문에 Lint는불필요 하다고 판단
 
 | 항목 | 백엔드 (2명) | 프론트 (1명) | AI (1명) | 비용 | 이유 |
 |------|-------------|--------------|----------|------|------|
 | Lint | O | X | X | $0 | 1. 2명 협업 → 스타일 통일 필요 2. 1명 → 본인만 봄 |
-| Code Quality | O | X | X | $10/월 | 함수 길이, 중복 코드, 복잡도 체크 |
+| Code Quality | O | O | O | $10/월 | 함수 길이, 중복 코드, 복잡도 체크 |
 | 보안 취약점 | O | O | O | $0 | SonarCloud에 포함 / 디스콰이엇 배포 → 외부 노출 |
 | 의존성 취약점 | O | O | O | $0 | Dependabot 무료, 자동 설정 |
 
@@ -366,12 +367,11 @@ GitHub Actions yml
 
 
 ---
-
 #### 3.2.2.2 Code Quality (함수 길이, 중복 코드, 복잡도, 보안 취약점)
 
-Code Quality 도구 비교
+##### 가. 도구 비교
 
-| 항목 | SonarQube (Self-hosted) | SonarCloud |
+| 항목 | SonarQube (Self-hosted) | ✅ SonarCloud |
 |------|-------------------------|------------|
 | 비용 | $0 | $10+/월 |
 | 추가 서버 | O | X |
@@ -382,9 +382,7 @@ Code Quality 도구 비교
 | 중복 코드 | O | O |
 | 보안 취약점 | O | O |
 
----
-
-SonarQube 불가 이유
+##### 나. SonarQube 불가 이유
 
 | 항목 | 수치 |
 |------|------|
@@ -394,9 +392,26 @@ SonarQube 불가 이유
 | SonarQube 필요 | 2GB+ |
 | 결과 | 설치 불가 |
 
----
+> 메모리를 4G더 늘렸을 때 드는 비용 계산
 
-선택: SonarCloud
+t3.medium 기준:
+
+| 인스턴스 | 램 | 월 비용 (온디맨드) |
+|----------|-----|-------------------|
+| t3.medium | 4GB | 약 $30/월 |
+| t3.large | 8GB | 약 $60/월 |
+| 차이 | +4GB | +$30/월 |
+
+
+
+| 방법 | 추가 비용 |
+|------|-----------|
+| t3.medium + SonarCloud | $10/월 |
+| t3.large + SonarQube | $30/월 |
+
+SonarCloud가 $20/월 더 저렴.
+
+##### 다. SonarCloud 선택
 
 | 항목 | 내용 |
 |------|------|
@@ -406,25 +421,95 @@ SonarQube 불가 이유
 | 서버 관리 | 필요 없음 |
 | 비용 | $10/월 |
 
----
+
+
+##### 라. 설정 파일
+
+Backend (Spring Boot) - build.gradle
+
+```groovy
+plugins {
+    id 'org.sonarqube' version '4.4.1.3373'
+}
+
+sonarqube {
+    properties {
+        property 'sonar.projectKey', 'your-project-key'
+        property 'sonar.organization', 'your-org'
+        property 'sonar.host.url', 'https://sonarcloud.io'
+    }
+}
+```
+
+Frontend (Next.js) - sonar-project.properties
+
+```properties
+sonar.projectKey=your-project-key
+sonar.organization=your-org
+sonar.sources=src
+sonar.exclusions=**/node_modules/**,**/*.test.js
+```
+
+AI (FastAPI) - sonar-project.properties
+
+```properties
+sonar.projectKey=your-project-key
+sonar.organization=your-org
+sonar.sources=app
+sonar.python.version=3.11
+sonar.exclusions=**/tests/**,**/__pycache__/**
+```
+
+GitHub Actions yml
+
+```yaml
+- name: SonarCloud Scan
+  uses: SonarSource/sonarcloud-github-action@master
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+```
+
+##### 마. Code Quality 총합
+
+| 항목 | 내용 |
+|------|------|
+| 선택 | SonarCloud |
+| 적용 대상 | Backend, Frontend, AI |
+| 비용 | $10/월 |
+| 설정 시간 | 10분 |
+| 체크 항목 | 함수 길이, 복잡도, 중복 코드, 보안 취약점 |
 
 #### 3.2.2.3 의존성 취약점
+##### 가. 발생 예상 위치
 
-| 항목 | Dependabot | Snyk |
+| 구분        | 프레임워크       | 발생 예상 위치          | 주요 위험          |
+| --------- | ----------- | ----------------- | -------------- |
+| Backend   | Spring Boot | Hibernate (ORM)   | SQL 인젝션, 권한 우회 |
+| Backend   | Spring Boot | Spring Security   | 인증·인가 우회       |
+| Backend   | Spring Boot | Log4j / Logback   | 원격 코드 실행       |
+| Frontend  | Next.js     | React / SSR       | XSS            |
+| Frontend  | Next.js     | Axios             | 토큰 탈취          |
+| Frontend  | Next.js     | Webpack / esbuild | 빌드 단계 취약점      |
+| AI Server | FastAPI     | Starlette         | 요청 처리 취약점      |
+| AI Server | FastAPI     | Pydantic          | 입력 검증 우회       |
+| AI Server | FastAPI     | Uvicorn           | DoS 공격         |
+
+
+##### 나. Tool 선정
+현재 Mine 서비스는 깃허브를 사용 예정이기 때문에, 내장되어 있는 Dependabot 선택
+
+| 항목 | ✅ Dependabot | Snyk |
 |------|------------|------|
 | 비용 | $0 | $0 (무료 플랜) |
 | GitHub 연동 | O (기본 내장) | O |
 | 설정 시간 | 0분 (자동) | 10분 |
 | 자동 PR 생성 | O | O |
 
-선택: Dependabot
 
-| 항목 | 내용 |
-|------|------|
-| 선택 이유 | GitHub 기본 내장, 설정 필요 없음 |
-| 비용 | $0 |
 
----
+
+
 
 #### 3.2.2.4 정적 분석 총 비용
 
@@ -434,133 +519,39 @@ SonarQube 불가 이유
 | Code Quality | SonarCloud | $10/월 |
 | 의존성 취약점 | Dependabot | $0 |
 | 총합 | | $10/월 |
-3.2.2.1 백엔드
 
-    1. 정적 분석 단계
-        1. Lint(문법 스타일 오류)
-        - **Spring Boot (Java) Lint 비교**
-            
-            
-            | 항목 | Checkstyle | PMD | SpotBugs |
-            | --- | --- | --- | --- |
-            | 비용 | $0 | $0 | $0 |
-            | 실행 속도 | 빠름 (몇 초) | 보통 (10~30초) | 느림 (1분+) |
-            | 설정 시간 | 5분 | 10분 | 15분 |
-        - **선택: Checkstyle** (가장 빠름)
-        
-        ---
-        
-        **Next.js (JavaScript/TypeScript) Lint 비교**
-        
-        | 항목 | ESLint | JSHint | StandardJS |
-        | --- | --- | --- | --- |
-        | 비용 | $0 | $0 | $0 |
-        | 실행 속도 | 빠름 (몇 초) | 빠름 (몇 초) | 빠름 (몇 초) |
-        | 설정 시간 | 5분 | 5분 | 3분 |
-        | Next.js 공식 지원 | O | X | X |
-        
-        **선택: ESLint** (Next.js 기본 내장)
-        
-        ---
-        
-        **FastAPI (Python) Lint 비교**
-        
-        | 항목 | Ruff | Flake8 | Pylint |
-        | --- | --- | --- | --- |
-        | 비용 | $0 | $0 | $0 |
-        | 실행 속도 | 가장 빠름 (10~100배) | 보통 | 느림 |
-        | 설정 시간 | 3분 | 5분 | 10분 |
-        
-        **선택: Ruff** (Flake8보다 10~100배 빠름)
-        
-        ---
-        
-        **최종 선택**
-        
-        | 서비스 | 선택 | 비용 | 속도 | 설정 시간 |
-        | --- | --- | --- | --- | --- |
-        | Spring Boot | Checkstyle | $0 | 빠름 | 5분 |
-        | Next.js | ESLint | $0 | 빠름 | 5분 |
-        | FastAPI | Ruff | $0 | 가장 빠름 | 3분 |
-        | **총합** |  | **$0** |  | **13분** |
-        1. 함수 긴거, 중복코드 및 복잡도 → `Code Quality` 
-        
-        **선택: SonarCloud ($10+/월)**
-        
-        **선택 이유:**
-        
-        | 항목 | SonarQube (Self-hosted) | SonarCloud |
-        | --- | --- | --- |
-        | 비용 | $0 | $10+/월 |
-        | 추가 서버 | O | X |
-        | 메모리 | 2GB+ | 0 |
-        | 설정 시간 | 30분+ | 10분 |
-        | 함수 길이 | O | O |
-        | 복잡도 | O | O |
-        | 중복 코드 | O | O |
-        
-        **SonarQube 불가 이유:**
-        
-        | 항목 | 수치 |
-        | --- | --- |
-        | 전체 메모리 | 4GB |
-        | 앱 사용량 | 2.1GB |
-        | 여유 | 1.9GB |
-        | SonarQube 필요 | 2GB+ |
-        | 결과 | ❌ 설치 불가 |
-        
-        **SonarCloud 선택 근거:**
-        
-        - 단일 인스턴스 → 메모리 여유 없음 → Self-hosted 불가
-        - 추가 서버 비용: 월 $5~20 vs SonarCloud $10 → 비슷하거나 저렴
-        - 설정 시간: 10분 (SonarQube 대비 20분 절약)
-        - 서버 관리: 필요 없음
-        
-        **결론:**
-        
-        - 비용: $10/월
-        - 추가 메모리: 0
-        - 설정: 10분
-        - 커버리지: 함수 길이 O, 복잡도 O, 중복 코드 O
+
+## 3.3 빌드
+(코드 컴파일 및 패키징) → `.jar`
     
-    1. 빌드 (코드 컴파일 및 패키징) → `.jar`
+서비스별 빌드 도구 비교
     
-    **서비스별 빌드 도구 비교**
+### 3.3.1 Backend (Spring Boot)
+재빌드 속도가 더 빠른 gradle 선택 
+
+| 항목 | Gradle | Maven |
+| --- | --- | --- |
+| 첫 빌드 | 30~60초 | 30~60초 |
+| 재빌드 | 5~10초 | 30~60초 |
+| 캐싱 | O | X |
+
+### 3.3.2 Frontend (Next.js)
+
+| 항목 | npm | yarn | pnpm |
+| --- | --- | --- | --- |
+| 비용 | $0 | $0 | $0 |
+| 설치 속도 | 60초 | 40초 | 30초 |
+| 디스크 사용 | 200MB+ | 200MB+ | 100MB |
+| 설정 시간 | 0분 | 1분 | 3분 |
     
-    **Backend (Spring Boot)**
+### 3.3.3 AI (FastAPI)
     
-    | 항목 | Gradle | Maven |
-    | --- | --- | --- |
-    | 비용 | $0 | $0 |
-    | 첫 빌드 | 30~60초 | 30~60초 |
-    | 재빌드 | 5~10초 | 30~60초 |
-    | 캐싱 | O | X |
-    
-    **선택: Gradle** (현재 사용 중인 걸로 채택)
-    
-    ---
-    
-    **Frontend (Next.js)**
-    
-    | 항목 | npm | yarn | pnpm |
-    | --- | --- | --- | --- |
-    | 비용 | $0 | $0 | $0 |
-    | 설치 속도 | 60초 | 40초 | 30초 |
-    | 디스크 사용 | 200MB+ | 200MB+ | 100MB |
-    | 설정 시간 | 0분 | 1분 | 3분 |
-    
-    **선택: npm** (Next.js 기본 내장, 설정 0분)
-    
-    ---
-    
-    **AI (FastAPI)**
-    
-    | 항목 | pip | poetry |
-    | --- | --- | --- |
-    | 비용 | $0 | $0 |
-    | 설치 속도 | 10~20초 | 20~30초 |
-    | 설정 시간 | 0분 | 5분 |
-    | 빌드 | 없음 (인터프리터) | 없음 |
+| 항목 | pip | poetry |
+| --- | --- | --- |
+| 비용 | $0 | $0 |
+| 설치 속도 | 10~20초 | 20~30초 |
+| 설정 시간 | 0분 | 5분 |
+| 빌드 | 없음 (인터프리터) | 없음 |
     
     **선택: pip** (Python 기본 내장, 설정 0분)
     
