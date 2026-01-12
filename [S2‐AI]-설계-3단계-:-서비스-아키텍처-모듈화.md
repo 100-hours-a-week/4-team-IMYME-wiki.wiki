@@ -1,5 +1,5 @@
 ## 1. 서비스 아키텍처 (Architecture Diagram)
-<img width="700" height="600" alt="image" src="https://github.com/user-attachments/assets/75767e8d-8f3b-4893-b24d-9651b269a761" />
+<img width="900" height="600" alt="image" src="https://github.com/user-attachments/assets/75767e8d-8f3b-4893-b24d-9651b269a761" />
 
 
 
