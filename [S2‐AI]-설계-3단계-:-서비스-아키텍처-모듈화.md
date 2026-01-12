@@ -1,5 +1,5 @@
 ## 1. 서비스 아키텍처 (Architecture Diagram)
-<img width="1000" height="700" alt="image" src="https://github.com/user-attachments/assets/49bc8992-a1ee-437e-a502-af4385664e2b" />
+<img width="1000" height="600" alt="image" src="https://github.com/user-attachments/assets/49bc8992-a1ee-437e-a502-af4385664e2b" />
 
 
 본 프로젝트는 **Main Server(Spring Boot)** 가 전체 워크플로우를 통제하며, 핵심 학습 과정인 **[분석 프로세스]**와 부가 기능인 **[팟캐스트 생성 프로세스]**가 **서로 독립적으로 동작**하는 이벤트 기반의 모듈화 아키텍처를 가짐.
