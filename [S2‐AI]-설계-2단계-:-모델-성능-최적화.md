@@ -24,16 +24,16 @@
 
 • **지연 시간 (Latency):** 오디오 업로드부터 피드백 수신까지 **평균 15~20초 소요** 예상.
 
-  • 특히 STT(Whisper Large) 변환에만 약 8초 이상, Gemini 3 Pro의 복잡한 추론에 약 7초 이상 소요되어 실시간성(PvP 모드) 저해.
+    • 특히 STT(Whisper Large) 변환에만 약 8초 이상, Gemini 3 Pro의 복잡한 추론에 약 7초 이상 소요되어 실시간성(PvP 모드) 저해.
 
 • **CS 전문 용어 인식률 (STT Accuracy):**
 
-  • 일반적인 대화 모델 사용 시, CS 도메인 특유의 영문 혼용(예: "Deadlock", "Throughput")이나 약어(API, DI)를 일반 명사로 오인식할 확률 높음. (예: 'Docker' 
+    • 일반적인 대화 모델 사용 시, CS 도메인 특유의 영문 혼용(예: "Deadlock", "Throughput")이나 약어(API, DI)를 일반 명사로 오인식할 확률 높음. (예: 'Docker' 
 $\rightarrow$ 'Doctor', 'Java' $\rightarrow$ '잡아')
 
 • **평가 신뢰도 (Evaluation Reliability):**
 
-  • LLM이 사전 학습된 지식에만 의존할 경우, 엄밀한 CS 정의와 다른 '유사하지만 틀린 설명'을 정답으로 처리하거나, 환각(Hallucination) 현상 발생 가능성 존재.
+    • LLM이 사전 학습된 지식에만 의존할 경우, 엄밀한 CS 정의와 다른 '유사하지만 틀린 설명'을 정답으로 처리하거나, 환각(Hallucination) 현상 발생 가능성 존재.
 
 ### **2. 식별된 성능 병목 요소와 원인 분석**
 
@@ -50,33 +50,33 @@ LLM 응답 지연 (Network Bound) | 범용 모델의 무거움: Gemini 3 Pro는 
 
 • **1: Faster-Whisper (CTranslate2 + INT8 Quantization) 도입**
 
-  • **내용:** 기존 PyTorch 기반 Whisper 대신 CTranslate2 기반의 최적화 엔진을 적용하고, 모델을 **INT8로 양자화**하여 메모리 사용량을 10GB $\rightarrow$ **약 2~3GB**로 축소.
+    • **내용:** 기존 PyTorch 기반 Whisper 대신 CTranslate2 기반의 최적화 엔진을 적용하고, 모델을 **INT8로 양자화**하여 메모리 사용량을 10GB $\rightarrow$ **약 2~3GB**로 축소.
 
-  • **효과:** 추론 속도 **향상**, VRAM 여유 공간 확보로 동시 처리량(Throughput) 증대.
+    • **효과:** 추론 속도 **향상**, VRAM 여유 공간 확보로 동시 처리량(Throughput) 증대.
 
 • **2: 키워드 기반 프롬프트 주입 (Keyword Injection)**
 
-  • **내용:** CS 지식 특성상 영단어와 전문 용어가 많음. 추론 시 `initial_prompt` 파라미터에 **"Target Keyword"**와 **"관련 CS 용어 리스트"**를 함께 주입.
+    • **내용:** CS 지식 특성상 영단어와 전문 용어가 많음. 추론 시 `initial_prompt` 파라미터에 **"Target Keyword"**와 **"관련 CS 용어 리스트"**를 함께 주입.
 
-  • **예시:** 키워드가 'Docker'인 경우 $\rightarrow$ `prompt="keywords: Docker, Container, Image, Virtualization."`
+    • **예시:** 키워드가 'Docker'인 경우 $\rightarrow$ `prompt="keywords: Docker, Container, Image, Virtualization."`
 
-  • **효과:** 발음이 모호한 전문 용어의 인식 정확도를 획기적으로 개선.
+    • **효과:** 발음이 모호한 전문 용어의 인식 정확도를 획기적으로 개선.
 
 **나. LLM 최적화: RAG 기반 이원화 전략**
 
 • **3: RAG Lite (Retrieval-Augmented Generation) 적용**
 
-  • **내용:** Main Server(Spring Boot)가 DB에서 **'키워드에 대한 정확한 정의(Ground Truth)'**를 조회하여, 사용자 STT 텍스트와 함께 AI Server로 전송.
+    • **내용:** Main Server(Spring Boot)가 DB에서 **'키워드에 대한 정확한 정의(Ground Truth)'**를 조회하여, 사용자 STT 텍스트와 함께 AI Server로 전송.
 
-  • **프롬프트 전략:** "사용자의 답변이 아래 제공된 <정답 정의>의 핵심 사실 관계(Fact)와 일치하는지 비교하여 채점하라"고 지시.
+    • **프롬프트 전략:** "사용자의 답변이 아래 제공된 <정답 정의>의 핵심 사실 관계(Fact)와 일치하는지 비교하여 채점하라"고 지시.
 
-  • **효과:** LLM의 환각을 방지하고, CS 지식의 **'사실 관계 정확성'**을 엄밀하게 평가 가능.
+    • **효과:** LLM의 환각을 방지하고, CS 지식의 **'사실 관계 정확성'**을 엄밀하게 평가 가능.
 
 • **4: 모드별 모델 이원화 (Model Selection)**
 
-  • **솔로/챌린지 모드 (정확도 우선):** **Gemini 3 Pro** 사용. 심층 분석과 구체적인 피드백 제공.
+    • **솔로/챌린지 모드 (정확도 우선):** **Gemini 3 Pro** 사용. 심층 분석과 구체적인 피드백 제공.
 
-  • **PvP 모드 (속도 우선):** **Gemini Flash** (1.5 or 3) 사용. RAG로 정확도는 보정하되, 모델 자체의 응답 속도를 극대화.
+    • **PvP 모드 (속도 우선):** **Gemini Flash** (1.5 or 3) 사용. RAG로 정확도는 보정하되, 모델 자체의 응답 속도를 극대화.
 
 ### **4. 최적화 적용 후의 기대 성능 지표 (Expected Outcome)**
 
