@@ -136,3 +136,5 @@ Main Orchestrator | Spring Boot | [워크플로우 제어] |  
 - **Polling 방식의 안정성**
 
 Gemini 3 Pro와 같은 거대 모델은 응답 속도 변동폭이 큼. 이를 Main Server가 Connection을 계속 잡고 기다리는(Blocking) 구조는 위험하므로, **`taskId` 기반의 비동기 폴링**을 통해 Main Server의 스레드 점유를 방지하고 대규모 요청(챌린지 모드) 처리에 안정성을 더함.
+
+<img width="4119" height="4207" alt="image" src="https://github.com/user-attachments/assets/051449aa-2c22-42d1-b3d4-6d2f41eb2464" />
