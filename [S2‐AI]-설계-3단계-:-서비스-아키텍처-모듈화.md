@@ -1,3 +1,6 @@
+<img width="550" height="600" alt="image" src="https://github.com/user-attachments/assets/051449aa-2c22-42d1-b3d4-6d2f41eb2464" />
+
+
 <h2>1. 새롭게 설계된 서비스 아키텍처 (Architecture Diagram)</h2>
 
 본 프로젝트는 **Main Server(Spring Boot)** 가 전체 워크플로우를 통제(Orchestration)하고, **RunPod(Serverless STT)** 와 **AWS EC2(AI Logic)** 가 각각 독립된 연산 자원을 제공하는 중앙 집중형 모듈화 아키텍처를 가짐.
@@ -137,4 +140,3 @@ Main Orchestrator | Spring Boot | [워크플로우 제어] |  
 
 Gemini 3 Pro와 같은 거대 모델은 응답 속도 변동폭이 큼. 이를 Main Server가 Connection을 계속 잡고 기다리는(Blocking) 구조는 위험하므로, **`taskId` 기반의 비동기 폴링**을 통해 Main Server의 스레드 점유를 방지하고 대규모 요청(챌린지 모드) 처리에 안정성을 더함.
 
-<img width="550" height="600" alt="image" src="https://github.com/user-attachments/assets/051449aa-2c22-42d1-b3d4-6d2f41eb2464" />
