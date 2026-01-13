@@ -326,6 +326,7 @@ Scenario B: 분석 완료 (Completed)
         "summarize": "핵심 개념을 잘 전달했습니다.",
         "keyword": ["PCB", "실행 중인 프로그램"],
         "facts": "정확함",
+        "understanding": "매우 높음",
         // ★ 상대방과의 비교 (Comparative Feedback)
         "personalized": "상대방은 '스레드'와 혼동하는 모습을 보였으나, 회원님은 둘의 차이를 명확히 구분했습니다. 아주 훌륭한 답변입니다."
       }
