@@ -428,7 +428,7 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 
 집계 시간(22:30) 이후, 랭킹을 조회합니다. **1등과 나머지(2,3등)의 데이터 구조가 다름!**
 
-- **URL:** `/api/v1/challenge/{challengeId}/results`
+- **URL:** `/api/v1/challenges/{challengeId}/results`
 - **Method:** `GET`
 - **Query Params:** `?userId={myId}`
 
