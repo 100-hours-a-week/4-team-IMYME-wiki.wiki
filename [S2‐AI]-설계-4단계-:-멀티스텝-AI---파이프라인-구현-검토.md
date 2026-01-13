@@ -80,7 +80,7 @@ LLM이 사용자 답변을 채점하고 피드백을 생성할 때, ① 논리�
 -- | -- | --
 속도 (Latency) | 단계마다 API 호출이 발생하여 응답 시간이 $N$배로 증가함. (치명적 단점) | [우수] 1번의 API 호출로 끝나므로 사용자 대기 시간이 최소화됨.
 비용 (Cost) | 이전 단계의 문맥(Context)을 계속 다음 단계로 넘겨야 하므로 토큰 사용량이 급증함. | [우수] 필요한 텍스트만 1회 전송하므로 비용 효율적임.
-일관성 | 단계가 나뉠수록 앞 단계의 오류가 뒷 단계로 전파될 위험이 있음. | [양호] Gemini 1.5 Pro/Flash 모델의 컨텍스트 창(Context Window)이 충분히 크므로 한 번에 처리 가능.
+일관성 | 단계가 나뉠수록 앞 단계의 오류가 뒷 단계로 전파될 위험이 있음. | [양호] Gemini 3.0 Pro/Flash 모델의 컨텍스트 창(Context Window)이 충분히 크므로 한 번에 처리 가능.
 구현 복잡도 | 상태 관리(State Management)가 필요하며 코드가 복잡해짐. | [우수] 프롬프트 엔지니어링만 잘하면 코드는 매우 단순함.
 ## 4. 구현 코드 예시 (Pseudo Code)
 
@@ -110,9 +110,9 @@ class SubmitRequest(BaseModel):
 async def process_pvp_mode(text: str, keyword: str):
     """
     [PVP 모드] 속도 최우선 -> Raw SDK 사용, 가벼운 모델
-    모델: Gemini 1.5 Flash (User's concept: Gemini 3 Flash)
+    모델: Gemini 3.0 Flash (User's concept: Gemini 3 Flash)
     """
-    # 실제로는 genai.GenerativeModel('gemini-1.5-flash') 사용
+    # 실제로는 genai.GenerativeModel('gemini-3.0-flash') 사용
     # 복잡한 파싱 없이 텍스트 스트림을 바로 반환하거나 단순 스플릿 사용
     system_prompt = "CS 키워드 설명 대결 중. 핵심 포함 여부(O/X)와 이유를 1줄로 요약해."
     
@@ -130,7 +130,7 @@ async def process_pvp_mode(text: str, keyword: str):
 async def process_learning_mode(text: str, keyword: str, mode: str):
     """
     [SOLO / CHALLENGE 모드] 정확도 및 구조화 최우선 -> LangChain 사용
-    모델: Gemini 1.5 Pro (User's concept: Gemini 3 Pro)
+    모델: Gemini 3.0 Pro (User's concept: Gemini 3 Pro)
     """
     # LangChain의 PydanticOutputParser를 사용하여 엄격한 JSON 구조 보장
     system_prompt = "당신은 꼼꼼한 CS 면접관입니다. 상세 피드백과 100점 만점 점수를 부여하세요."
