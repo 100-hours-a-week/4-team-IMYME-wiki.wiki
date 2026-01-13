@@ -410,7 +410,7 @@ ai: features ────────┘
     - 개발 난이도 쉬워 빠른 개발 가능하고 코드 품질에서 사용했던 Ruff로 진행
 
 
-### 5.2.3 하드 코딩 확인  ✅
+### 5.2.3 하드 코딩 확인  
 
 
     
@@ -495,21 +495,19 @@ ai: features ────────┘
 - AI 팀원이 사용하기로 결정하고 가독성 좋아 개발 빠르게 가능한 pytest 결정하였다.
     
 #### 5.4.3 테스트 커버리지 제외
-- MVP 단계에서는 잦은 기능 변경 → 테스트 잦은 변경 → 커버리지 높이려고 시간 쓰기 → 시간 낭비 -> 개발 속도 저하라고 판단하여 테스트 커버리지는 제외하였다.
+- MVP 단계에서는 잦은 기능 변경 → 테스트 잦은 변경 → 커버리지 높이려고 시간 쓰기 → 시간 낭비 -> 개발 속도 저하라고 판단하여 테스트 커버리지는 제외하였다
 
-## 5.5 빌드 결과 저장 
-
+## 5.5 빌드 결과 저장
 ### 5.5.1 필요성
 
-- 프로덕션 서버에서 배포 실패시 롤백 필요 → 기존의 특정 커밋 이동 방식 롤백 문제점 존재
+- 프로덕션 서버에서 배포 실패시 롤백 필요 → 기존의 특정 커밋 이동 방식 롤백 문제점 존재한다. 
     - CD에서 다룰 예정
-- 테스트(develop브랜치) 서버에서는 지속적으로 배포 환경에서 에러 확인이 필요 → 롤백 필요 X
-
+- 테스트(develop브랜치) 서버에서는 지속적으로 배포 환경에서 에러 확인이 필요 → 롤백 필요 하다
 ### 5.5.2 저장 방법
 
 - 깃허브 아티펙트에는 각 서비스별 1개의 빌드 파일이 저장됨 → 백엔드 1개(30~100mb) + 프론트 1개(30~80mb)
-    - 바로 직전의 빅뱅배포 실행 파일만 저장 → 이전에 정상적으로 실행된 파일만 가져오면 되기 때문
-- 전체 최대 용량 180mb
+    - 바로 직전의 빅뱅배포 실행 파일만 저장 → 이전에 정상적으로 실행된 파일만 가져오면 되기 때문이다.
+- 백엔드 + 프론트해서 전체 최대 용량 180m으로 결정하였고 FastApi는 빌드가 안되기 대문에 제외하였다.
 
 ### 5.5.3 GitHub Artifact 아티팩트 선정
 
@@ -520,256 +518,254 @@ ai: features ────────┘
 | 설정 시간 | 0분 (GitHub 내장) | 10분 | 30분+ |
 | 추가 서버 | X | X | O (메모리 1GB+) |
 | GitHub Actions 연동 | O (기본) | O (설정 필요) | O (설정 필요) |
-- GitHub Artifact 선정
-    - 이유
+- GitHub Artifact 선정을 선정하였다.
+- 이유는 아래와 같다.
+
         1. Github 사용으로 인한 빠른 설정 시간
         2. 가격 무료
         3. 추가 서버 필요 X → 시간 절약
 
-### 5.5.4 설정 방법
 
-## 5.6 CI.yaml ✅
+## 5.6 CI.yaml 코드
 
-- 위키용
+## 5.6.1 Backend
+
+- Backend.yaml
     
-    ### 5.6.1 Backend.yaml
+    ```yaml
+    name: Backend CI
     
-    - yaml
-        
-        ```yaml
-        name: Backend CI
-        
-        on:
-          push:
-            branches: [main, develop]
-            paths:
-              - 'backend/**'
-          pull_request:
-            branches: [main, develop]
-            paths:
-              - 'backend/**'
-        
-        jobs:
-          ci:
-            runs-on: ubuntu-latest
-            defaults:
-              run:
-                working-directory: backend
-        
-            steps:
-              - uses: actions/checkout@v4
-        
-              - name: Set up JDK 17
-                uses: actions/setup-java@v4
-                with:
-                  java-version: '17'
+    on:
+      push:
+        branches: [main, develop]
+        paths:
+          - 'backend/**'
+      pull_request:
+        branches: [main, develop]
+        paths:
+          - 'backend/**'
+    
+    jobs:
+      ci:
+        runs-on: ubuntu-latest
+        defaults:
+          run:
+            working-directory: backend
+    
+        steps:
+          - uses: actions/checkout@v4
+    
+          - name: Set up JDK 17
+            uses: actions/setup-java@v4
+            with:
+              java-version: '17'
                   distribution: 'temurin'
         
-              - name: Cache Gradle
-                uses: actions/cache@v4
-                with:
-                  path: |
-                    ~/.gradle/caches
-                    ~/.gradle/wrapper
-                  key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-        
-              - name: Grant execute permission for gradlew
-                run: chmod +x gradlew
-        
-              # 코드 품질 확인 (SpotBugs + PMD)
-              - name: Run SpotBugs
-                run: ./gradlew spotbugsMain
-        
-              - name: Run PMD
-                run: ./gradlew pmdMain
-        
-              # 코드 스타일 확인 (Checkstyle)
-              - name: Run Checkstyle
-                run: ./gradlew checkstyleMain
-        
-              # 빌드
-              - name: Build
-                run: ./gradlew build -x test
-        
-              # 테스트 (JUnit)
-              - name: Test
-                run: ./gradlew test
-        
-              # 빌드 결과 저장 (main만)
-              - name: Upload artifact
-                if: github.ref == 'refs/heads/main'
-                uses: actions/upload-artifact@v4
-                with:
-                  name: backend-${{ github.sha }}
-                  path: build/libs/*.jar
-                  retention-days: 90
-        
-              # 실패 시 Discord 알림
-              - name: Discord notification on failure
-                if: failure()
-                uses: sarisia/actions-status-discord@v1
-                with:
-                  webhook: ${{ secrets.DISCORD_WEBHOOK }}
-                  status: ${{ job.status }}
-                  content: "<@&백엔드담당자역할ID> 백엔드 CI 실패!"
-                  title: "Backend CI Failed"
-                  description: |
-                    Branch: ${{ github.ref_name }}
-                    Commit: ${{ github.sha }}
-        ```
-        
+          - name: Cache Gradle
+            uses: actions/cache@v4
+            with:
+              path: |
+                ~/.gradle/caches
+                ~/.gradle/wrapper
+              key: ${{ runner.os }}-gradle-${{ hashFil('**/*.gradle*', '**/gradle-wrappeproperties') }}
     
-    ### 5.6.2 FrontEnd.yaml
+          - name: Grant execute permission for gradlew
+            run: chmod +x gradlew
     
-    - yaml
-        
-        ```yaml
-        name: Frontend CI
-        
-        on:
-          push:
-            branches: [main, develop]
-            paths:
-              - 'frontend/**'
-          pull_request:
-            branches: [main, develop]
-            paths:
-              - 'frontend/**'
-        
-        jobs:
-          ci:
-            runs-on: ubuntu-latest
-            defaults:
-              run:
-                working-directory: frontend
-        
-            steps:
-              - uses: actions/checkout@v4
-        
-              - name: Set up Node.js
-                uses: actions/setup-node@v4
-                with:
-                  node-version: '20'
-        
-              - name: Install pnpm
+          # 코드 품질 확인 (SpotBugs + PMD)
+          - name: Run SpotBugs
+            run: ./gradlew spotbugsMain
+    
+          - name: Run PMD
+            run: ./gradlew pmdMain
+    
+          # 코드 스타일 확인 (Checkstyle)
+          - name: Run Checkstyle
+            run: ./gradlew checkstyleMain
+    
+          # 빌드
+          - name: Build
+            run: ./gradlew build -x test
+    
+          # 테스트 (JUnit)
+          - name: Test
+            run: ./gradlew test
+    
+          # 빌드 결과 저장 (main만)
+          - name: Upload artifact
+            if: github.ref == 'refs/heads/main'
+            uses: actions/upload-artifact@v4
+            with:
+              name: backend-${{ github.sha }}
+              path: build/libs/*.jar
+              retention-days: 90
+    
+          # 실패 시 Discord 알림
+          - name: Discord notification on failure
+            if: failure()
+            uses: sarisia/actions-status-discord@v1
+            with:
+              webhook: ${{ secrets.DISCORD_WEBHOOK }}
+              status: ${{ job.status }}
+              content: "<@&백엔드담당자역할ID> 백엔드 CI 실패!"
+              title: "Backend CI Failed"
+              description: |
+                Branch: ${{ github.ref_name }}
+                Commit: ${{ github.sha }}
+    ```
+    
+
+### 5.6.2 FrontEnd
+
+- FrontEnd.yaml
+    
+    ```yaml
+    name: Frontend CI
+    
+    on:
+      push:
+        branches: [main, develop]
+        paths:
+          - 'frontend/**'
+      pull_request:
+        branches: [main, develop]
+        paths:
+          - 'frontend/**'
+    
+    jobs:
+      ci:
+        runs-on: ubuntu-latest
+        defaults:
+          run:
+            working-directory: frontend
+    
+        steps:
+          - uses: actions/checkout@v4
+    
+          - name: Set up Node.js
+            uses: actions/setup-node@v4
+            with:
+              node-version: '20'
+    
+          - name: Install pnpm
                 uses: pnpm/action-setup@v2
-                with:
-                  version: 8
-        
-              - name: Cache pnpm
-                uses: actions/cache@v4
-                with:
-                  path: ~/.pnpm-store
-                  key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-        
-              - name: Install dependencies
-                run: pnpm install
-        
-              # 코드 품질 + 하드코딩 확인 (ESLint)
-              - name: Run ESLint
-                run: pnpm lint
-        
-              # 코드 스타일 확인 (Prettier)
-              - name: Run Prettier
-                run: pnpm prettier --check .
-        
-              # 빌드
-              - name: Build
-                run: pnpm build
-        
-              # 테스트 (Jest)
-              - name: Test
-                run: pnpm test
-        
-              # 빌드 결과 저장 (main만)
-              - name: Upload artifact
-                if: github.ref == 'refs/heads/main'
-                uses: actions/upload-artifact@v4
-                with:
-                  name: frontend-${{ github.sha }}
-                  path: .next/
-                  retention-days: 90
-        
-              # 실패 시 Discord 알림
-              - name: Discord notification on failure
-                if: failure()
-                uses: sarisia/actions-status-discord@v1
-                with:
-                  webhook: ${{ secrets.DISCORD_WEBHOOK }}
-                  status: ${{ job.status }}
-                  content: "<@&프론트담당자역할ID> 프론트 CI 실패!"
-                  title: "Frontend CI Failed"
-                  description: |
-                    Branch: ${{ github.ref_name }}
-                    Commit: ${{ github.sha }}
-        ```
-        
+            with:
+              version: 8
     
-    ### 5.6.1 AI.yaml
+          - name: Cache pnpm
+            uses: actions/cache@v4
+            with:
+              path: ~/.pnpm-store
+              key: ${{ runner.os }}-pnpm-${{ hashFil('**/pnpm-lock.yaml') }}
     
-    - yaml
-        
-        ```yaml
-        name: AI CI
-        
-        on:
-          push:
-            branches: [main, develop]
-            paths:
-              - 'ai/**'
-          pull_request:
-            branches: [main, develop]
-            paths:
-              - 'ai/**'
-        
-        jobs:
-          ci:
-            runs-on: ubuntu-latest
-            defaults:
-              run:
-                working-directory: ai
-        
-            steps:
-              - uses: actions/checkout@v4
-        
-              - name: Set up Python
-                uses: actions/setup-python@v5
-                with:
-                  python-version: '3.11'
-                  cache: 'pip'
-        
-              - name: Install dependencies
-                run: |
-                  pip install --upgrade pip
-                  pip install ruff pytest
-                  pip install -r requirements.txt
-        
-              # 코드 품질 + 하드코딩 확인 (Ruff Lint)
-              - name: Run Ruff Lint
-                run: ruff check .
-        
-              # 코드 스타일 확인 (Ruff Format)
-              - name: Run Ruff Format Check
-                run: ruff format --check .
-        
-              # 테스트 (pytest)
-              - name: Test
-                run: pytest
-        
-              # 실패 시 Discord 알림
-              - name: Discord notification on failure
-                if: failure()
-                uses: sarisia/actions-status-discord@v1
-                with:
-                  webhook: ${{ secrets.DISCORD_WEBHOOK }}
-                  status: ${{ job.status }}
-                  content: "<@&AI담당자역할ID> AI CI 실패!"
-                  title: "AI CI Failed"
-                  description: |
-                    Branch: ${{ github.ref_name }}
-                    Commit: ${{ github.sha }}
-        ```
-        
+          - name: Install dependencies
+            run: pnpm install
+    
+          # 코드 품질 + 하드코딩 확인 (ESLint)
+          - name: Run ESLint
+            run: pnpm lint
+    
+          # 코드 스타일 확인 (Prettier)
+          - name: Run Prettier
+            run: pnpm prettier --check .
+    
+          # 빌드
+          - name: Build
+            run: pnpm build
+    
+          # 테스트 (Jest)
+          - name: Test
+            run: pnpm test
+    
+          # 빌드 결과 저장 (main만)
+          - name: Upload artifact
+            if: github.ref == 'refs/heads/main'
+            uses: actions/upload-artifact@v4
+            with:
+              name: frontend-${{ github.sha }}
+              path: .next/
+              retention-days: 90
+    
+          # 실패 시 Discord 알림
+          - name: Discord notification on failure
+            if: failure()
+            uses: sarisia/actions-status-discord@v1
+            with:
+              webhook: ${{ secrets.DISCORD_WEBHOOK }}
+              status: ${{ job.status }}
+              content: "<@&프론트담당자역할ID> 프론트 CI 실패!"
+              title: "Frontend CI Failed"
+              description: |
+                Branch: ${{ github.ref_name }}
+                Commit: ${{ github.sha }}
+    ```
+    
+
+### 5.6.3 AI
+
+- AI.yaml
+    
+    ```yaml
+    name: AI CI
+    
+    on:
+      push:
+        branches: [main, develop]
+        paths:
+          - 'ai/**'
+      pull_request:
+        branches: [main, develop]
+        paths:
+          - 'ai/**'
+    
+    jobs:
+      ci:
+        runs-on: ubuntu-latest
+        defaults:
+          run:
+            working-directory: ai
+    
+        steps:
+          - uses: actions/checkout@v4
+    
+          - name: Set up Python
+            uses: actions/setup-python@v5
+            with:
+              python-version: '3.11'
+              cache: 'pip'
+    
+          - name: Install dependencies
+            run: |
+              pip install --upgrade pip
+              pip install ruff pytest
+              pip install -r requirements.txt
+    
+          # 코드 품질 + 하드코딩 확인 (Ruff Lint)
+          - name: Run Ruff Lint
+            run: ruff check .
+    
+          # 코드 스타일 확인 (Ruff Format)
+          - name: Run Ruff Format Check
+            run: ruff format --check .
+    
+          # 테스트 (pytest)
+          - name: Test
+            run: pytest
+    
+          # 실패 시 Discord 알림
+          - name: Discord notification on failure
+            if: failure()
+            uses: sarisia/actions-status-discord@v1
+            with:
+              webhook: ${{ secrets.DISCORD_WEBHOOK }}
+              status: ${{ job.status }}
+              content: "<@&AI담당자역할ID> AI CI 실패!"
+              title: "AI CI Failed"
+              description: |
+                Branch: ${{ github.ref_name }}
+                Commit: ${{ github.sha }}
+    ```
+    
 
 # 6. 알림 설정
 
