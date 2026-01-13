@@ -27,7 +27,7 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 ### 1.4. API정리
 [google sheets](https://docs.google.com/spreadsheets/d/1rJQWxRfvz-8FOcsuIFUVsdjQhSy-2x8I9h03AHU-J_8/edit?gid=0#gid=0)
 
-### 2. [공통] 유틸리티 API (Common Utilities)
+## 2. [공통] 유틸리티 API (Common Utilities)
 
 모든 모듈에서 공통으로 사용하는 기능을 분리함.
 
@@ -54,6 +54,19 @@ file | File | ✅ | 음성 녹음 파일
 }
 ```
 
+### 2.2. 에러 및 예외 상황 (Exception Spec)
+
+<strong>POST <code>/transcriptions</code> (Step 1)</strong>
+
+HTTP Code | Error Code | 발생 상황
+-- | -- | --
+400 | INVALID_FILE | (공통) 파일 손상 또는 미지원 형식
+500 | STT_FAILURE | (공통) Whisper 변환 실패
+403 | SUBMISSION_CLOSED | (챌린지) 마감 시간(22:10) 이후 
+
+
+
+
 <h2>3. Solo 모드 API 명세서 (v1.01)</h2>
 <h3>3.1. 아키텍처 흐름도 (Architecture Flow)</h3>
 <ol>
@@ -76,7 +89,7 @@ file | File | ✅ | 음성 녹음 파일
 
 텍스트와 방대한 문맥 데이터를 받아 작업을 큐(Queue)에 넣고, **즉시 202 응답**.
 
-- **URL:** `/api/v1/solo/analyze`
+- **URL:** `/api/v1/solo/submissions`
 - **Method:** `POST`
 - **Content-Type:** `application/json`
 
@@ -126,7 +139,7 @@ AI서버는 "알겠어, 작업 큐에 넣었으니 이 번호표(`taskId`) 가�
 
 클라이언트는 `taskId`를 가지고 결과가 나올 때까지 주기적으로 확인.
 
-- **URL:** `/api/v1/solo/result/{taskId}`
+- **URL:** `/api/v1/solo/submissions/{taskId}`
 - **Method:** `GET`
 
 ### **Response (HTTP 200 OK)**
@@ -174,12 +187,6 @@ Redis(임시 저장소)에서 결과를 꺼내줌.
 ---
 
 ### 3.5. 에러 및 예외 상황 (Exception Spec)
-<strong>POST <code>/stt</code> (Step 1)</strong>
-
-HTTP Code | Error Code | 발생 상황
--- | -- | --
-400 | INVALID_FILE | 파일 손상 또는 미지원 형식
-500 | STT_FAILURE | Whisper 변환 실패
 
 <strong>POST <code>/analyze</code> (Step 2)</strong>
 
@@ -230,7 +237,7 @@ LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습
 
 ### 4.3. [Step 1] PvP 대결 제출 (Submit - Text Only)
 
-- **URL:** `/api/v1/pvp/submit`
+- **URL:** `/api/v1/pvp/rooms/{roomId}/submissions`
 - **Method:** `POST`
 - **Content-Type:** `application/json`
 
@@ -239,7 +246,6 @@ LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습
 
 Name | Type | Required | Description
 -- | -- | -- | --
-roomId | String | ✅ | 매칭된 방 번호
 userId | String | ✅ | 사용자 ID
 userText | String | ✅ | Step 1에서 변환된 텍스트 (최종 답안)
 criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
@@ -252,7 +258,7 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 {
   "success": true,
   "data": {
-    "roomId": "room_1234",
+    "submissionId": "sub_pvp_123",
     "status": "SUBMITTED",
     "message": "제출되었습니다. 상대방을 기다리는 중입니다."
   },
@@ -266,7 +272,7 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 
 주기적으로 상태를 조회. 서버(Redis)에 두 명의 제출이 모두 확인되면 AI 분석(`PROCESSING`)이 시작.
 
-- **URL:** `/api/v1/pvp/result/{roomId}`
+- **URL:** `/api/v1/pvp/rooms/{roomId}/result`
 - **Method:** `GET`
 - **Query Params:** `?userId={myId}`
 
@@ -339,14 +345,8 @@ Scenario B: 분석 완료 (Completed)
 ---
 
 ### 4.5. 예외상황 및 오류코드
-<strong>POST <code>/stt</code> (Step 1)</strong>
 
-HTTP Code | Error Code | 발생 상황 | 해결 가이드
--- | -- | -- | --
-400 | INVALID_FILE | 오디오 파일이 없거나 손상됨 | "파일을 다시 확인해주세요"
-500 | STT_FAILURE | 서버에서 STT 변환 실패 | "음성 인식 실패. 다시 녹음해주세요."
-
-<strong>POST <code>/submit</code> (Step 2)</strong>
+<strong>POST <code>/submissions</code> (Step 2)</strong>
 
 HTTP Code | Error Code | 발생 상황 | 해결 가이드
 -- | -- | -- | --
@@ -397,7 +397,7 @@ COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 
 사용자의 음성 텍스트를 최종 제출.
 
-- **URL:** `/api/v1/challenge/submit`
+- **URL:** `/api/v1/challenges/{challengeId}/submissions`
 - **Method:** `POST`
 - **Content-Type:** `application/json`
 
@@ -407,7 +407,6 @@ COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 
 Name | Type | Required | Description
 -- | -- | -- | --
-challengeId | String | ✅ | 챌린지 회차 ID
 userId | String | ✅ | 사용자 ID
 userText | String | ✅ | Step 1에서 변환된 텍스트 (최종 답안)
 criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
@@ -429,7 +428,7 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 
 집계 시간(22:30) 이후, 랭킹을 조회합니다. **1등과 나머지(2,3등)의 데이터 구조가 다름!**
 
-- **URL:** `/api/v1/challenge/result/{challengeId}`
+- **URL:** `/api/v1/challenge/{challengeId}/results`
 - **Method:** `GET`
 - **Query Params:** `?userId={myId}`
 
@@ -506,22 +505,16 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 ---
 
 ### 5.5. 예외상황 및 오류코드
-<p><strong>POST <code>/stt</code> (Step 1)</strong></p>
 
-HTTP Code | Error Code | 발생 상황 | 해결 가이드
--- | -- | -- | --
-403 | SUBMISSION_CLOSED | 마감 시간(22:10) 이후 | "제출 시간이 마감되었습니다."
-500 | STT_FAILURE | 서버 STT 변환 실패 | "음성 인식 실패. 다시 시도해주세요."
+<p><strong>POST <code>/submissions</code> (Step 2)</strong></p>
 
-<p><strong>POST <code>/submit</code> (Step 2)</strong></p>
+HTTP Code | Error Code | 발생 상황 
+-- | -- | -- 
+403 | SUBMISSION_CLOSED | 마감 시간(22:10) 이후 
+409 | ALREADY_SUBMITTED | 중복 제출 
+400 | MISSING_TEXT | 텍스트 누락 
 
-HTTP Code | Error Code | 발생 상황 | 해결 가이드
--- | -- | -- | --
-403 | SUBMISSION_CLOSED | 마감 시간(22:10) 이후 | "아쉽게도 시간이 마감되었습니다."
-409 | ALREADY_SUBMITTED | 중복 제출 | "이미 제출하셨습니다."
-400 | MISSING_TEXT | 텍스트 누락 | "내용이 없습니다."
-
-<p><strong>GET <code>/result</code> (Step 3)</strong></p>
+<p><strong>GET <code>/results</code> (Step 3)</strong></p>
 
 HTTP Code | Error Code | 발생 상황
 -- | -- | --
