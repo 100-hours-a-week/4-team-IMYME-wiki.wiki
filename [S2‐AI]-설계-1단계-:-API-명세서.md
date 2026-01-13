@@ -594,7 +594,7 @@ Name | Type | Required | Description
 userId | String | ✅ | 사용자 ID (파일 경로 생성용)
 podcastContext | Object | ✅ | 팟캐스트 대본 생성에 필요한 학습 데이터 (아래 상세)
 
-**JSON Body 예시:**
+**Payload 예시:**
 
 ```json
 {
