@@ -112,9 +112,11 @@ history | Array | ✅ | 이전 피드백 기록 (JSON)
     "modelAnswer": "..."
   },
   "history": [
-    { "round": 1, "feedback": "...", "score": 50 }
+    { "round": 1, "feedback": "...", "score": 50 },
+    { "round": 2, "feedback": "...", "score": 60 },
+    { "round": 3, "feedback": "...", "score": 90 }
   ]
-}
+} 
 ```
 
 **Response (HTTP 202 Accepted)**
