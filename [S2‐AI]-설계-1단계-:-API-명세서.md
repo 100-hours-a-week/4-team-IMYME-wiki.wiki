@@ -194,7 +194,7 @@ HTTP Code | Error Code | 발생 상황
 -- | -- | --
 400 | MISSING_CONTEXT | userText 또는 criteria 누락
 400 | INVALID_JSON | JSON 형식이 깨짐
-500 | QUEUE_ERROR | 작업 대기열(Redis/RabbitMQ) 접속 실패
+
 
 <strong>GET <code>/result</code> (Step 3)</strong>
 
@@ -353,7 +353,7 @@ HTTP Code | Error Code | 발생 상황 | 해결 가이드
 403 | FORBIDDEN_USER | 방 참가자가 아님 | 로비로 이동
 409 | ALREADY_SUBMITTED | 이미 제출됨 | "이미 제출되었습니다"
 409 | GAME_FINISHED | 타임아웃 종료 후 제출 | "대결 시간이 종료되었습니다"
-500 | STT_MISMATCH | (보안) 오디오 검증 실패 | "제출 과정에 오류가 있습니다."
+
 
 <strong>GET <code>/result</code> (Step 3)</strong>
 
@@ -512,7 +512,7 @@ HTTP Code | Error Code | 발생 상황
 -- | -- | -- 
 403 | SUBMISSION_CLOSED | 마감 시간(22:10) 이후 
 409 | ALREADY_SUBMITTED | 중복 제출 
-400 | MISSING_TEXT | 텍스트 누락 
+
 
 <p><strong>GET <code>/results</code> (Step 3)</strong></p>
 
