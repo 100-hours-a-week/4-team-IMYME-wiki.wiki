@@ -36,6 +36,7 @@
 - 배포 방식: **수동 빅뱅 배포**
 - 인프라: **운영 단일 인스턴스**
 - 코드 저장소: **FE/BE/AI가 각각 독립 GitHub 레포**
+- 애플리케이션 구성 : FE(Next.js), BE(Spring boot), AI(FastAPI)
 - 문제 인식
   - 코드 병합 이후에야 빌드·테스트·연동 문제가 드러나는 구조
   - 병합 전 검증을 강제할 수 있는 기준 지점이 없음
@@ -259,8 +260,7 @@ ai: features ────────┘
        | 파트 | 현재 인원 | 하루당 PR 개수 |
        | --------- | --------- | ------------------------ |
        | Frontend | 1명 | 0.5개 |
-       | Backend | 2명 | 1명 - PR안함(1개로 계산) |
-       | 1명 - 1개 |
+       | Backend | 2명 | 1명 - PR안함(1개로 계산) <br> 1명 - 1개 |
        | AI | 1명 | 0.5개 ~ 1개 |
        | 총합 | | 약 3.5개의 PR |
    - 참고 2) CI 실행 시간 산정 기준
@@ -273,8 +273,8 @@ ai: features ────────┘
      - **합계: 약 120초 (2분 내외)** (경험 기반 추정, MVP 단계에서는 합리적인 보수적 가정이라고 판단)
        <details>
        <summary>개인 프로젝트(Spring Boot) 기준 CI 실행 시간 측정</summary>
-       ![image.png](https://github.com/user-attachments/assets/82591c50-13ea-47b1-90c0-9eba4821f9b2)
-       ![image.png](https://github.com/user-attachments/assets/3d615e92-1a98-4efd-a5f0-3d48fb83287f)
+       <img width="1228" height="478" alt="image" src="https://github.com/user-attachments/assets/ac049b76-d21a-4ed5-a38d-ab624e88dbf2" />
+       <img width="1320" height="332" alt="image" src="https://github.com/user-attachments/assets/2934a3a9-2288-454c-94fb-4cdd0a2dec8f" />
        </details>   
      **[계산식]**
 
@@ -282,7 +282,7 @@ ai: features ────────┘
      2. 수정 및 재푸시 (PR당 평균 2회 가정) : 3.5개 × 2회 × 2분 = 14분
      3. Merge 후 CI 실행 (Develop/Main) 가정 : 약 3.5회 × 2분 = 7분
 
-        - 하루 총 CI 사용 시간 \*\*\*\*: 약 28분
+        - 하루 총 CI 사용 시간 : 약 28분
         - 한달(30일) 기준 : 약 840분
 
         > 이 수치는 **모든 PR이 Backend 기준으로 CI를 실행한다고 가정한 추정치**로, 실제 사용량은 이보다 더 낮을 가능성이 높다.
@@ -307,26 +307,25 @@ ai: features ────────┘
 
 # 5. CI 파이프라인 상세
 ## 5.1 CI 다이어그램 
-3.1 CI 파이프라인 흐름도 참고 @유진
+[3.1 CI 파이프라인 흐름도](#31-ci-파이프라인-흐름도)
 
 ## 5.2 정적 분석 
 
 ### 5.2.1 코드 품질 확인
-#### 가. 확인 항목`
+#### 가. 확인 항목
 
 1. AI 툴 사용 측면 (출처 : (https://www.infoworld.com/article/3844363/why-ai-generated-code-isnt-good-enough-and-how-it-will-get-better.html))
     -  AI를 활용한 코딩으로 인해 코드 중복 증가하여 제거할 필요성이 있다.
-        ![alt text](image-2.png)
+        <img width="1218" height="224" alt="image" src="https://github.com/user-attachments/assets/ef0623cb-92d5-4b2b-a487-459735193aca" />
             
-    2. 안쓰는 코드 제거
-        1. AI를 활용한 코딩으로 인해 안쓰는 코드가 존재하여 제거할 필요가 있다. 
-        ![alt text](image-3.png)
+    - 안쓰는 코드 제거 : AI를 활용한 코딩으로 인해 안쓰는 코드가 존재하여 제거할 필요가 있다. 
+        <img width="1240" height="170" alt="image" src="https://github.com/user-attachments/assets/18d0d82c-f0b9-42ed-9f6e-df274606862b" />
             
 2. 빠른 개발 측면
-    - MVP 특성상 빠른 개발 목적에 두어 Null 체크를 개발자들이 까먹을 수도 있다.
+    - MVP 단계에서는 빠른 개발을 우선하기 때문에, 개발 과정에서 일부 Null 체크가 누락될 수 있다.
 
 #### 나. 사용 도구
-1. Spring boot : Spot Bugs + PWD
+1. Backend : Spot Bugs + PWD
 
     |  | SpotBugs | PMD | Checkstyle |
     | --- | --- | --- | --- |
@@ -342,7 +341,7 @@ ai: features ────────┘
 
 <br>
 
-2. front : ESLint
+2. Frontend : ESLint
     
     
     |  | ESLint | Prettier | Biome |
@@ -356,7 +355,7 @@ ai: features ────────┘
     - 안쓰는 코드, 중복, null 체크  → ESLint
     - Nextjs 내장이므로 별도 설치가 필요 없어 ESLint 사용
     
-3. AI 
+3. AI : Ruff
 
     |  | Ruff | Flake8 | Pylint |
     | --- | --- | --- | --- |
@@ -377,7 +376,7 @@ ai: features ────────┘
     
 #### 나. 도구
     
-1. 백엔드
+1. Backend : Checkstyle
     
     |  | Checkstyle | Prettier (Java) | Google Java Format |
     | --- | --- | --- | --- |
@@ -388,7 +387,7 @@ ai: features ────────┘
     - 구현 난이도 쉬워 빠르게 개발 가능한  Checkstyle 선정
     
     
-1. 프론트
+2. Frontend : Prettier + ESLint
     
     |  | Prettier | ESLint | Biome |
     | --- | --- | --- | --- |
@@ -399,7 +398,7 @@ ai: features ────────┘
     - Prettier (들여쓰기, 줄바꿈) + ESLint (네이밍) 사용하여 낮은 나이도로 빠른 개발
     
     
-1. AI
+3. AI : Ruff
     
     |  | Black | Ruff | autopep8 |
     | --- | --- | --- | --- |
@@ -411,12 +410,9 @@ ai: features ────────┘
 
 
 ### 5.2.3 하드 코딩 확인  
-
-
-    
 #### 가. 도구
     
-1. 백엔드(Spring boot)
+1. Backend : PMD
     
     |  | PMD | Checkstyle | SpotBugs |
     | --- | --- | --- | --- |
@@ -426,7 +422,7 @@ ai: features ────────┘
     - 구현 난이도 낮고 코드 품질에서 사용중인 PMD 사용
     
     
-2. 프론트(Next.js)
+2. Frontend : ESLint
     
     |  | ESLint | Biome |
     | --- | --- | --- |
@@ -436,7 +432,7 @@ ai: features ────────┘
     - ESLint + no-magic-numbers
     
     
-3. AI(FastAPI)
+3. AI : Ruff
     
     |  | Ruff | Pylint | Flake8 |
     | --- | --- | --- | --- |
@@ -454,7 +450,6 @@ ai: features ────────┘
 ### 5.3.2 프론트
 - 프론트는 현재 pnpm으로 빌드 도구를 선정하여 로컬환경과 배포환경 차이를 통일시킨다.
     
-
 ## 5.4 테스트 
 #### 5.4.1 선택 전략
     
@@ -465,7 +460,7 @@ ai: features ────────┘
     
 #### 5.4.2 테스트 툴
     
-##### 5.4.2.1 백엔드 (Spring Boot)
+##### 5.4.2.1 Backend : JUnit
     
 |  | JUnit | TestNG |
 | --- | --- | --- |
@@ -474,7 +469,7 @@ ai: features ────────┘
 - 백엔드 팀원이 사용이 가능하고 빠른 구현을 위해 난이도가 상대적으로 낮은 JUnit으로 결정하였다.
     
     
-##### 5.4.2.2 프론트 (Next.js)
+##### 5.4.2.2 Frontend : Jest
     
 |  | Jest | Vitest |
 | --- | --- | --- |
@@ -482,10 +477,10 @@ ai: features ────────┘
 | 구현 난이도 | 쉬움 | 쉬움 |
 | 속도 | 보통 | 빠름 |
 
-- 프론트 팀원이 익숙한 jest를 선정하였다.
+- 프론트 팀원이 익숙한 Jest를 선정하였다.
     
     
-##### 5.4.2.3  AI (FastAPI)
+##### 5.4.2.3  AI : pytest
     
 |  | pytest | unittest |
 | --- | --- | --- |
@@ -528,7 +523,7 @@ ai: features ────────┘
 
 ## 5.6 CI.yaml 코드
 
-## 5.6.1 Backend
+### 5.6.1 Backend
 
 - Backend.yaml
     
@@ -801,7 +796,3 @@ ai: features ────────┘
    - CI 실행 시간이 과도하게 길어지거나 무료 사용 한도 초과 가능성이 발생할 경우에만,
      캐시 적용이나 CI 실행 조건 세분화 등 추가 최적화를 검토한다.
    - 초기에는 구조를 단순하게 유지하고, 문제가 확인될 때 점진적으로 개선하는 전략을 취한다.
-
-
-
-ㅇㅇ
