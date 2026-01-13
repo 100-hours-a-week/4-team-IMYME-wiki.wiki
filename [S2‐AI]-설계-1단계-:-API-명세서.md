@@ -27,15 +27,42 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 ### 1.4. API정리
 [google sheets](https://docs.google.com/spreadsheets/d/1rJQWxRfvz-8FOcsuIFUVsdjQhSy-2x8I9h03AHU-J_8/edit?gid=0#gid=0)
 
-<h2>Solo 모드 API 명세서 (v1.01)</h2>
-<h3>2.1. 아키텍처 흐름도 (Architecture Flow)</h3>
+### 2. [공통] 유틸리티 API (Common Utilities)
+
+모든 모듈에서 공통으로 사용하는 기능을 분리함.
+
+### 2.1. 음성 텍스트 변환 (STT)
+
+오디오 파일을 업로드하면 텍스트를 반환하는 **순수 함수형 API**입니다. Solo, PvP, Challenge 모두 이 API를 Step 1에서 호출.
+
+- **URL:** `/api/v1/transcriptions`
+- **Method:** `POST`
+- **Content-Type:** `multipart/form-data`
+
+
+Name | Type | Required | Description
+-- | -- | -- | --
+file | File | ✅ | 음성 녹음 파일
+
+```json
+{
+  "success": true,
+  "data": {
+    "text": "프로세스는 실행 중인 프로그램입니다."
+  },
+  "error": null
+}
+```
+
+<h2>3. Solo 모드 API 명세서 (v1.01)</h2>
+<h3>3.1. 아키텍처 흐름도 (Architecture Flow)</h3>
 <ol>
 <li><strong>[Step 1] STT 변환:</strong> (동기) 녹음 파일 전송 → <strong>즉시 텍스트 반환</strong></li>
 <li><strong>[Step 2] 분석 요청:</strong> (비동기) 텍스트 + 학습 데이터 전송 → <strong>접수증(taskId) 발급 (202 Accepted)</strong></li>
 <li><strong>[Step 3] 결과 조회:</strong> (폴링) <code>taskId</code>로 주기적 확인 → <strong>최종 피드백 반환</strong></li>
 </ol>
 <hr>
-<h3>2.2. 공통 응답 구조</h3>
+<h3>3.2. 공통 응답 구조</h3>
 
 ```json
 {
@@ -45,34 +72,7 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 }
 ```
 
-<h3>2.3. [Step 1] 음성 텍스트 변환 (Sync)</h3>
-<p>빠른 수정을 위해 이 단계는 **동기(200 OK)**로 처리.</p>
-<ul>
-<li><strong>URL:</strong> <code>/api/v1/solo/stt</code></li>
-<li><strong>Method:</strong> <code>POST</code></li>
-<li><strong>Content-Type:</strong> <code>multipart/form-data</code></li>
-</ul>
-<h3><strong>Request (Body)</strong></h3>
-
-Name | Type | Required | Description
--- | -- | -- | --
-userRecord | File | ✅ | 사용자의 음성 녹음 파일
-
-**Response (HTTP 200 OK)**
-
-```json
-{
-  "success": true,
-  "data": {
-    "text": "프로세스는 실행 중인 프로그램입니다." // AI가 변환한 텍스트
-  },
-  "error": null
-}
-```
-
----
-
-### 2.4. [Step 2] 심층 분석 요청 (Async - 202)
+### 3.3. [Step 1] 심층 분석 요청 (Async - 202)
 
 텍스트와 방대한 문맥 데이터를 받아 작업을 큐(Queue)에 넣고, **즉시 202 응답**.
 
@@ -122,7 +122,7 @@ AI서버는 "알겠어, 작업 큐에 넣었으니 이 번호표(`taskId`) 가�
 
 ---
 
-### 2.5. [Step 3] 분석 결과 조회 (Polling)
+### 3.4. [Step 2] 분석 결과 조회 (Polling)
 
 클라이언트는 `taskId`를 가지고 결과가 나올 때까지 주기적으로 확인.
 
@@ -173,7 +173,7 @@ Redis(임시 저장소)에서 결과를 꺼내줌.
 
 ---
 
-### 2.6. 에러 및 예외 상황 (Exception Spec)
+### 3.5. 에러 및 예외 상황 (Exception Spec)
 <strong>POST <code>/stt</code> (Step 1)</strong>
 
 HTTP Code | Error Code | 발생 상황
@@ -195,7 +195,7 @@ HTTP Code | Error Code | 발생 상황
 -- | -- | --
 404 | TASK_NOT_FOUND | taskId가 없거나 만료됨 (Redis TTL 경과)
 
-<h3><strong>2.7. 비동기 작업 실패 (Logic Failure)</strong></h3>
+<h3><strong>3.6. 비동기 작업 실패 (Logic Failure)</strong></h3>
 <p>통신은 성공(200 OK)했지만, AI 모델 내부 사정으로 실패한 경우.</p>
 
 Fail Reason | 설명 | 사용자 안내 메시지
@@ -204,9 +204,9 @@ TEXT_TOO_SHORT | 텍스트가 너무 짧음 (예: "음...") | "내용이 너무 
 FILTERED_CONTENT | 부적절한 단어 포함 | "부적절한 내용이 감지되었습니다."
 LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습니다. 다시 시도해주세요."
 
-## 3.PvP 모드 API 명세서 (v1.01)
+## 4.PvP 모드 API 명세서 (v1.01)
 
-### 3.1. 아키텍처 및 프로세스 흐름
+### 4.1. 아키텍처 및 프로세스 흐름
 
 공정성을 위해 **"텍스트 수정"은 불가능**하지만, **"제출 여부 결정(Confirm)"**은 가능하도록 단계 분리.
 
@@ -216,7 +216,7 @@ LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습
 
 ---
 
-### 3.2. 공통 응답 구조
+### 4.2. 공통 응답 구조
 
 ```json
 {
@@ -228,35 +228,7 @@ LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습
 
 ---
 
-## 3.3. [Step 1] 단순 변환 및 확인 (STT Preview)
-
-백엔드에서 결과물 확인 후 DB에 저장.
-
-- **URL:** `/api/v1/pvp/stt`
-- **Method:** `POST`
-- **Content-Type:** `multipart/form-data`
-
-<strong>Request Parameters (Body)</strong>
-
-Name | Type | Required | Description
--- | -- | -- | --
-userRecord | File | ✅ | 확인해볼 음성 녹음 파일
-
-**Response (HTTP 200 OK)**
-
-```json
-{
-  "success": true,
-  "data": {
-    "text": "프로세스는 실행 중인 프로그램입니다." // 변환된 텍스트
-  },
-  "error": null
-}
-```
-
----
-
-### 3.4. [Step 2] PvP 대결 제출 (Submit - Text Only)
+### 4.3. [Step 1] PvP 대결 제출 (Submit - Text Only)
 
 - **URL:** `/api/v1/pvp/submit`
 - **Method:** `POST`
@@ -290,7 +262,7 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 
 ---
 
-### 3.5. [Step 3] PvP 결과 및 상태 조회 (Polling)
+### 4.4. [Step 2] PvP 결과 및 상태 조회 (Polling)
 
 주기적으로 상태를 조회. 서버(Redis)에 두 명의 제출이 모두 확인되면 AI 분석(`PROCESSING`)이 시작.
 
@@ -366,7 +338,7 @@ Scenario B: 분석 완료 (Completed)
 
 ---
 
-### 3.6. 예외상황 및 오류코드
+### 4.5. 예외상황 및 오류코드
 <strong>POST <code>/stt</code> (Step 1)</strong>
 
 HTTP Code | Error Code | 발생 상황 | 해결 가이드
@@ -390,7 +362,7 @@ HTTP Code | Error Code | 발생 상황
 404 | ROOM_NOT_FOUND | 방 정보 소실 (TTL 만료)
 
 <hr>
-<h3>3.7. 비동기 로직 상태 (Status Flow)</h3>
+<h3>4.6. 비동기 로직 상태 (Status Flow)</h3>
 
 Status | Trigger | 설명
 -- | -- | --
@@ -399,9 +371,9 @@ PROCESSING | Count == 2 | 두 번째 제출 도착 시. 두 텍스트를 합쳐 
 COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 
 
-## 4.Challenge 모드 API 명세서 (v1.01)
+## 5.Challenge 모드 API 명세서 (v1.01)
 
-### 4.1. 아키텍처 흐름 (Architecture Flow)
+### 5.1. 아키텍처 흐름 (Architecture Flow)
 
 대용량 트래픽 처리를 위해 **[STT 변환]**과 **[데이터 제출]**을 분리.
 
@@ -411,7 +383,7 @@ COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 
 ---
 
-### 4.2. 공통 응답 구조
+### 5.2. 공통 응답 구조
 
 ```json
 {
@@ -421,38 +393,7 @@ COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 }
 ```
 
-
-
-### 4.3. [Step 1] 음성 텍스트 변환 (Preview)
-
-오디오를 텍스트로 변환
-
-- **URL:** `/api/v1/challenge/stt`
-- **Method:** `POST`
-- **Content-Type:** `multipart/form-data`
-
-<p><strong>Request Parameters (Body)</strong></p>
-
-Name | Type | Required | Description
--- | -- | -- | --
-userRecord | File | ✅ | 사용자의 음성 녹음 파일
-challengeId | String | ✅ | 챌린지 ID (로그용)
-
-**Response (HTTP 200 OK)**
-
-```json
-{
-  "success": true,
-  "data": {
-    "text": "프로세스는 실행 중인 프로그램입니다." // 사용자 확인용 텍스트
-  },
-  "error": null
-}
-```
-
----
-
-### 4.4. [Step 2] 챌린지 제출 (Submit)
+### 5.3. [Step 1] 챌린지 제출 (Submit)
 
 사용자의 음성 텍스트를 최종 제출.
 
@@ -484,7 +425,7 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
   "error": null
 }
 ```
-### 4.5. [Step 3] 챌린지 결과 및 랭킹 조회 (Result)
+### 5.4. [Step 2] 챌린지 결과 및 랭킹 조회 (Result)
 
 집계 시간(22:30) 이후, 랭킹을 조회합니다. **1등과 나머지(2,3등)의 데이터 구조가 다름!**
 
@@ -564,7 +505,7 @@ criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
 
 ---
 
-### 4.6. 예외상황 및 오류코드
+### 5.5. 예외상황 및 오류코드
 <p><strong>POST <code>/stt</code> (Step 1)</strong></p>
 
 HTTP Code | Error Code | 발생 상황 | 해결 가이드
@@ -585,9 +526,8 @@ HTTP Code | Error Code | 발생 상황 | 해결 가이드
 HTTP Code | Error Code | 발생 상황
 -- | -- | --
 404 | RESULT_NOT_FOUND | 집계 데이터 누락
-200 | status: FAILED | 내 텍스트 분석 실패
 
-<h3>4.7. 챌린지 진행 상태 (Status Lifecycle)</h3>
+<h3>5.6. 챌린지 진행 상태 (Status Lifecycle)</h3>
 
 Status | 시간대 | 의미 
 -- | -- | -- 
@@ -599,15 +539,15 @@ NOT_PARTICIPATED | 22:30 ~ | 미참여 유저 접속
 
 
 
-<h2>5. AI 팟캐스트 생성 API 명세서 (v1.01)</h2>
-<h3>5.1. 아키텍처 흐름 (Architecture Flow)</h3>
+<h2>6. AI 팟캐스트 생성 API 명세서 (v1.01)</h2>
+<h3>6.1. 아키텍처 흐름 (Architecture Flow)</h3>
 <ol>
 <li><strong>생성 요청 (Async):</strong> 클라이언트가 <strong>[피드백]</strong> 데이터를 전송 → 서버가 <code>podcastId</code> 발급 (202 Accepted).</li>
 <li><strong>작업 처리 (Background):</strong> 서버는 받은 데이터를 바탕으로 대본 작성(LLM) → 음성 합성(TTS) 수행.</li>
 <li><strong>결과 조회 (Polling):</strong> <code>podcastId</code>로 진행률 확인 및 최종 MP3 다운로드.</li>
 </ol>
 <hr>
-<h3>5.2. 공통 응답 구조</h3>
+<h3>6.2. 공통 응답 구조</h3>
 <pre><code class="language-json">{
   &quot;success&quot;: boolean,
   &quot;data&quot;: object | null,
@@ -615,7 +555,7 @@ NOT_PARTICIPATED | 22:30 ~ | 미참여 유저 접속
 }
 </code></pre>
 <hr>
-<h3>5.3. 팟캐스트 생성 요청 (Create)</h3>
+<h3>6.3. 팟캐스트 생성 요청 (Create)</h3>
 <p>DB를 조회하지 않으므로, 팟캐스트 생성에 필요한 **모든 재료(Context)**를 Body에 담아 보냄.</p>
 <ul>
 <li><strong>URL:</strong> <code>/api/v1/podcasts</code></li>
@@ -664,7 +604,7 @@ podcastContext | Object | ✅ | 팟캐스트 대본 생성에 필요한 학습 �
 
 ---
 
-### 5.4. 팟캐스트 생성 상태 및 결과 조회 (Polling)
+### 6.4. 팟캐스트 생성 상태 및 결과 조회 (Polling)
 
 기존과 동일하게 `podcastId`를 통해 진행 상황을 확인.
 
@@ -708,7 +648,7 @@ podcastContext | Object | ✅ | 팟캐스트 대본 생성에 필요한 학습 �
 
 ---
 
-### 5.5. 예외 상황 및 오류 코드
+### 6.5. 예외 상황 및 오류 코드
 <p><strong>POST 요청 (생성 시)</strong></p>
 
 HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
@@ -723,10 +663,9 @@ HTTP Code | Error Code | 발생 상황 (Condition) | 해결 가이드
 HTTP Code | Error Code | 발생 상황 | 해결 가이드
 -- | -- | -- | --
 404 | PODCAST_NOT_FOUND | podcastId가 없거나 TTL 만료 | "파일을 찾을 수 없습니다."
-200 | status: FAILED | AI 대본 생성 또는 TTS 변환 실패 | "생성에 실패했습니다." (재시도 버튼 노출)
 
 
-<h3>5.6. 비동기 로직 상태 (Status Flow)</h3>
+<h3>6.6. 비동기 로직 상태 (Status Flow)</h3>
 
 Status | 의미 | 비고
 -- | -- | --
