@@ -572,12 +572,16 @@ NOT_PARTICIPATED | 22:30 ~ | 미참여 유저 접속
 </ol>
 <hr>
 <h3>6.2. 공통 응답 구조</h3>
-<pre><code class="language-json">{
-  &quot;success&quot;: boolean,
-  &quot;data&quot;: object | null,
-  &quot;error&quot;: object | null
+
+```json
+{
+  "success": boolean,
+  "data": object | null,
+  "error": object | null
 }
-</code></pre>
+```
+
+
 <hr>
 <h3>6.3. 팟캐스트 생성 요청 (Create)</h3>
 <p>DB를 조회하지 않으므로, 팟캐스트 생성에 필요한 **모든 재료(Context)**를 Body에 담아 보냄.</p>
