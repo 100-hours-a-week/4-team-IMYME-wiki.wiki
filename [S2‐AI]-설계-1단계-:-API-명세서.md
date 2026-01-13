@@ -108,7 +108,7 @@ history | Array | ✅ | 이전 피드백 기록 (JSON)
 {
   "userText": "프로세스는 실행 중인 프로그램이고...",
   "criteria": {
-    "keywords": ["PCB", "Context Switching"],
+    "keyword": "Process",
     "modelAnswer": "..."
   },
   "history": [
@@ -249,6 +249,21 @@ Name | Type | Required | Description
 userId | String | ✅ | 사용자 ID
 userText | String | ✅ | Step 1에서 변환된 텍스트 (최종 답안)
 criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
+
+**Payload 예시:**
+
+```json
+{
+  "userId": "user_pvp_123",
+  
+  "userText": "프로세스는 실행 중인 프로그램이며, 각각 독립된 메모리 영역을 가집니다.",
+  
+  "criteria": {
+    "keyword": "process",
+    "modelAnswer": "프로세스는 운영체제로부터 자원을 할당받는 작업의 단위로, 실행 중인 프로그램을 의미합니다."
+  }
+}
+```
 
 **Response (HTTP 202 Accepted)**
 
@@ -411,6 +426,21 @@ Name | Type | Required | Description
 userId | String | ✅ | 사용자 ID
 userText | String | ✅ | Step 1에서 변환된 텍스트 (최종 답안)
 criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
+
+**Payload 예시:**
+
+```json
+{
+  "userId": "challenger_king_99",
+  
+  "userText": "데드락은 프로세스들이 서로 자원을 점유한 상태에서 상대방의 자원을 기다리며 무한히 대기하는 상태입니다. 발생 조건으로는 상호 배제, 점유 대기, 비선점, 순환 대기가 있습니다.",
+  
+  "criteria": {
+    "keyword" : "deadlock",
+    "modelAnswer": "데드락이란 둘 이상의 프로세스가 서로 상대방이 점유한 자원을 기다리며 무한정 대기하는 교착 상태를 말합니다. 발생 필요 조건은 상호 배제, 점유 대기, 비선점, 순환 대기 4가지이며 이 중 하나라도 충족되지 않으면 데드락은 발생하지 않습니다."
+  }
+}
+```
 
 **Response (HTTP 202 Accepted)**
 
