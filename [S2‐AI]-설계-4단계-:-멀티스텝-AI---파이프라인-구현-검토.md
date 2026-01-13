@@ -9,7 +9,7 @@
 ## 2. 파이프라인 아키텍처 다이어그램
 
 서비스 중심으로 작성.
-<img width="1000" height="600" alt="image" src="https://github.com/user-attachments/assets/9f7dfad8-b88e-4ee0-8bc9-6ba85335ac59" />
+<img width="1000" height="600" alt="Untitled diagram-2026-01-12-074030" src="https://github.com/user-attachments/assets/73bf9599-33fd-476b-b7bd-e037abfb52c2" />
 
 
 ---
