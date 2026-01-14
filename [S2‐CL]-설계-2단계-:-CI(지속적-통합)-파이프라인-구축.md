@@ -552,174 +552,214 @@ ai: features ────────┘
 
 ### 5.6.1 Backend
 
-- Backend.yaml
+- Backend CI
+```yaml
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
 
-  ```yaml
-  name: Backend CI
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
 
-  on:
-    push:
-      branches: [main, develop]
-      paths:
-        - 'backend/**'
-    pull_request:
-      branches: [main, develop]
-      paths:
-        - 'backend/**'
+    steps:
+      - uses: actions/checkout@v4
 
-  jobs:
-    ci:
-      runs-on: ubuntu-latest
-      defaults:
-        run:
-          working-directory: backend
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
 
-      steps:
-        - uses: actions/checkout@v4
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
 
-        - name: Set up JDK 17
-          uses: actions/setup-java@v4
-          with:
-            java-version: '17'
-                distribution: 'temurin'
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-        - name: Cache Gradle
-          uses: actions/cache@v4
-          with:
-            path: |
-              ~/.gradle/caches
-              ~/.gradle/wrapper
-            key: ${{ runner.os }}-gradle-${{ hashFil('**/*.gradle*', '**/gradle-wrappeproperties') }}
+      # 코드 품질 확인 (SpotBugs + PMD)
+      - name: Run SpotBugs
+        run: ./gradlew spotbugsMain
 
-        - name: Grant execute permission for gradlew
-          run: chmod +x gradlew
+      - name: Run PMD
+        run: ./gradlew pmdMain
 
-        # 코드 품질 확인 (SpotBugs + PMD)
-        - name: Run SpotBugs
-          run: ./gradlew spotbugsMain
+      # 코드 스타일 확인 (Checkstyle)
+      - name: Run Checkstyle
+        run: ./gradlew checkstyleMain
 
-        - name: Run PMD
-          run: ./gradlew pmdMain
+      # 빌드
+      - name: Build
+        run: ./gradlew build -x test
 
-        # 코드 스타일 확인 (Checkstyle)
-        - name: Run Checkstyle
-          run: ./gradlew checkstyleMain
+      # 테스트 (JUnit)
+      - name: Test
+        run: ./gradlew test
 
-        # 빌드
-        - name: Build
-          run: ./gradlew build -x test
+      # 이전 아티팩트 삭제 (main만)
+      - name: Delete old artifacts
+        if: github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const artifacts = await github.rest.actions.listArtifactsForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            });
+            for (const artifact of artifacts.data.artifacts) {
+              if (artifact.name === 'backend-latest') {
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  artifact_id: artifact.id,
+                });
+              }
+            }
 
-        # 테스트 (JUnit)
-        - name: Test
-          run: ./gradlew test
+      # 빌드 결과 저장 (main만)
+      - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-latest
+          path: build/libs/*.jar
+          overwrite: true
 
-        # 빌드 결과 저장 (main만)
-        - name: Upload artifact
-          if: github.ref == 'refs/heads/main'
-          uses: actions/upload-artifact@v4
-          with:
-            name: backend-${{ github.sha }}
-            path: build/libs/*.jar
-            retention-days: 90
+      # 실패 시 Discord 알림
+      - name: Discord notification on failure
+        if: failure()
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          status: ${{ job.status }}
+          content: "<@&백엔드담당자역할ID> 백엔드 CI 실패!"
+          title: "Backend CI Failed"
+          description: |
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+```
 
-        # 실패 시 Discord 알림
-        - name: Discord notification on failure
-          if: failure()
-          uses: sarisia/actions-status-discord@v1
-          with:
-            webhook: ${{ secrets.DISCORD_WEBHOOK }}
-            status: ${{ job.status }}
-            content: "<@&백엔드담당자역할ID> 백엔드 CI 실패!"
-            title: "Backend CI Failed"
-            description: |
-              Branch: ${{ github.ref_name }}
-              Commit: ${{ github.sha }}
-  ```
+
+
 
 ### 5.6.2 FrontEnd
 
-- FrontEnd.yaml
+- front_ci.yaml
+```yaml
+name: Frontend CI
 
-  ```yaml
-  name: Frontend CI
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'frontend/**'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'frontend/**'
 
-  on:
-    push:
-      branches: [main, develop]
-      paths:
-        - 'frontend/**'
-    pull_request:
-      branches: [main, develop]
-      paths:
-        - 'frontend/**'
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
 
-  jobs:
-    ci:
-      runs-on: ubuntu-latest
-      defaults:
-        run:
-          working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
 
-      steps:
-        - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-        - name: Set up Node.js
-          uses: actions/setup-node@v4
-          with:
-            node-version: '20'
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
 
-        - name: Install pnpm
-              uses: pnpm/action-setup@v2
-          with:
-            version: 8
+      - name: Cache pnpm
+        uses: actions/cache@v4
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
 
-        - name: Cache pnpm
-          uses: actions/cache@v4
-          with:
-            path: ~/.pnpm-store
-            key: ${{ runner.os }}-pnpm-${{ hashFil('**/pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: pnpm install
 
-        - name: Install dependencies
-          run: pnpm install
+      # 코드 품질 + 하드코딩 확인 (ESLint)
+      - name: Run ESLint
+        run: pnpm lint
 
-        # 코드 품질 + 하드코딩 확인 (ESLint)
-        - name: Run ESLint
-          run: pnpm lint
+      # 코드 스타일 확인 (Prettier)
+      - name: Run Prettier
+        run: pnpm prettier --check .
 
-        # 코드 스타일 확인 (Prettier)
-        - name: Run Prettier
-          run: pnpm prettier --check .
+      # 빌드
+      - name: Build
+        run: pnpm build
 
-        # 빌드
-        - name: Build
-          run: pnpm build
+      # 테스트 (Jest)
+      - name: Test
+        run: pnpm test
 
-        # 테스트 (Jest)
-        - name: Test
-          run: pnpm test
+      # 이전 아티팩트 삭제 (main만)
+      - name: Delete old artifacts
+        if: github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const artifacts = await github.rest.actions.listArtifactsForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            });
+            for (const artifact of artifacts.data.artifacts) {
+              if (artifact.name === 'frontend-latest') {
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  artifact_id: artifact.id,
+                });
+              }
+            }
 
-        # 빌드 결과 저장 (main만)
-        - name: Upload artifact
-          if: github.ref == 'refs/heads/main'
-          uses: actions/upload-artifact@v4
-          with:
-            name: frontend-${{ github.sha }}
-            path: .next/
-            retention-days: 90
+      # 빌드 결과 저장 (main만)
+      - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-latest
+          path: .next/
+          overwrite: true
 
-        # 실패 시 Discord 알림
-        - name: Discord notification on failure
-          if: failure()
-          uses: sarisia/actions-status-discord@v1
-          with:
-            webhook: ${{ secrets.DISCORD_WEBHOOK }}
-            status: ${{ job.status }}
-            content: "<@&프론트담당자역할ID> 프론트 CI 실패!"
-            title: "Frontend CI Failed"
-            description: |
-              Branch: ${{ github.ref_name }}
-              Commit: ${{ github.sha }}
-  ```
+      # 실패 시 Discord 알림
+      - name: Discord notification on failure
+        if: failure()
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          status: ${{ job.status }}
+          content: "<@&프론트담당자역할ID> 프론트 CI 실패!"
+          title: "Frontend CI Failed"
+          description: |
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+```
+
 
 ### 5.6.3 AI
 
