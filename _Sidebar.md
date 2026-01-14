@@ -14,5 +14,3 @@
 3. [[Cloud Wiki]]
 4. [[AI Wiki]]
 
-## PL Meeting
-1. [[cloud PL Meeting]]
