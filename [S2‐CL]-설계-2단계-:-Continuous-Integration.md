@@ -61,13 +61,12 @@ ai: features ────────┘
 
 ### 2.2.2 전략 비교
 
-| 항목                            | Git Flow                                                    | GitHub Flow                  |
-| ------------------------------- | ----------------------------------------------------------- | ---------------------------- |
-| 브랜치 구조                     | main, develop, feature, release, hotfix                     | main, feature                |
-| 배포 방식                       | develop → release → main                                    | feature → main               |
-| 테스트 기준                     | develop 기준 테스트 환경 운영                               |
-| release 기준 스테이징 환경 운영 | PR별 임시 환경 필요                                         |
-| 운영 부담                       | 현재 개발자 인원과 MVP에 비해 브랜치 수가 많아 관리 비용 큼 | 구조가 단순해 관리 부담 낮음 |
+| 항목        | Git Flow                                                           | GitHub Flow                  |
+| ----------- | ------------------------------------------------------------------ | ---------------------------- |
+| 브랜치 구조 | main, develop, feature, release, hotfix                            | main, feature                |
+| 배포 방식   | develop → release → main                                           | feature → main               |
+| 테스트 기준 | develop 기준 테스트 환경 운영 <br> release 기준 스테이징 환경 운영 | PR별 임시 환경 필요          |
+| 운영 부담   | 현재 개발자 인원과 MVP에 비해 브랜치 수가 많아 관리 비용 큼        | 구조가 단순해 관리 부담 낮음 |
 
 - **Git Flow**
   - 배포 단계가 명확하여 대규모 서비스에는 적합
@@ -216,6 +215,7 @@ ai: features ────────┘
 
   - 모든 서비스는 로컬 환경과 배포 환경의 차이가 존재
   - CI 환경에서 빌드를 수행하여 실행 파일 생성 여부를 사전에 검증
+  - AI(FastAPI)는 컴파일 기반 빌드 산출물은 없으나, CI 단계에서 의존성 설치 및 실행 가능 여부 검증을 수행하므로 빌드 단계 적용 대상으로 판단
 
 - 테스트
   - 로컬 테스트 성공이 배포 환경 성공을 보장하지 않음
@@ -237,7 +237,7 @@ ai: features ────────┘
   - [BrowserStack – Continuous Integration Tools Guide](https://www.browserstack.com/guide/continuous-integration-tools)
   - [JetBrains (TeamCity 공식 블로그) – Best CI Tools (2025)](https://blog.jetbrains.com/teamcity/2023/07/best-ci-tools/)
   - [Northflank – Best CI/CD Tools for Modern DevOps](https://northflank.com/blog/best-ci-cd-tools)
-- 이 중에서 **4.1.3 CI 도구 선정 기준** 에 부합한 경우 채택
+- 이 중에서 **[4.3 CI 도구 선정 기준](#43-ci-도구-선정-기준)** 에 부합한 경우 채택
 
 | 도구           | 무료 한도                                   | 팀 숙련도 | GitHub 연계 용이성     | 비고                                          |
 | -------------- | ------------------------------------------- | --------- | ---------------------- | --------------------------------------------- |
@@ -304,215 +304,229 @@ ai: features ────────┘
     **MVP 단계에서 비용 및 운영 리스크가 가장 낮은 CI 도구**로 판단되었다.
 - 이에 따라 CI 도구로 **GitHub Actions를 최종 채택**하였다.
 
-
 # 5. CI 파이프라인 상세
-## 5.1 CI 다이어그램 
+
+## 5.1 CI 다이어그램
+
 [3.1 CI 파이프라인 흐름도](#31-ci-파이프라인-흐름도)
 
-## 5.2 정적 분석 
+## 5.2 정적 분석
 
 ### 5.2.1 코드 품질 확인
+
 #### 가. 확인 항목
 
 1. AI 툴 사용 측면 (출처 : (https://www.infoworld.com/article/3844363/why-ai-generated-code-isnt-good-enough-and-how-it-will-get-better.html))
-    -  AI를 활용한 코딩으로 인해 코드 중복 증가하여 제거할 필요성이 있다.
-        <img width="1218" height="224" alt="image" src="https://github.com/user-attachments/assets/ef0623cb-92d5-4b2b-a487-459735193aca" />
-            
-    - 안쓰는 코드 제거 : AI를 활용한 코딩으로 인해 안쓰는 코드가 존재하여 제거할 필요가 있다. 
-        <img width="1240" height="170" alt="image" src="https://github.com/user-attachments/assets/18d0d82c-f0b9-42ed-9f6e-df274606862b" />
-            
+   - AI를 활용한 코딩으로 인해 코드 중복 증가하여 제거할 필요성이 있다.
+     <img width="1218" height="224" alt="image" src="https://github.com/user-attachments/assets/ef0623cb-92d5-4b2b-a487-459735193aca" />
+   - 안쓰는 코드 제거 : AI를 활용한 코딩으로 인해 안쓰는 코드가 존재하여 제거할 필요가 있다.
+     <img width="1240" height="170" alt="image" src="https://github.com/user-attachments/assets/18d0d82c-f0b9-42ed-9f6e-df274606862b" />
 2. 빠른 개발 측면
-    - MVP 단계에서는 빠른 개발을 우선하기 때문에, 개발 과정에서 일부 Null 체크가 누락될 수 있다.
+   - MVP 단계에서는 빠른 개발을 우선하기 때문에, 개발 과정에서 일부 Null 체크가 누락될 수 있다.
 
 #### 나. 사용 도구
+
 1. Backend : Spot Bugs + PWD
 
-    |  | SpotBugs | PMD | Checkstyle |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 | 쉬움 | 쉬움 |
-    | 코드 중복 | X | O | X |
-    | 안 쓰는 코드 | O | O | X |
-    | Null 체크 | O | △ | X |
-    | 특징 | 버그 패턴 탐지 | 안 쓰는 코드, 중복 | 코드 스타일만 |
-    - 안쓰는 코드, 중복  → SpotBugs
-    - null → PMD
-    - SpotBugs와 PWD 두개 사용
+   |              | SpotBugs       | PMD                | Checkstyle    |
+   | ------------ | -------------- | ------------------ | ------------- |
+   | 비용         | 무료           | 무료               | 무료          |
+   | 구현 난이도  | 쉬움           | 쉬움               | 쉬움          |
+   | 코드 중복    | X              | O                  | X             |
+   | 안 쓰는 코드 | O              | O                  | X             |
+   | Null 체크    | O              | △                  | X             |
+   | 특징         | 버그 패턴 탐지 | 안 쓰는 코드, 중복 | 코드 스타일만 |
+
+   - 안쓰는 코드, 중복 → SpotBugs
+   - null → PMD
+   - SpotBugs와 PWD 두개 사용
 
 <br>
 
 2. Frontend : ESLint
-    
-    
-    |  | ESLint | Prettier | Biome |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 (Next.js 내장) | 쉬움 | 쉬움 |
-    | 코드 중복 | △ | X | △ |
-    | 안 쓰는 코드 | O | X | O |
-    | Null 체크 | O (TS) | X | O (TS) |
-    | Next.js 지원 | 내장 | 별도 설치 | 별도 설치 |
-    - 안쓰는 코드, 중복, null 체크  → ESLint
-    - Nextjs 내장이므로 별도 설치가 필요 없어 ESLint 사용
-    
+
+   |              | ESLint              | Prettier  | Biome     |
+   | ------------ | ------------------- | --------- | --------- |
+   | 비용         | 무료                | 무료      | 무료      |
+   | 구현 난이도  | 쉬움 (Next.js 내장) | 쉬움      | 쉬움      |
+   | 코드 중복    | △                   | X         | △         |
+   | 안 쓰는 코드 | O                   | X         | O         |
+   | Null 체크    | O (TS)              | X         | O (TS)    |
+   | Next.js 지원 | 내장                | 별도 설치 | 별도 설치 |
+
+   - 안쓰는 코드, 중복, null 체크 → ESLint
+   - Nextjs 내장이므로 별도 설치가 필요 없어 ESLint 사용
+
 3. AI : Ruff
 
-    |  | Ruff | Flake8 | Pylint |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 | 쉬움 | 중간 |
-    | 코드 중복 | O | X | O |
-    | 안 쓰는 코드 | O | O | O |
-    | Null 체크 | △ | X | △ |
-    | 속도 | 매우 빠름 | 보통 | 느림 |
-    | 특징 | Flake8+α 통합 | 스타일 위주 | 기능 많지만 무거움 |
-    - 빠른 정적 코드 확인으로 인한 개발 속도 향상을 위해 속도 측면에서 Ruff를 사용한다.
+   |              | Ruff          | Flake8      | Pylint             |
+   | ------------ | ------------- | ----------- | ------------------ |
+   | 비용         | 무료          | 무료        | 무료               |
+   | 구현 난이도  | 쉬움          | 쉬움        | 중간               |
+   | 코드 중복    | O             | X           | O                  |
+   | 안 쓰는 코드 | O             | O           | O                  |
+   | Null 체크    | △             | X           | △                  |
+   | 속도         | 매우 빠름     | 보통        | 느림               |
+   | 특징         | Flake8+α 통합 | 스타일 위주 | 기능 많지만 무거움 |
 
-### 5.2.2 코드 스타일 확인   
+   - 빠른 정적 코드 확인으로 인한 개발 속도 향상을 위해 속도 측면에서 Ruff를 사용한다.
+
+### 5.2.2 코드 스타일 확인
+
 #### 가. 확인 항목
 
 - 들여쓰기, 줄바꿈
 - 네이밍 컨벤션
-    
+
 #### 나. 도구
-    
+
 1. Backend : Checkstyle
-    
-    |  | Checkstyle | Prettier (Java) | Google Java Format |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 | 중간 | 쉬움 |
-    | 들여쓰기, 줄바꿈 | O | O | O |
-    | 네이밍 컨벤션 | O | X | X |
-    - 구현 난이도 쉬워 빠르게 개발 가능한  Checkstyle 선정
-    
-    
+
+   |                  | Checkstyle | Prettier (Java) | Google Java Format |
+   | ---------------- | ---------- | --------------- | ------------------ |
+   | 비용             | 무료       | 무료            | 무료               |
+   | 구현 난이도      | 쉬움       | 중간            | 쉬움               |
+   | 들여쓰기, 줄바꿈 | O          | O               | O                  |
+   | 네이밍 컨벤션    | O          | X               | X                  |
+
+   - 구현 난이도 쉬워 빠르게 개발 가능한 Checkstyle 선정
+
 2. Frontend : Prettier + ESLint
-    
-    |  | Prettier | ESLint | Biome |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 (내장) | 쉬움 (내장) | 쉬움 |
-    | 들여쓰기, 줄바꿈 | O | △ | O |
-    | 네이밍 컨벤션 | X | O (플러그인) | O |
-    - Prettier (들여쓰기, 줄바꿈) + ESLint (네이밍) 사용하여 낮은 나이도로 빠른 개발
-    
-    
+
+   |                  | Prettier    | ESLint       | Biome |
+   | ---------------- | ----------- | ------------ | ----- |
+   | 비용             | 무료        | 무료         | 무료  |
+   | 구현 난이도      | 쉬움 (내장) | 쉬움 (내장)  | 쉬움  |
+   | 들여쓰기, 줄바꿈 | O           | △            | O     |
+   | 네이밍 컨벤션    | X           | O (플러그인) | O     |
+
+   - Prettier (들여쓰기, 줄바꿈) + ESLint (네이밍) 사용하여 낮은 나이도로 빠른 개발
+
 3. AI : Ruff
-    
-    |  | Black | Ruff | autopep8 |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 | 쉬움 | 쉬움 |
-    | 들여쓰기, 줄바꿈 | O | O | O |
-    | 네이밍 컨벤션 | X | O | X |
-    - 개발 난이도 쉬워 빠른 개발 가능하고 코드 품질에서 사용했던 Ruff로 진행
 
+   |                  | Black | Ruff | autopep8 |
+   | ---------------- | ----- | ---- | -------- |
+   | 비용             | 무료  | 무료 | 무료     |
+   | 구현 난이도      | 쉬움  | 쉬움 | 쉬움     |
+   | 들여쓰기, 줄바꿈 | O     | O    | O        |
+   | 네이밍 컨벤션    | X     | O    | X        |
 
-### 5.2.3 하드 코딩 확인  
+   - 개발 난이도 쉬워 빠른 개발 가능하고 코드 품질에서 사용했던 Ruff로 진행
+
+### 5.2.3 하드 코딩 확인
+
 #### 가. 도구
-    
-1. Backend : PMD
-    
-    |  | PMD | Checkstyle | SpotBugs |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 | 쉬움 | 쉬움 |
-    | 하드코딩 탐지 | O | △ | △ |
-    - 구현 난이도 낮고 코드 품질에서 사용중인 PMD 사용
-    
-    
-2. Frontend : ESLint
-    
-    |  | ESLint | Biome |
-    | --- | --- | --- |
-    | 비용 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 (내장) | 쉬움 |
-    | 하드코딩 탐지 | O (플러그인) | △ |
-    - ESLint + no-magic-numbers
-    
-    
-3. AI : Ruff
-    
-    |  | Ruff | Pylint | Flake8 |
-    | --- | --- | --- | --- |
-    | 비용 | 무료 | 무료 | 무료 |
-    | 구현 난이도 | 쉬움 | 중간 | 쉬움 |
-    | 하드코딩 탐지 | O | O | △ |
-    - 이전에 사용중인 Ruff로 가능, Pylint도 잡는데 무거움
 
-## 5.3 빌드 
-> 로컬 환경과 동일한 빌드 도구 통일 필요 
-    
+1. Backend : PMD
+
+   |               | PMD  | Checkstyle | SpotBugs |
+   | ------------- | ---- | ---------- | -------- |
+   | 비용          | 무료 | 무료       | 무료     |
+   | 구현 난이도   | 쉬움 | 쉬움       | 쉬움     |
+   | 하드코딩 탐지 | O    | △          | △        |
+
+   - 구현 난이도 낮고 코드 품질에서 사용중인 PMD 사용
+
+2. Frontend : ESLint
+
+   |               | ESLint       | Biome |
+   | ------------- | ------------ | ----- |
+   | 비용          | 무료         | 무료  |
+   | 구현 난이도   | 쉬움 (내장)  | 쉬움  |
+   | 하드코딩 탐지 | O (플러그인) | △     |
+
+   - ESLint (core rule: no-magic-numbers)
+
+3. AI : Ruff
+
+   |               | Ruff | Pylint | Flake8 |
+   | ------------- | ---- | ------ | ------ |
+   | 비용          | 무료 | 무료   | 무료   |
+   | 구현 난이도   | 쉬움 | 중간   | 쉬움   |
+   | 하드코딩 탐지 | O    | O      | △      |
+
+   - 이전에 사용중인 Ruff로 가능, Pylint도 잡는데 무거움
+
+## 5.3 빌드
+
+> 로컬 환경과 동일한 빌드 도구 통일 필요
+
 ### 5.3.1 백엔드
+
 - 백엔드는 현재 Gradle로 빌드 진행 예정이라 CI에도 그대로 적용하여 환경을 통일시킨다.
-    
+
 ### 5.3.2 프론트
+
 - 프론트는 현재 pnpm으로 빌드 도구를 선정하여 로컬환경과 배포환경 차이를 통일시킨다.
-    
-## 5.4 테스트 
+
+## 5.4 테스트
+
 #### 5.4.1 선택 전략
-    
+
 - 프레임 워크 기본 내장 → 프레임 워크 호환성이 보장되므로 추가적인 에러 발생률이 적어짐에 따른 오류 발생 감소로 인한 개발 속도가 향상된다.
--  가격 낮은거 → MVP 초기 비용 적은 예산에 적합하다.
+- 가격 낮은거 → MVP 초기 비용 적은 예산에 적합하다.
 - CI 툴을 Github Actions으로 선택했기 때문에, 연관성이 높은 테스트 툴을 선정한다.
 - 하나로 여러 기능이 되는 툴을 사용함으로서 관리가 쉬운 툴을 선정한다.
-    
+
 #### 5.4.2 테스트 툴
-    
+
 ##### 5.4.2.1 Backend : JUnit
-    
-|  | JUnit | TestNG |
-| --- | --- | --- |
-| 비용 | 무료 | 무료 |
-| 구현 난이도 | 쉬움 (내장) | 중간 |
+
+|             | JUnit       | TestNG |
+| ----------- | ----------- | ------ |
+| 비용        | 무료        | 무료   |
+| 구현 난이도 | 쉬움 (내장) | 중간   |
+
 - 백엔드 팀원이 사용이 가능하고 빠른 구현을 위해 난이도가 상대적으로 낮은 JUnit으로 결정하였다.
-    
-    
+
 ##### 5.4.2.2 Frontend : Jest
-    
-|  | Jest | Vitest |
-| --- | --- | --- |
-| 비용 | 무료 | 무료 |
-| 구현 난이도 | 쉬움 | 쉬움 |
-| 속도 | 보통 | 빠름 |
+
+|             | Jest | Vitest |
+| ----------- | ---- | ------ |
+| 비용        | 무료 | 무료   |
+| 구현 난이도 | 쉬움 | 쉬움   |
+| 속도        | 보통 | 빠름   |
 
 - 프론트 팀원이 익숙한 Jest를 선정하였다.
-    
-    
-##### 5.4.2.3  AI : pytest
-    
-|  | pytest | unittest |
-| --- | --- | --- |
-| 비용 | 무료 | 무료 |
-| 구현 난이도 | 쉬움 | 쉬움 (내장) |
-| 가독성 | 좋음 | 보통 |
+
+##### 5.4.2.3 AI : pytest
+
+|             | pytest | unittest    |
+| ----------- | ------ | ----------- |
+| 비용        | 무료   | 무료        |
+| 구현 난이도 | 쉬움   | 쉬움 (내장) |
+| 가독성      | 좋음   | 보통        |
+
 - AI 팀원이 사용하기로 결정하고 가독성 좋아 개발 빠르게 가능한 pytest 결정하였다.
-    
+
 #### 5.4.3 테스트 커버리지 제외
+
 - MVP 단계에서는 잦은 기능 변경 → 테스트 잦은 변경 → 커버리지 높이려고 시간 쓰기 → 시간 낭비 -> 개발 속도 저하라고 판단하여 테스트 커버리지는 제외하였다
 
 ## 5.5 빌드 결과 저장
+
 ### 5.5.1 필요성
 
-- 프로덕션 서버에서 배포 실패시 롤백 필요 → 기존의 특정 커밋 이동 방식 롤백 문제점 존재한다. 
-    - CD에서 다룰 예정
+- 프로덕션 서버에서 배포 실패시 롤백 필요 → 기존의 특정 커밋 이동 방식 롤백 문제점 존재한다.
+  - CD에서 다룰 예정
 - 테스트(develop브랜치) 서버에서는 지속적으로 배포 환경에서 에러 확인이 필요 → 롤백 필요 하다
+
 ### 5.5.2 저장 방법
 
 - 깃허브 아티펙트에는 각 서비스별 1개의 빌드 파일이 저장됨 → 백엔드 1개(30~100mb) + 프론트 1개(30~80mb)
-    - 바로 직전의 빅뱅배포 실행 파일만 저장 → 이전에 정상적으로 실행된 파일만 가져오면 되기 때문이다.
+  - 바로 직전의 빅뱅배포 실행 파일만 저장 → 이전에 정상적으로 실행된 파일만 가져오면 되기 때문이다.
 - 백엔드 + 프론트해서 전체 최대 용량 180m으로 결정하였고 FastApi는 빌드가 안되기 대문에 제외하였다.
 
 ### 5.5.3 GitHub Artifact 아티팩트 선정
 
-| 항목 | GitHub Artifact | S3 | Nexus |
-| --- | --- | --- | --- |
-| 비용 | $0 (500MB 무료) | $0.023/GB/월 | $0 (Self-hosted) |
-| 보관 기간 | 90일 (기본) | 무제한 | 무제한 |
-| 설정 시간 | 0분 (GitHub 내장) | 10분 | 30분+ |
-| 추가 서버 | X | X | O (메모리 1GB+) |
-| GitHub Actions 연동 | O (기본) | O (설정 필요) | O (설정 필요) |
+| 항목                | GitHub Artifact   | S3            | Nexus            |
+| ------------------- | ----------------- | ------------- | ---------------- |
+| 비용                | $0 (500MB 무료)   | $0.023/GB/월  | $0 (Self-hosted) |
+| 보관 기간           | 90일 (기본)       | 무제한        | 무제한           |
+| 설정 시간           | 0분 (GitHub 내장) | 10분          | 30분+            |
+| 추가 서버           | X                 | X             | O (메모리 1GB+)  |
+| GitHub Actions 연동 | O (기본)          | O (설정 필요) | O (설정 필요)    |
+
 - GitHub Artifact 선정을 선정하였다.
 - 이유는 아래와 같다.
 
@@ -520,247 +534,243 @@ ai: features ────────┘
         2. 가격 무료
         3. 추가 서버 필요 X → 시간 절약
 
-
 ## 5.6 CI.yaml 코드
 
 ### 5.6.1 Backend
 
 - Backend.yaml
-    
-    ```yaml
-    name: Backend CI
-    
-    on:
-      push:
-        branches: [main, develop]
-        paths:
-          - 'backend/**'
-      pull_request:
-        branches: [main, develop]
-        paths:
-          - 'backend/**'
-    
-    jobs:
-      ci:
-        runs-on: ubuntu-latest
-        defaults:
-          run:
-            working-directory: backend
-    
-        steps:
-          - uses: actions/checkout@v4
-    
-          - name: Set up JDK 17
-            uses: actions/setup-java@v4
-            with:
-              java-version: '17'
-                  distribution: 'temurin'
-        
-          - name: Cache Gradle
-            uses: actions/cache@v4
-            with:
-              path: |
-                ~/.gradle/caches
-                ~/.gradle/wrapper
-              key: ${{ runner.os }}-gradle-${{ hashFil('**/*.gradle*', '**/gradle-wrappeproperties') }}
-    
-          - name: Grant execute permission for gradlew
-            run: chmod +x gradlew
-    
-          # 코드 품질 확인 (SpotBugs + PMD)
-          - name: Run SpotBugs
-            run: ./gradlew spotbugsMain
-    
-          - name: Run PMD
-            run: ./gradlew pmdMain
-    
-          # 코드 스타일 확인 (Checkstyle)
-          - name: Run Checkstyle
-            run: ./gradlew checkstyleMain
-    
-          # 빌드
-          - name: Build
-            run: ./gradlew build -x test
-    
-          # 테스트 (JUnit)
-          - name: Test
-            run: ./gradlew test
-    
-          # 빌드 결과 저장 (main만)
-          - name: Upload artifact
-            if: github.ref == 'refs/heads/main'
-            uses: actions/upload-artifact@v4
-            with:
-              name: backend-${{ github.sha }}
-              path: build/libs/*.jar
-              retention-days: 90
-    
-          # 실패 시 Discord 알림
-          - name: Discord notification on failure
-            if: failure()
-            uses: sarisia/actions-status-discord@v1
-            with:
-              webhook: ${{ secrets.DISCORD_WEBHOOK }}
-              status: ${{ job.status }}
-              content: "<@&백엔드담당자역할ID> 백엔드 CI 실패!"
-              title: "Backend CI Failed"
-              description: |
-                Branch: ${{ github.ref_name }}
-                Commit: ${{ github.sha }}
-    ```
-    
+
+  ```yaml
+  name: Backend CI
+
+  on:
+    push:
+      branches: [main, develop]
+      paths:
+        - 'backend/**'
+    pull_request:
+      branches: [main, develop]
+      paths:
+        - 'backend/**'
+
+  jobs:
+    ci:
+      runs-on: ubuntu-latest
+      defaults:
+        run:
+          working-directory: backend
+
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: Set up JDK 17
+          uses: actions/setup-java@v4
+          with:
+            java-version: '17'
+                distribution: 'temurin'
+
+        - name: Cache Gradle
+          uses: actions/cache@v4
+          with:
+            path: |
+              ~/.gradle/caches
+              ~/.gradle/wrapper
+            key: ${{ runner.os }}-gradle-${{ hashFil('**/*.gradle*', '**/gradle-wrappeproperties') }}
+
+        - name: Grant execute permission for gradlew
+          run: chmod +x gradlew
+
+        # 코드 품질 확인 (SpotBugs + PMD)
+        - name: Run SpotBugs
+          run: ./gradlew spotbugsMain
+
+        - name: Run PMD
+          run: ./gradlew pmdMain
+
+        # 코드 스타일 확인 (Checkstyle)
+        - name: Run Checkstyle
+          run: ./gradlew checkstyleMain
+
+        # 빌드
+        - name: Build
+          run: ./gradlew build -x test
+
+        # 테스트 (JUnit)
+        - name: Test
+          run: ./gradlew test
+
+        # 빌드 결과 저장 (main만)
+        - name: Upload artifact
+          if: github.ref == 'refs/heads/main'
+          uses: actions/upload-artifact@v4
+          with:
+            name: backend-${{ github.sha }}
+            path: build/libs/*.jar
+            retention-days: 90
+
+        # 실패 시 Discord 알림
+        - name: Discord notification on failure
+          if: failure()
+          uses: sarisia/actions-status-discord@v1
+          with:
+            webhook: ${{ secrets.DISCORD_WEBHOOK }}
+            status: ${{ job.status }}
+            content: "<@&백엔드담당자역할ID> 백엔드 CI 실패!"
+            title: "Backend CI Failed"
+            description: |
+              Branch: ${{ github.ref_name }}
+              Commit: ${{ github.sha }}
+  ```
 
 ### 5.6.2 FrontEnd
 
 - FrontEnd.yaml
-    
-    ```yaml
-    name: Frontend CI
-    
-    on:
-      push:
-        branches: [main, develop]
-        paths:
-          - 'frontend/**'
-      pull_request:
-        branches: [main, develop]
-        paths:
-          - 'frontend/**'
-    
-    jobs:
-      ci:
-        runs-on: ubuntu-latest
-        defaults:
-          run:
-            working-directory: frontend
-    
-        steps:
-          - uses: actions/checkout@v4
-    
-          - name: Set up Node.js
-            uses: actions/setup-node@v4
-            with:
-              node-version: '20'
-    
-          - name: Install pnpm
-                uses: pnpm/action-setup@v2
-            with:
-              version: 8
-    
-          - name: Cache pnpm
-            uses: actions/cache@v4
-            with:
-              path: ~/.pnpm-store
-              key: ${{ runner.os }}-pnpm-${{ hashFil('**/pnpm-lock.yaml') }}
-    
-          - name: Install dependencies
-            run: pnpm install
-    
-          # 코드 품질 + 하드코딩 확인 (ESLint)
-          - name: Run ESLint
-            run: pnpm lint
-    
-          # 코드 스타일 확인 (Prettier)
-          - name: Run Prettier
-            run: pnpm prettier --check .
-    
-          # 빌드
-          - name: Build
-            run: pnpm build
-    
-          # 테스트 (Jest)
-          - name: Test
-            run: pnpm test
-    
-          # 빌드 결과 저장 (main만)
-          - name: Upload artifact
-            if: github.ref == 'refs/heads/main'
-            uses: actions/upload-artifact@v4
-            with:
-              name: frontend-${{ github.sha }}
-              path: .next/
-              retention-days: 90
-    
-          # 실패 시 Discord 알림
-          - name: Discord notification on failure
-            if: failure()
-            uses: sarisia/actions-status-discord@v1
-            with:
-              webhook: ${{ secrets.DISCORD_WEBHOOK }}
-              status: ${{ job.status }}
-              content: "<@&프론트담당자역할ID> 프론트 CI 실패!"
-              title: "Frontend CI Failed"
-              description: |
-                Branch: ${{ github.ref_name }}
-                Commit: ${{ github.sha }}
-    ```
-    
+
+  ```yaml
+  name: Frontend CI
+
+  on:
+    push:
+      branches: [main, develop]
+      paths:
+        - 'frontend/**'
+    pull_request:
+      branches: [main, develop]
+      paths:
+        - 'frontend/**'
+
+  jobs:
+    ci:
+      runs-on: ubuntu-latest
+      defaults:
+        run:
+          working-directory: frontend
+
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: Set up Node.js
+          uses: actions/setup-node@v4
+          with:
+            node-version: '20'
+
+        - name: Install pnpm
+              uses: pnpm/action-setup@v2
+          with:
+            version: 8
+
+        - name: Cache pnpm
+          uses: actions/cache@v4
+          with:
+            path: ~/.pnpm-store
+            key: ${{ runner.os }}-pnpm-${{ hashFil('**/pnpm-lock.yaml') }}
+
+        - name: Install dependencies
+          run: pnpm install
+
+        # 코드 품질 + 하드코딩 확인 (ESLint)
+        - name: Run ESLint
+          run: pnpm lint
+
+        # 코드 스타일 확인 (Prettier)
+        - name: Run Prettier
+          run: pnpm prettier --check .
+
+        # 빌드
+        - name: Build
+          run: pnpm build
+
+        # 테스트 (Jest)
+        - name: Test
+          run: pnpm test
+
+        # 빌드 결과 저장 (main만)
+        - name: Upload artifact
+          if: github.ref == 'refs/heads/main'
+          uses: actions/upload-artifact@v4
+          with:
+            name: frontend-${{ github.sha }}
+            path: .next/
+            retention-days: 90
+
+        # 실패 시 Discord 알림
+        - name: Discord notification on failure
+          if: failure()
+          uses: sarisia/actions-status-discord@v1
+          with:
+            webhook: ${{ secrets.DISCORD_WEBHOOK }}
+            status: ${{ job.status }}
+            content: "<@&프론트담당자역할ID> 프론트 CI 실패!"
+            title: "Frontend CI Failed"
+            description: |
+              Branch: ${{ github.ref_name }}
+              Commit: ${{ github.sha }}
+  ```
 
 ### 5.6.3 AI
 
 - AI.yaml
-    
-    ```yaml
-    name: AI CI
-    
-    on:
-      push:
-        branches: [main, develop]
-        paths:
-          - 'ai/**'
-      pull_request:
-        branches: [main, develop]
-        paths:
-          - 'ai/**'
-    
-    jobs:
-      ci:
-        runs-on: ubuntu-latest
-        defaults:
-          run:
-            working-directory: ai
-    
-        steps:
-          - uses: actions/checkout@v4
-    
-          - name: Set up Python
-            uses: actions/setup-python@v5
-            with:
-              python-version: '3.11'
-              cache: 'pip'
-    
-          - name: Install dependencies
-            run: |
-              pip install --upgrade pip
-              pip install ruff pytest
-              pip install -r requirements.txt
-    
-          # 코드 품질 + 하드코딩 확인 (Ruff Lint)
-          - name: Run Ruff Lint
-            run: ruff check .
-    
-          # 코드 스타일 확인 (Ruff Format)
-          - name: Run Ruff Format Check
-            run: ruff format --check .
-    
-          # 테스트 (pytest)
-          - name: Test
-            run: pytest
-    
-          # 실패 시 Discord 알림
-          - name: Discord notification on failure
-            if: failure()
-            uses: sarisia/actions-status-discord@v1
-            with:
-              webhook: ${{ secrets.DISCORD_WEBHOOK }}
-              status: ${{ job.status }}
-              content: "<@&AI담당자역할ID> AI CI 실패!"
-              title: "AI CI Failed"
-              description: |
-                Branch: ${{ github.ref_name }}
-                Commit: ${{ github.sha }}
-    ```
-    
+
+  ```yaml
+  name: AI CI
+
+  on:
+    push:
+      branches: [main, develop]
+      paths:
+        - "ai/**"
+    pull_request:
+      branches: [main, develop]
+      paths:
+        - "ai/**"
+
+  jobs:
+    ci:
+      runs-on: ubuntu-latest
+      defaults:
+        run:
+          working-directory: ai
+
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: Set up Python
+          uses: actions/setup-python@v5
+          with:
+            python-version: "3.11"
+            cache: "pip"
+
+        - name: Install dependencies
+          run: |
+            pip install --upgrade pip
+            pip install ruff pytest
+            pip install -r requirements.txt
+
+        # 코드 품질 + 하드코딩 확인 (Ruff Lint)
+        - name: Run Ruff Lint
+          run: ruff check .
+
+        # 코드 스타일 확인 (Ruff Format)
+        - name: Run Ruff Format Check
+          run: ruff format --check .
+
+        # 테스트 (pytest)
+        - name: Test
+          run: pytest
+
+        # 실패 시 Discord 알림
+        - name: Discord notification on failure
+          if: failure()
+          uses: sarisia/actions-status-discord@v1
+          with:
+            webhook: ${{ secrets.DISCORD_WEBHOOK }}
+            status: ${{ job.status }}
+            content: "<@&AI담당자역할ID> AI CI 실패!"
+            title: "AI CI Failed"
+            description: |
+              Branch: ${{ github.ref_name }}
+              Commit: ${{ github.sha }}
+  ```
 
 # 6. 알림 설정
 
@@ -768,8 +778,6 @@ ai: features ────────┘
 - **조건**: CI 빌드 또는 테스트 실패 시
 - **내용**: 실패한 job, 브랜치, 커밋 정보, 담당자
 - **목적**: 빠른 실패 인지 및 대응
-
-
 
 # 7. 결론 및 추가 논의 사항
 
