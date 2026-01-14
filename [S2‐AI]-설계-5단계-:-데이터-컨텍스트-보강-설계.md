@@ -38,7 +38,7 @@
 
 데이터 소스 | 유형 | 선택 이유 및 역할
 -- | -- | --
-CS 전공 서적 / 기술 문서 | Static (정적) | [Baseline] 서비스 초기 구축 시 정답지의 뼈대(Ground Truth) 역할. 신뢰성 보장.
+AI 생성(HITL로 검수) / 기술 문서 | Static (정적) | [Baseline] 서비스 초기 구축 시 정답지의 뼈대(Ground Truth) 역할. 신뢰성 보장.
 User High-Score Answers | Dynamic (동적) | [Enhancement] 실제 학습자들이 이해하기 쉬워하는 표현, 참신한 비유 등을 정답지에 반영하여 콘텐츠를 풍부하게 함.
 
 ## 5. 검색·임베딩 구현 및 문서 통합
