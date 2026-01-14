@@ -226,6 +226,7 @@ ai: features ────────┘
 ## 4.2 CI 도구 리스트업 기준
 
 - 기술 기업·플랫폼·전문 DevOps 매체에서 발행한 CI/CD 도구 비교 문서 5종을 기준으로, 4회 이상 반복 언급된 도구만을 후보군으로 선정한다.
+- 여러 전문 매체에서 공통적으로 언급되는 도구는 실제 사용 사례가 많고, 문서·예제·트러블슈팅 자료가 충분하며, 초기 설정 과정에서 시행착오가 상대적으로 적다고 판단하였다.
   - [Apidog – Best CI/CD Tools 비교 가이드](https://apidog.com/kr/blog/best-ci-cd-tools-2)
   - [SIIT (DevOps 전문 매체) – Best CI/CD Tools Overview](https://www.siit.io/blog/best-ci-cd-tools)
   - [BrowserStack – Continuous Integration Tools Guide](https://www.browserstack.com/guide/continuous-integration-tools)
