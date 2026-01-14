@@ -333,7 +333,7 @@ ai: features ────────┘
 
    - 안쓰는 코드, 중복 → PMD
    - null → SpotBugs
-   - SpotBugs와 PWD 두개 사용
+   - SpotBugs와 PMD 두개 사용
 
 <br>
 
@@ -371,6 +371,9 @@ ai: features ────────┘
 
 - 들여쓰기, 줄바꿈
 - 네이밍 컨벤션
+    - Backend (Java/Spring): camelCase (변수, 메서드), PascalCase (클래스)
+    - Frontend (Next.js/JS): camelCase (변수, 함수), PascalCase (컴포넌트)
+    - AI (Python/FastAPI): snake_case (변수, 함수), PascalCase (클래스)
 
 #### 나. 도구
 
@@ -394,7 +397,7 @@ ai: features ────────┘
    | 들여쓰기, 줄바꿈 체크여부 | O           | △            | O     |
    | 네이밍 컨벤션  체크여부  | X           | O (플러그인) | O     |
 
-   - Prettier (들여쓰기, 줄바꿈) + ESLint (네이밍) 사용하여 낮은 나이도로 빠른 개발
+   - Prettier (들여쓰기, 줄바꿈) + ESLint (네이밍) 사용하여 낮은 구현 나이도로 빠른 개발
 
 3. AI : Ruff
 
@@ -452,7 +455,22 @@ ai: features ────────┘
 
 - 프론트는 현재 pnpm으로 빌드 도구를 선정하여 로컬환경과 배포환경 차이를 통일시킨다.
 
+### 5.3.3 AI
 
+- FastAPI는 Python 기반으로 컴파일 빌드가 없음
+- CI에서는 `pip install -r requirements.txt`로 의존성 설치 수행
+- `requirements.txt`는 ai 폴더 루트에 위치
+
+-  requrements.txt 예시
+
+    ```
+    fastapi==0.109.0
+    uvicorn==0.27.0
+    pydantic==2.5.3
+    python-dotenv==1.0.0
+    requests==2.31.0
+    ```
+    
 ## 5.4 테스트 
 #### 5.4.1 선택 전략
     
