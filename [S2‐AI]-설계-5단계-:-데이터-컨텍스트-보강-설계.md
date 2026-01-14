@@ -12,15 +12,13 @@
 
 사용자의 답변을 평가하기 위해 정답지를 검색하여 LLM에 제공하는 흐름.
 
-![image.png](attachment:262719fe-e9ba-489d-8a6c-d47161874060:image.png)
+<img width="1000" height="400" alt="Untitled diagram-2026-01-13-122046" src="https://github.com/user-attachments/assets/c35e2cc1-81a4-4b31-beea-1a7d39eea4e1" />
+
 
 ### B. 정답지 자가 진화 파이프라인 (Offline Batch Update)
 
 **핵심 설계:** 00시에 배치 작업으로 새로운 정보를 기존 정답지와 통합하여 업데이트하는 흐름.
-
-![image.png](attachment:15dccb18-2fc6-424e-810a-9807807270bc:image.png)
-
-![image.png](attachment:077a41af-d1d4-4ddc-9da3-daf8ee7ea9de:image.png)
+<img width="500" height="1000" alt="Untitled diagram-2026-01-14-000032" src="https://github.com/user-attachments/assets/889ac340-4f85-4ea8-890a-69834ae7f520" />
 
 ---
 
