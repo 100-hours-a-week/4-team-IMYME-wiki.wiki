@@ -20,7 +20,7 @@
 - 애플리케이션 구성 : FE(Next.js), BE(Spring boot), AI(FastAPI)
 - CI 도구: **GitHub Actions**
 
-## 2.2 CD 도구 선정 결과 및 판단 근거
+## 2.2 CD 도구 선정 결과 및 판단 근거 : Github Actions
 
 2.1에서 파악한 환경에서는 배포 자동화의 완성도보다 도입 비용(학습비용 등)과 관리 포인트를 최소화하는 것이 우선이라고 판단하여 아래 4가지의 CD 도구들을 검토
 
@@ -31,7 +31,7 @@
 | Argo CD                   | GitOps 기반 CD                      | - Git과 상태 불일치 자동 복구                                                                                                  | - Kubernetes 전용 <br> - 현재 단일 EC2 구조와 맞지 않음       | Argo CD 자체는 무료지만 운영비용이 듬 |
 | Jenkins (CD용)            | 별도 CD 서버 운영                   | - 유연한 파이프라인 구성 가능                                                                                                  | - 서버 운영 부담 증가 - GitHub Actions CI와 이중 관리 발생    | Jenkins 자체는 무료지만 운영비용이 듬 |
 
-- 선택: GitHub Actions
+- 선택: **GitHub Actions**
   - 이미 CI 도구로 사용 중이어서, 추가 도구 도입이나 학습 없이 CD까지 확장 가능
   - FE/BE/AI가 독립된 GitHub 레포 구조로, 각 애플리케이션을 개별적으로 자동 배포하기에 적합
   - 운영·테스트 인스턴스가 각각 1대인 환경에서도, SSH 기반 배포는 대상 서버 분기만으로 대응 가능해 구조가 단순
