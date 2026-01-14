@@ -11,7 +11,7 @@
 
 ### [Big Bang 수동 배포 설계](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-1%EB%8B%A8%EA%B3%84-:-Big-Bang-%EB%B0%B0%ED%8F%AC)
 
-### [CI 파이프라인 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-2%EB%8B%A8%EA%B3%84-:-Continuous-Integration)
+### [CI 파이프라인 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-2%EB%8B%A8%EA%B3%84-:-CI(%EC%A7%80%EC%86%8D%EC%A0%81-%ED%86%B5%ED%95%A9)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95)
 
 ### [CD 파이프라인 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-3%EB%8B%A8%EA%B3%84-:-CD(%EC%A7%80%EC%86%8D%EC%A0%81-%EB%B0%B0%ED%8F%AC)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95)
 
