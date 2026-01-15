@@ -30,6 +30,10 @@
 <br />
 [Figma - User Flow Chart](https://www.figma.com/design/2Oza5im7wq6F43xRuX7rvl/MINE---User-Flow-Chart?node-id=11-1056&t=bRVnKkp3cjqMQKWv-1)
 
+## 3단계: 테크스펙 작성
+[FE - 테크스펙 Wiki](https://github.com/100-hours-a-week/4-team-IMYME-fe/wiki/%5BS2%E2%80%90FE%5D-%EC%84%A4%EA%B3%84-3%EB%8B%A8%EA%B3%84-:-FE-%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99-%EC%9E%91%EC%84%B1)
+<br />
+[FE - 테크스펙 Notion](https://www.notion.so/2e31734cf3f1802d89dee06da4fa2c84)
 ## 개발 일정
 | 기간 | 주요 작업 |
 |------|-------------|
