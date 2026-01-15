@@ -1,1 +1,1 @@
-.
+[기술 검토 및 선정 문서](https://www.notion.so/2e8b5ab3a8c280e2992ce727fa9a330c)
