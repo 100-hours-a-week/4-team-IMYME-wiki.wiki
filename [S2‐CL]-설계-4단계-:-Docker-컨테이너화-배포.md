@@ -3,7 +3,9 @@
 ## 1.1 서비스 성장 전망 및 벤치마킹
 
 - **유사 서비스 벤치마킹** : AI 튜터 플랫폼 '스픽(Speak)'은 2023년 기준 누적 사용자 35만 명을 달성하며 꾸준한 성장세를 기록 중이다. 해당 앱과 MINE 서비스가 유사하다고 판단되어 해당 서비스를 벤치마킹하여 목표 트래픽을 설정했다.
-  [image.png]()
+
+<img width="800" height="400" alt="image" src="https://github.com/user-attachments/assets/5c037fcd-73c9-46bb-ac21-1f8d4b125a24" />
+
 
 - **MINE 서비스의 유사성** : 음성 기반 AI 피드백, 모바일 중심 학습 환경, 자기주도적 학습 모델이라는 점에서 스픽과 높은 유사성을 가진다.
 
@@ -49,7 +51,10 @@
 
 ## 1.3 트래픽 증가 전망
 
-[image.png]()
+
+|AI 튜터 기사| 생성형 AI앱 설치수 관련 기사|
+|---|---|
+|<img width="700" height="500" alt="image" src="https://github.com/user-attachments/assets/d07ef2cf-5e6c-46bb-b24d-eb78bd7d1288" />|<img width="700" height="500" alt="image" src="https://github.com/user-attachments/assets/89d749bc-62d3-4644-b96e-6b9cb5082ab2" />|
 
 - 현재 AI 튜터에 대한 앱 사용률은 꾸준히 증가하는 모습을 보이고 있고, 생성형 AI에 대한 설치수가 점점 증가하는 양상을 보이고 있다.
 - 따라서 증가하는 트래픽에 대비한 확장성과 안정성 있는 설계가 필요하다고 판단했다.
@@ -160,3 +165,4 @@ MINE은 음성 녹음 → AI 분석 → 피드백의 파이프라인으로 구�
   - Podman 역시 컨테이너 엔진으로서 GitHub Actions와 연동이 가능하고, 이미지 빌드 및 푸시 또한 수행할 수 있지만, 가장 빠르게 표준 실행 환경을 맞출 수 있는 Docker를 컨테이너 엔진으로 선택하였다.
 
 # 3. 아키텍처 설계
+<img width="506" height="894" alt="image" src="https://github.com/user-attachments/assets/3db896cb-27f2-4274-9741-e702e2e76ff5" />
