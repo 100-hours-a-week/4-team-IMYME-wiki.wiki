@@ -875,3 +875,17 @@ LLM은 논리적 판단 결과(`decision`)와 그에 따른 **최종 데이터(`
   "error": null
 }
 ```
+
+### 7.3. 예외 상황 및 오류 코드
+
+이 API는 **Server-to-Server(S2S)** 통신이므로, 일반적인 클라이언트 에러와 달리 **시스템 안정성**과 **자동 복구(Retry)** 전략이 중요. Main Server는 아래 코드를 참조하여 적절한 예외 처리를 수행함.
+
+HTTP Code | Error Code | 발생 상황 (Condition) | 해결 및 재시도 전략 (Action)
+-- | -- | -- | --
+400 | EMPTY_BATCH_DATA | items 리스트가 비어있거나 null인 상태로 요청됨 | 로직 점검: 배치 스케줄러에서 데이터가 0건일 경우 API를 호출하지 않도록(Skip) 수정하십시오.
+400 | VECTOR_DIM_MISMATCH | 생성된 벡터의 차원과 DB(pgvector)에 설정된 차원이 불일치함 | 설정 확인: AI Server의 임베딩 모델 설정과 Main Server의 DB 스키마(vector(1536) 등)를 일치시키십시오.
+422 | TEXT_TOO_LONG | rawFeedback 길이가 LLM의 허용 토큰(Context Window)을 초과함 | 데이터 전처리: 해당 아이템을 제외하고 나머지로 재시도하거나, 텍스트를 제한 길이만큼 자르는(Truncate) 로직을 추가하십시오.
+422 | INVALID_LLM_RESPONSE | LLM이 JSON 형식을 파괴하거나, decision 필드에 정의되지 않은 값을 반환함 | 재시도 및 로깅: 1회 자동 재시도 수행. 지속 실패 시 해당 건은 IGNORE 처리하고 에러 로그를 남겨 프롬프트를 수정해야 합니다.
+500 | LLM_PROVIDER_ERROR | 외부 LLM(Gemini, GPT) 공급자 측의 장애 (Timeout, 503 등) | Retry 정책: Exponential Backoff(지수 백오프) 전략을 사용하여 최대 3회까지 재시도를 수행하십시오.
+500 | EMBEDDING_FAILURE | 텍스트 → 벡터 변환 라이브러리 또는 API 호출 실패 | Retry 정책: 일시적인 네트워크 오류일 가능성이 높으므로 즉시 재시도를 수행하십시오.
+
