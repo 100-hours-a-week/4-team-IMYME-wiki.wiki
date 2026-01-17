@@ -706,3 +706,172 @@ COMPLETED | 생성 완료 (MP3 업로드 끝) | 재생 가능
 FAILED | 시스템 오류로 생성 실패 | -
 
 
+## 7. 평가 지식 업데이트 API
+
+이 섹션의 API들은 클라이언트(앱)가 호출하지 않음. **Main Server(Spring Boot)**가 데이터의 주체로서 매일 자정(00:00) 배치 작업(Batch Job)을 통해 **AI Server(FastAPI)**를 호출하는 S2S(Server-to-Server) API.
+
+### 🔄 프로세스 흐름
+
+우수한 피드백 안에는 그에 대한 지식들이 내재 되어있기 때문에 이를 평가 지식 업데이트에 활용.
+
+1. **Selection:** Main Server가 오늘 쌓인 `CardHistory` 중 95점 이상인 **우수 피드백**을 조회.
+2. **Refinement (API 7.1):** 우수 피드백(Raw)을 AI에게 보내 **'지식 후보(Candidate)'**로 정제하고 벡터화.
+3. **Search (Internal):** Main Server는 반환받은 후보의 벡터를 사용해 `knowledge_store`(Postgres)에서 **유사한 기존 지식(Similars)**을 검색.
+4. **Evaluation (API 7.2):** '후보'와 '유사한 기존 지식'을 AI에게 보내 **비교/판단**을 요청.
+5. **Execution:** AI의 판단(`INSERT`, `MERGE`, `REPLACE`, `IGNORE`)에 따라 Main Server가 DB를 업데이트.
+
+---
+
+### 7.1. [Batch] 지식 후보 정제 및 벡터화 (Refine Candidates)
+
+여러 건의 우수 피드백(Raw Data)을 RAG에서 사용할 수 있는 깔끔한 **지식 후보군(Candidate)**으로 변환하고, 검색을 위한 **임베딩 벡터**를 생성.
+
+- **URL:** `/api/v1/knowledge/candidates/batch`
+- **Method:** `POST`
+- **Content-Type:** `application/json`
+- **Description:** "칭찬"이나 "격려"가 섞인 구어체 피드백에서 핵심 정보만 추출하여 문어체로 변환.
+
+**Request Parameters (Body)**
+
+Main Server는 정제되지 않은 날것의 피드백 데이터를 리스트로 전송.
+
+Name | Type | Required | Description
+-- | -- | -- | --
+items | Array | ✅ | 정제할 원본 피드백 리스트(최대 50개)
+
+`items` 상세 구조:
+
+Name | Type | Required | Description
+-- | -- | -- | --
+id | String | ✅ | Main Server의 원본 History ID (매핑 및 추적용)
+keyword | String | ✅ | 키워드 (예: "운영체제 - 데드락")
+rawFeedback | String | ✅ | 사용자에게 제공되었던 피드백 원문
+
+**Payload 예시 (Main -> AI):**
+
+```json
+{
+  "items": [
+    {
+      "id": "hist_101",
+      "keyword": "뮤텍스",
+      "rawFeedback": "회원님! 뮤텍스가 '소유권'을 가진다는 비유는 정말 탁월했습니다. 락을 건 스레드만 락을 풀 수 있다는 점을 정확히 짚어주셨네요."
+    },
+    {
+      "id": "hist_102",
+      "keyword": "HTTP/3",
+      "rawFeedback": "HTTP/3가 TCP의 HOL Blocking 문제를 해결하기 위해 UDP 기반 QUIC을 쓴다고 하신 부분, 아주 정확합니다."
+    }
+  ]
+}
+```
+
+**Response (HTTP 200 OK)**
+
+AI Server는 정제된 텍스트와, **Main Server가 DB 검색(Search)을 수행할 수 있도록 벡터값**을 함께 반환.
+
+```json
+{
+  "success": true,
+  "data": {
+    "processedCount": 2,
+    "candidates": [
+      {
+        "id": "hist_101",
+        "keyword": "뮤텍스",
+        
+        // [Refined Text] 지식 후보 (나중에 INSERT 되거나 MERGE의 재료가 됨)
+        "refinedText": "뮤텍스(Mutex)는 락(Lock)을 획득한 스레드만이 해제할 수 있는 '소유권'이 존재한다는 점이 특징입니다.",
+        
+        // [Vector] Main Server가 이 벡터로 '유사한 기존 지식'을 찾으러 감
+        "embedding": [0.123, -0.991, 0.551, ...] 
+      },
+      {
+        "id": "hist_102",
+        "keyword": "HTTP/3",
+        "refinedText": "HTTP/3는 UDP 기반의 QUIC 프로토콜을 도입하여 TCP의 구조적 문제인 Head-of-Line Blocking을 해결했습니다.",
+        "embedding": [0.881, 0.224, -0.115, ...]
+      }
+    ]
+  },
+  "error": null
+}
+```
+
+---
+
+### 7.2. [Single] 지식 평가 및 통합 의사결정 (Evaluate & Merge)
+
+Main Server가 **"새로운 후보(Candidate)"**와 DB에서 찾아낸 **"기존 유사 지식(Similars)"**을 함께 보내면, LLM이 이를 분석하여 DB 업데이트.
+
+- **URL:** `/api/v1/knowledge/evaluations`
+- **Method:** `POST`
+- **Content-Type:** `application/json`
+- **Description:** LLM이 판사가 되어 지식의 중복 여부와 품질을 평가하고 최종 문장 생성.
+
+**Request Parameters (Body)**
+Name | Type | Required | Description
+-- | -- | -- | --
+candidate | Object | ✅ | 7.1에서 정제된 새로운 지식 후보
+similars | Array | ✅ | candidate.embedding으로 DB에서 검색한 기존 지식들 (Top 3)
+
+**Payload 예시 (Main -> AI):**
+
+```json
+{
+  // 1. 새로운 후보 (From API 7.1 Result)
+  "candidate": {
+    "text": "뮤텍스는 소유권이 있어 락을 건 스레드만 해제할 수 있습니다.",
+    "sourceId": "hist_101"
+  },
+  
+  // 2. 기존 DB에 있던 유사한 내용들 (From Postgres Search)
+  "similars": [
+    {
+      "id": "ref_55",
+      "text": "뮤텍스는 동기화 메커니즘 중 하나입니다.",
+      "similarity": 0.85
+    },
+    {
+      "id": "ref_89",
+      "text": "세마포어와 달리 뮤텍스는 소유자가 있습니다.",
+      "similarity": 0.91
+    }
+  ]
+}
+```
+
+**Response (HTTP 200 OK)**
+
+LLM은 논리적 판단 결과(`decision`)와 그에 따른 **최종 데이터(`finalContent`, `finalVector`)**를 반환합니다. Main Server는 이 결과대로 DB 쿼리만 날림.
+
+```json
+{
+  "success": true,
+  "data": {
+    /**
+     * [의사결정 결과]
+     * - INSERT: 기존 지식과 겹치지 않음 -> 새로 추가.
+     * - MERGE: 기존 지식(targetId)과 내용을 합쳐서 업데이트 -> 기존 ID 수정.
+     * - REPLACE: 기존 지식(targetId)보다 훨씬 좋음 -> 기존 ID 내용을 덮어쓰기.
+     * - IGNORE: 기존 지식이 이미 완벽함 -> 아무것도 안 함.
+     */
+    "decision": "MERGE",
+    
+    // MERGE나 REPLACE일 경우, 업데이트할 대상(기존) ID
+    "targetId": "ref_89",
+    
+    // [최종 산출물] DB에 실제로 저장될 텍스트
+    // (MERGE인 경우 두 내용을 합친 더 완벽한 문장이 됨)
+    "finalContent": "뮤텍스(Mutex)는 동기화 메커니즘으로, 락을 획득한 스레드만이 해제할 수 있는 '소유권'을 가진다는 점에서 세마포어와 구별됩니다.",
+    
+    // [최종 벡터] finalContent에 대한 새로운 임베딩 값
+    // (Main Server가 다시 임베딩 API를 호출할 필요 없게 여기서 줌)
+    "finalVector": [0.125, -0.995, 0.555, ...],
+    
+    // 판단 근거 (로그/디버깅용)
+    "reasoning": "기존 지식(ref_89)은 '소유자'를 언급했으나 설명이 짧고, 후보(candidate)는 설명이 구체적입니다. 두 내용을 합쳐서 동기화 도구로서의 정의와 차이점을 명확히 했습니다."
+  },
+  "error": null
+}
+```
