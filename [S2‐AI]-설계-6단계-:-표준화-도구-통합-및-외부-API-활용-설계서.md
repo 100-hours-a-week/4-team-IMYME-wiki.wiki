@@ -1,6 +1,6 @@
 # 표준화된 도구 통합 및 외부 API 활용 설계서 (v1.0)
 
-## 1. 개요 (Overview)
+## 1. 개요
 
 본 프로젝트는 STT(음성 인식), LLM(추론/평가), Audio Gen(팟캐스트)이라는 이질적인 성격의 도구들을 통합해야 함. 각 도구는 실행 환경(RunPod Serverless, Google Cloud, 3rd Party API)과 과금 체계, 응답 속도가 모두 다름.
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 2. 도구 및 서비스 통합 아키텍처 (Integration Diagram)
+## 2. 도구 및 서비스 통합 아키텍처
 
 우리는 MCP의 개념을 차용하여, AI Server(FastAPI)를 **"Tool Gateway"**로 정의함. 메인 서버는 구체적인 모델(Gemini 3 Pro인지 Flash인지)을 알 필요 없이, 표준화된 인터페이스로 요청을 보냄.
 
@@ -30,7 +30,7 @@
 
 ---
 
-## 3. 상용 API 및 도구 분석 (Analysis)
+## 3. 상용 API 및 도구 분석
 
 자체 구축(Self-hosted)과 상용 API(Commercial API) 사용의 장단점을 분석하여, 하이브리드 전략을 채택함.
 
