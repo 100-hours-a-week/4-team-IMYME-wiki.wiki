@@ -89,4 +89,50 @@ LLM 응답 시간 | 약 7초 (Pro 단일) | PvP: 1.5초 / 솔로: 5초
 인프라 효율 | 동시 요청 2~3건 처리 한계 | 동시 요청 10건 이상 처리 가능
 
 
+## 5. 결과
+# STT Model Comparison Report
+
+### 1. Executive Summary
+Performance of 5 models on Korean STT tasks.
+
+### Overall Ranking (by CER)
+| model_name                             |    cer |   inference_time |
+|:---------------------------------------|-------:|-----------------:|
+| faster-whisper-large-v3-turbo-ct2-int8 | 0.0949 |           3.9900 |
+| faster-whisper-large-v3-int8           | 0.1149 |           8.4900 |
+| whisper-large-v3                       | 0.1575 |          23.8720 |
+| faster-whisper-large-v3                | 0.1622 |          14.3500 |
+| faster-whisper-large-v3-turbo-ct2      | 0.1960 |           4.9360 |
+| whisper-large-v3-turbo                 | 0.2243 |           5.9100 |
+| wav2vec2-korean                        | 0.3026 |           0.7440 |
+| wav2vec2-korean-int8                   | 0.3034 |           0.5300 |
+
+### 2. Detailed Performance by Section
+### Character Error Rate (CER)
+| model_name                             |   Acronyms/Numbers/Symbols |   Basic Definition |   High-Density Code Switching |   Homophones & Confusion |   Logical Flow |
+|:---------------------------------------|---------------------------:|-------------------:|------------------------------:|-------------------------:|---------------:|
+| faster-whisper-large-v3                |                     0.0490 |             0.0106 |                        0.5790 |                   0.0194 |         0.1531 |
+| faster-whisper-large-v3-int8           |                     0.0490 |             0.0106 |                        0.3426 |                   0.0194 |         0.1531 |
+| faster-whisper-large-v3-turbo-ct2      |                     0.1026 |             0.0159 |                        0.3692 |                   0.0097 |         0.4825 |
+| faster-whisper-large-v3-turbo-ct2-int8 |                     0.0559 |             0.0185 |                        0.3236 |                   0.0097 |         0.0666 |
+| wav2vec2-korean                        |                     0.3613 |             0.1667 |                        0.4893 |                   0.2476 |         0.2479 |
+| wav2vec2-korean-int8                   |                     0.3706 |             0.1667 |                        0.4842 |                   0.2476 |         0.2479 |
+| whisper-large-v3                       |                     0.0490 |             0.0106 |                        0.4804 |                   0.0194 |         0.2280 |
+| whisper-large-v3-turbo                 |                     0.0583 |             0.0132 |                        0.9621 |                   0.0097 |         0.0782 |
+
+### Inference Time (Seconds)
+| model_name                             |   Acronyms/Numbers/Symbols |   Basic Definition |   High-Density Code Switching |   Homophones & Confusion |   Logical Flow |
+|:---------------------------------------|---------------------------:|-------------------:|------------------------------:|-------------------------:|---------------:|
+| faster-whisper-large-v3                |                       8.12 |               6.79 |                         41.29 |                     3.47 |          12.08 |
+| faster-whisper-large-v3-int8           |                       8.86 |               6.54 |                         11.78 |                     3.53 |          11.74 |
+| faster-whisper-large-v3-turbo-ct2      |                       2.67 |               2.66 |                          8.61 |                     1.27 |           9.47 |
+| faster-whisper-large-v3-turbo-ct2-int8 |                       2.30 |               2.70 |                          3.60 |                     1.21 |          10.14 |
+| wav2vec2-korean                        |                       0.53 |               1.37 |                          0.82 |                     0.29 |           0.71 |
+| wav2vec2-korean-int8                   |                       0.47 |               0.55 |                          0.73 |                     0.26 |           0.64 |
+| whisper-large-v3                       |                      12.73 |              15.56 |                         60.53 |                     7.54 |          23.00 |
+| whisper-large-v3-turbo                 |                       3.02 |               3.67 |                         15.97 |                     1.82 |           5.07 |
+
+### 3. 결과 요약
+- **Most Accurate**: faster-whisper-large-v3-turbo-ct2-int8 (CER: 0.0949)
+- **Fastest**: wav2vec2-korean-int8 (0.53s avg)
 
