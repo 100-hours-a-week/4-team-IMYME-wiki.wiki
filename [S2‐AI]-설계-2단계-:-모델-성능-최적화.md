@@ -90,7 +90,7 @@ LLM 응답 시간 | 약 7초 (Pro 단일) | PvP: 1.5초 / 솔로: 5초
 
 
 ## 5. 결과
-# STT Model Comparison Report
+### STT Model Comparison Report
 
 ### 1. Executive Summary
 Performance of 5 models on Korean STT tasks.
