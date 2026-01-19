@@ -38,7 +38,7 @@
     - **근거:**
         - **관리 복잡도 감소:** 기존 RDBMS(Postgres)를 그대로 활용하여 별도의 Vector DB(Pinecone 등) 도입 및 동기화 비용 제거.
         - **하이브리드 검색:** 메타데이터(Topic, Score) 필터링과 벡터 유사도 검색을 단일 쿼리로 수행하여 정확도 확보.
-- **Embedding Model:** **OpenAI `text-embedding-3-small`** (또는 Gemini Embedding)
+- (미정) **Embedding Model:** **OpenAI `text-embedding-3-small`** (또는 Gemini Embedding)
     - **근거:** 다국어(한국어) 성능이 우수하고, 1536차원의 적절한 밀도와 저렴한 비용으로 가성비가 가장 뛰어남.
 
 ### 2.4. Audio Generation : 팟캐스트 생성
