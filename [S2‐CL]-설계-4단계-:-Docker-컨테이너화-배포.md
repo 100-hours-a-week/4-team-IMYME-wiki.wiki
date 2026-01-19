@@ -171,7 +171,7 @@ V2에서 도입되는 **PvP(1:1 대결) 모드**와 **챌린지 모드**는 기�
 
 ## 4.1 아키텍처 구성도
 
-<img width="1188" height="1468" alt="image" src="https://github.com/user-attachments/assets/dbbf3777-9cb3-4799-9151-a4ccc4152b99" />
+<img width="1140" height="1414" alt="image" src="https://github.com/user-attachments/assets/a77cf188-1a47-41f5-9eff-39600ffda104" />
 
 ## 4.2 시스템 아키텍처 설계 근거
 
