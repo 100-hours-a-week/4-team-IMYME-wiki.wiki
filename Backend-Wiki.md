@@ -232,22 +232,22 @@ public class UserService {
 #### GitHub Flow + develop 방식
 
 ```
-backend: feature/* ──┐
-frontend: features ──┼→ develop (테스트 서버) → main (운영 서버)
-ai: features ────────┘
+backend: feat/* ──┐
+frontend: feat ──┼→ dev (테스트 서버) → main (운영 서버)
+ai: feat ────────┘
 ```
 
 #### 브랜치 구조
 | 브랜치 | 역할 | 보호 규칙 |
 |--------|------|----------|
 | `main` | 운영 서버 배포 브랜치 | PR 필수, 리뷰 1명 이상, CI 통과 필수 |
-| `develop` | 테스트 서버 배포 브랜치, 통합 검증 | PR 필수, CI 통과 필수 |
-| `feature/*` | 기능 개발 브랜치 | 자유롭게 푸시 가능 |
+| `dev` | 테스트 서버 배포 브랜치, 통합 검증 | PR 필수, CI 통과 필수 |
+| `feat/*` | 기능 개발 브랜치 | 자유롭게 푸시 가능 |
 
-#### feature 브랜치 명명 규칙
-Backend는 2명의 개발자(nj, mj)가 동시에 기능을 개발하므로, 기능 단위 작업을 명확히 구분하기 위해 `feature/*` 형태를 사용
+#### feat 브랜치 명명 규칙
+Backend는 2명의 개발자(nj, mj)가 동시에 기능을 개발하므로, 기능 단위 작업을 명확히 구분하기 위해 `feat/*` 형태를 사용
 
-**형식**: `feature/{도메인}-{기능명}`
+**형식**: `feat/{도메인}-{기능명}`
 
 **예시**:
 ```bash
