@@ -1,7 +1,7 @@
 # Mine Backend Wiki
 
 ### [서비스 바로가기](https://app.mine.com)
-[Backend Repository](https://github.com/your-org/mine-backend)
+[Backend Repository](https://github.com/100-hours-a-week/4-team-IMYME-be)
 
 ---
 
