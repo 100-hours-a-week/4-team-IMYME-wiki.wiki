@@ -115,9 +115,9 @@ HTTP Code | Error Code | 발생 상황
 <h2>3. Solo 모드 API 명세서 (v1.01)</h2>
 <h3>3.1. 아키텍처 흐름도 (Architecture Flow)</h3>
 <ol>
-<li><strong>[Step 1] STT 변환:</strong> (동기) 녹음 파일 전송 → <strong>즉시 텍스트 반환</strong></li>
-<li><strong>[Step 2] 분석 요청:</strong> (비동기) 텍스트 + 학습 데이터 전송 → <strong>접수증(taskId) 발급 (202 Accepted)</strong></li>
-<li><strong>[Step 3] 결과 조회:</strong> (폴링) <code>taskId</code>로 주기적 확인 → <strong>최종 피드백 반환</strong></li>
+<li><strong>[Step 0] STT 변환:</strong> (동기) 녹음 파일 전송 → <strong>즉시 텍스트 반환</strong></li>
+<li><strong>[Step 1] 분석 요청:</strong> (비동기) 텍스트 + 학습 데이터 전송 → <strong>접수증(taskId) 발급 (202 Accepted)</strong></li>
+<li><strong>[Step 2] 결과 조회:</strong> (폴링) <code>taskId</code>로 주기적 확인 → <strong>최종 피드백 반환</strong></li>
 </ol>
 <hr>
 <h3>3.2. 공통 응답 구조</h3>
@@ -264,9 +264,9 @@ LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습
 
 공정성을 위해 **"텍스트 수정"은 불가능**하지만, **"제출 여부 결정(Confirm)"**은 가능하도록 단계 분리.
 
-1. **[Step 1] 단순 변환 (Preview):** 녹음 파일 전송 → 텍스트로 변환하여 보여줌. (사용자가 확인: 오인식 심하면 재녹음)
-2. **[Step 2] 최종 제출 (Submit):** 확정된 **오디오 파일**을 전송. (텍스트 변조 방지를 위해 오디오를 다시 보냄)
-3. **[Step 3] 결과 조회 (Polling):** 두 명의 데이터가 모이면 AI 분석 시작 → 결과 반환.
+1. **[Step 0] 단순 변환 (Preview):** 녹음 파일 전송 → 텍스트로 변환하여 보여줌. (사용자가 확인: 오인식 심하면 재녹음)
+2. **[Step 1] 최종 제출 (Submit):** 확정된 **오디오 파일**을 전송. (텍스트 변조 방지를 위해 오디오를 다시 보냄)
+3. **[Step 2] 결과 조회 (Polling):** 두 명의 데이터가 모이면 AI 분석 시작 → 결과 반환.
 
 ---
 
@@ -440,9 +440,9 @@ COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 
 대용량 트래픽 처리를 위해 **[STT 변환]**과 **[데이터 제출]**을 분리.
 
-1. **[Step 1] STT 변환 (Sync):** 오디오 전송 → 텍스트 반환 (사용자 확인용).
-2. **[Step 2] 챌린지 제출 (Async):** 확정된 텍스트 전송 → **제출 완료 (202 Accepted)**.
-3. **[Step 3] 결과 발표 (Batch):** 마감(22:30) 후 일괄 집계된 랭킹 조회.
+1. **[Step 0] STT 변환 (Sync):** 오디오 전송 → 텍스트 반환 (사용자 확인용).
+2. **[Step 1] 챌린지 제출 (Async):** 확정된 텍스트 전송 → **제출 완료 (202 Accepted)**.
+3. **[Step 2] 결과 발표 (Batch):** 마감(22:30) 후 일괄 집계된 랭킹 조회.
 
 ---
 
