@@ -31,6 +31,38 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 
 모든 모듈에서 공통으로 사용하는 기능을 분리함.
 
+## 2. [공통] 유틸리티 API (Common Utilities)
+
+모든 모듈에서 공통으로 사용하는 기능을 분리함.
+
+### 2.0. [Infra] GPU 인스턴스 워밍업 (v1 Serverless 전용)
+
+**목적:** Serverless 환경의 Cold Start 문제를 해결하기 위한 임시 조치. v2(상시 가동 서버)에서는 없어짐.
+
+- **URL:** `/api/v1/gpu/warmup`
+- **Method:** `POST`
+- **Content-Type:** `application/json`
+
+**Request Body:** (비움)
+
+JSON
+
+```json
+{}
+```
+
+**Response (HTTP 202 OK)**
+
+```json
+{
+  "success": true,
+  "data": {
+    "status": "WARMING_UP"
+  },
+  "error": null
+}
+```
+
 ### 2.1. 음성 텍스트 변환 (STT)
 
 **S3 Presigned URL** 접근 가능한 오디오 파일 경로를 받아 텍스트를 반환하는 **순수 함수형 API**. Solo, PvP, Challenge 모두 이 API를 Step 1에서 호출.
