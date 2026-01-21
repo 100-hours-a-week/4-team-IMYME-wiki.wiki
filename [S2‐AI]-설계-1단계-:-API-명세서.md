@@ -33,16 +33,27 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 
 ### 2.1. 음성 텍스트 변환 (STT)
 
-오디오 파일을 업로드하면 텍스트를 반환하는 **순수 함수형 API**입니다. Solo, PvP, Challenge 모두 이 API를 Step 1에서 호출.
+**S3 Presigned URL** 접근 가능한 오디오 파일 경로를 받아 텍스트를 반환하는 **순수 함수형 API**. Solo, PvP, Challenge 모두 이 API를 Step 1에서 호출.
 
 - **URL:** `/api/v1/transcriptions`
 - **Method:** `POST`
-- **Content-Type:** `multipart/form-data`
+- **Content-Type:** `application/json`
 
+**Request Parameters (Body)**
 
 Name | Type | Required | Description
 -- | -- | -- | --
-file | File | ✅ | 음성 녹음 파일
+audioUrl | String | ✅ | 접근 가능한 오디오 파일 경로 (S3 Presigned URL)
+
+**Payload 예시:**
+
+```json
+{
+  "audioUrl": "https://s3.ap-northeast-2.amazonaws.com/my-bucket/audio/user_123_uuid.mp3?Expires=..."
+}
+```
+
+**Response (HTTP 200 OK)**
 
 ```json
 {
@@ -56,15 +67,16 @@ file | File | ✅ | 음성 녹음 파일
 
 ### 2.2. 에러 및 예외 상황 (Exception Spec)
 
-<strong>POST <code>/transcriptions</code> (Step 1)</strong>
+**POST `/transcriptions` (Step 1)**
+
 
 HTTP Code | Error Code | 발생 상황
 -- | -- | --
-400 | INVALID_FILE | (공통) 파일 손상 또는 미지원 형식
-500 | STT_FAILURE | (공통) Whisper 변환 실패
-403 | SUBMISSION_CLOSED | (챌린지) 마감 시간(22:10) 이후 
-
-
+400 | INVALID_URL | 잘못된 URL 형식이거나 접근할 수 없는(만료된) 링크
+400 | UNSUPPORTED_FORMAT | 지원하지 않는 오디오 포맷 (mp3, wav, m4a 외)
+500 | DOWNLOAD_FAILURE | URL에서 파일을 다운로드하는 중 에러 발생
+500 | STT_FAILURE | Whisper 변환 엔진 내부 오류
+403 | SUBMISSION_CLOSED | (챌린지) 마감 시간(22:10) 이후
 
 
 <h2>3. Solo 모드 API 명세서 (v1.01)</h2>
