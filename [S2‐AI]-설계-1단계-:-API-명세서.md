@@ -45,7 +45,8 @@ Challenge 모드: 특정 시간대 트래픽 폭주(Spike Traffic)에 대비한 
 
 **Request Body:** (비움)
 
-JSON
+**Payload 예시:**
+
 
 ```json
 {}
