@@ -78,7 +78,35 @@ LLM 응답 지연 (Network Bound) | 범용 모델의 무거움: Gemini 3 Pro는 
 
     • **PvP 모드 (속도 우선):** **Gemini Flash** (1.5 or 3) 사용. RAG로 정확도는 보정하되, 모델 자체의 응답 속도를 극대화.
 
-## **4. 최적화 적용 후의 기대 성능 지표 (Expected Outcome)**
+## 4. 비용 효율성 및 운영 비용 최적화 (Cost Efficiency)
+
+LLM 도입 시 가장 큰 리스크인 운영 비용(OpEx)을 절감하기 위해 **Gemini Context Caching** 기술을 적용, 고비용 트래픽을 효율화하고 손익분기점을 명확히 설정함.
+
+### **4.1. 과금 구조 분석 및 절감 효과**
+
+Gemini API의 캐싱 기능을 활용할 경우, 반복되는 입력 토큰(System Prompt, CS 지식 베이스)에 대해 **90%의 비용 절감**이 가능함.
+
+구분 | 일반 호출 (Standard) | 캐싱 호출 (Cached) | 비고
+-- | -- | -- | --
+입력 비용 | $2.00 / 1M tokens | $0.20 / 1M tokens | ▼ 90% 절감
+저장 비용 | 없음 | $4.50 / 1M tokens / hour | 시간당 고정비 발생
+출력 비용 | $12.00 / 1M tokens | $12.00 / 1M tokens | 변동 없음
+
+### **4.2. 손익분기점(BEP) 및 도입 기준**
+
+저장 비용(Cost) 대비 입력 할인액(Benefit)을 분석하여 캐싱 도입이 경제적으로 유효한 **'최소 호출 빈도'**를 산출함.
+
+- **BEP 산출:** (시간당 저장비 $4.50) ÷ (1회 절약액 $1.80) = **2.5회**
+• **운영 전략:** 트래픽이 집중되는 시간대(18:00~24:00)에 **시간당 3회 이상 호출**이 발생할 경우 캐싱을 활성화하고, 심야 시간대에는 해제하여 비용 효율을 극대화함.
+
+### **4.3. 데이터 최적화 전략 (한국어 토큰 기준)**
+
+캐싱 생성의 기술적 제약 사항(최소 토큰)을 준수하기 위해 CS 데이터셋을 패키징하여 관리함.
+
+- **최소 조건:** 32,768 Tokens 이상 (한국어 환산 시 **약 30,000자 ~ 45,000자**)
+• **적용 대상:** 단순 프롬프트가 아닌, **'방대한 CS 전공 서적 요약본'** 및 **'모범 답안 데이터베이스'**를 캐싱하여, LLM이 외부 지식 없이도 정확한 전공 지식을 인출(Retrieval)하도록 유도.
+
+## **5. 최적화 적용 후의 기대 성능 지표 (Expected Outcome)**
 
 구분 | 최적화 전 (Before) | 최적화 후 (After)
 -- | -- | --
@@ -89,10 +117,10 @@ LLM 응답 시간 | 약 7초 (Pro 단일) | PvP: 1.5초 / 솔로: 5초
 인프라 효율 | 동시 요청 2~3건 처리 한계 | 동시 요청 10건 이상 처리 가능
 
 
-## 5. 결과
+## 6. 결과
 ### STT Model Comparison Report
 
-### 1. Executive Summary
+### 6.1. Executive Summary
 Performance of 5 models on Korean STT tasks.
 
 ### Overall Ranking (by CER)
@@ -107,7 +135,7 @@ Performance of 5 models on Korean STT tasks.
 | wav2vec2-korean                        | 0.3026 |           0.7440 |
 | wav2vec2-korean-int8                   | 0.3034 |           0.5300 |
 
-### 2. Detailed Performance by Section
+### 6.2. Detailed Performance by Section
 ### Character Error Rate (CER)
 | model_name                             |   Acronyms/Numbers/Symbols |   Basic Definition |   High-Density Code Switching |   Homophones & Confusion |   Logical Flow |
 |:---------------------------------------|---------------------------:|-------------------:|------------------------------:|-------------------------:|---------------:|
@@ -132,7 +160,8 @@ Performance of 5 models on Korean STT tasks.
 | whisper-large-v3                       |                      12.73 |              15.56 |                         60.53 |                     7.54 |          23.00 |
 | whisper-large-v3-turbo                 |                       3.02 |               3.67 |                         15.97 |                     1.82 |           5.07 |
 
-### 3. 결과 요약
+### 6.3. 결과 요약
 - **Most Accurate**: faster-whisper-large-v3-turbo-ct2-int8 (CER: 0.0949)
 - **Fastest**: wav2vec2-korean-int8 (0.53s avg)
+- **Test Scripts**: [notion link](https://www.notion.so/script-2f01715a156080efa01ee11961acfd9d?source=copy_link)
 
