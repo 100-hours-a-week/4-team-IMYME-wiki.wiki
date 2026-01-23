@@ -104,8 +104,9 @@ Terraform을 동시에 사용하는 인원이 늘어날 경우에는
 
 ### 2.2.5 참고
 
-자세한 Terraform 코드의 상세 구조 및 실행 방법은
-[Cloud Repository](https://github.com/100-hours-a-week/4-team-IMYME-cloud)의 README 문서를 참고하면된다?
+Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내용은 Cloud Repository에 정리되어 있다.
+
+본 문서에서는 인프라 구성의 의도와 적용 범위를 중심으로 설명하며, 구체적인 코드 구현은 [Cloud Repository](https://github.com/100-hours-a-week/4-team-IMYME-cloud)의 README 문서에서 확인 할 수 있다.
 
 # 3. 보안 보완 및 설정 변경 사항
 
