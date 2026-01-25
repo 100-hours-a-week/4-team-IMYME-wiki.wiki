@@ -19,7 +19,7 @@
 <br />
 
 
-## 마일 스톤 개발 문서
+## 🧑🏻‍💻 마일 스톤 개발 문서
 
 ### [M1 : [Cloud] V1 구현 및 운영 정리](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V1-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EC%9A%B4%EC%98%81-%EC%A0%95%EB%A6%AC)
 
