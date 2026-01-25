@@ -257,6 +257,55 @@ Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내
 
 ### 3.2 GitHub Actions 기반 배포 환경에서의 SSH 보안 강화
 
+#### 가. 문제점
+
+- SSH 포트(22번)가 모든 IP에 열려있음에 따라 모든 사람이 접근을 시도할 수 있는 상태라 보안상 위험. 
+- 깃허브 액션에서 Runner IP와 팀원들의 IP만 할당 필요
+- 깃허브 액션의 Runner IP가 매번 바뀌는 문제 발생
+
+#### 나. 개선 방향
+
+- 동적으로 깃허브 액션 Runner IP를 인스턴스 보안 그룹에 추가하는 로직 방법 구현 필요
+
+| 방법 | 장점 | 단점 |
+|------|------|------|
+| AWS SSM Session Manager | 가장 안전하고 AWS 권장 방식 | 초기 설정이 복잡 |
+| 동적 IP 기반 보안 그룹 관리 | 기존 구조 유지, 빠르게 적용 가능 | IP 변경 시마다 처리 필요 |
+| Self-hosted Runner | SSH 자체가 필요 없음 | Runner 서버 별도 관리 필요 |
+| CodeDeploy | AWS 네이티브 배포 서비스 | 소규모에선 과함 |
+
+SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리가 현실적이라고 판단. 구현 방식은 아래와 같다.
+
+1. IAM에서 보안 그룹 수정 권한만 부여
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:RevokeSecurityGroupIngress"
+      ],
+      "Resource": "arn:aws:ec2:ap-northeast-2:<ACCOUNT_ID>:security-group/<SECURITY_GROUP_ID>"
+    }
+  ]
+}
+```
+
+2. GitHub Actions 워크플로우에서 Runner IP 조회
+3. 해당 IP를 보안 그룹에 임시로 추가
+4. 배포 완료 후 IP 삭제
+
+이렇게 하면 배포하는 순간에만 SSH 접근이 열림.
+
+#### 다. 결과
+
+- SSH 22번 포트 접근 범위가 "전체 공개"에서 "GitHub Actions Runner IP만 허용"으로 변경
+- 배포 자동화는 그대로 유지하면서 보안 강화
+
+
 ### 3.3 애플리케이션 Prefix 변경 및 Nginx 설정 수정
 
 - 초기 설계 단계에서는 프론트엔드를 정적 파일 서빙 방식으로 운영할 것을 가정하고,
