@@ -896,18 +896,16 @@ LLM은 논리적 판단 결과(`decision`)와 그에 따른 **최종 데이터(`
   "data": {
     /**
      * [의사결정 결과]
-     * - INSERT: 기존 지식과 겹치지 않음 -> 새로 추가.
-     * - MERGE: 기존 지식(targetId)과 내용을 합쳐서 업데이트 -> 기존 ID 수정.
-     * - REPLACE: 기존 지식(targetId)보다 훨씬 좋음 -> 기존 ID 내용을 덮어쓰기.
+     * - UPDATE: 기존 지식의 내용을 보강(Merge)하거나 더 좋게 수정(Replace)함.
      * - IGNORE: 기존 지식이 이미 완벽함 -> 아무것도 안 함.
      */
-    "decision": "MERGE",
+    "decision": "UPDATE",
     
     // MERGE나 REPLACE일 경우, 업데이트할 대상(기존) ID
     "targetId": "ref_89",
     
     // [최종 산출물] DB에 실제로 저장될 텍스트
-    // (MERGE인 경우 두 내용을 합친 더 완벽한 문장이 됨)
+    // (UPDATE인 경우 두 내용을 합친 더 완벽한 문장이 됨)
     "finalContent": "뮤텍스(Mutex)는 동기화 메커니즘으로, 락을 획득한 스레드만이 해제할 수 있는 '소유권'을 가진다는 점에서 세마포어와 구별됩니다.",
     
     // [최종 벡터] finalContent에 대한 새로운 임베딩 값
