@@ -30,13 +30,16 @@
 # 2. 설계 대비 변경·보완 사항
 
 # 2. 설계 대비 변경·보완 사항
+
 ### 2.1 인스턴스 변경
 
 #### 가. 변경 내용
+
 - 기존: c7i-flex.large
 - 변경: t4g.medium
 
 #### 나. 운영 기간
+
 - 1/19 ~ 2/27 (총 40일)
 - MVP2 배포 예정일 2/28일
 - MVP1 개발 서버가 실서비스 서버로 전환되어 MVP2 배포 전까지 운영 예정
@@ -46,23 +49,26 @@
 > [메모리 4G 비교 표 참고](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-1%EB%8B%A8%EA%B3%84-:-Big-Bang-%EB%B0%B0%ED%8F%AC#42-%EC%9D%B8%ED%94%84%EB%9D%BC-%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8A%A4-%EB%B9%84%EA%B5%90--aws-c7i-flexlarge)
 
 ##### c7i-flex.large
+
 - 시간당 $0.09576 (₩138.50)
 - 40일 비용: 40 x 24 x ₩138.50 = ₩132,960
 - 크레딧 $50 (₩72,317) 적용 후: ₩60,643 부담
 
 ##### t4g.medium
+
 - 시간당 $0.0416 (₩60.17)
 - 40일 비용: 40 x 24 x ₩60.17 = ₩57,763
 - 프리티어 미적용으로 크레딧 사용 불가, 전액 부담
 
 #### 라. 비용 비교
 
-| 인스턴스 | 총 비용 | 크레딧 | 실제 부담 |
-|----------|---------|--------|-----------|
-| c7i-flex.large | ₩132,960 | ₩72,317 | ₩60,643 |
-| t4g.medium | ₩57,763 | 없음 | ₩57,763 |
+| 인스턴스       | 총 비용  | 크레딧  | 실제 부담 |
+| -------------- | -------- | ------- | --------- |
+| c7i-flex.large | ₩132,960 | ₩72,317 | ₩60,643   |
+| t4g.medium     | ₩57,763  | 없음    | ₩57,763   |
 
 #### 마. 결론
+
 t4g.medium이 크레딧 적용이 안 되지만, 실제 부담액이 약 5.8만원 수준으로 c7i-flex.large 대비 약 3천원 절감됨.
 
 ## 2.2 인프라 구성의 코드화(Terraform) 적용
@@ -138,7 +144,7 @@ Terraform을 동시에 사용하는 인원이 늘어날 경우에는
 
 ### 2.2.5 참고
 
-Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내용은 Cloud Repository에 정리되어 있다.
+Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내용은 [Cloud Repository](https://github.com/100-hours-a-week/4-team-IMYME-cloud)에 정리되어 있다.
 
 본 문서에서는 인프라 구성의 의도와 적용 범위를 중심으로 설명하며, 구체적인 코드 구현은 [Cloud Repository](https://github.com/100-hours-a-week/4-team-IMYME-cloud)의 README 문서에서 확인 할 수 있다.
 
@@ -259,7 +265,7 @@ Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내
 
 #### 가. 문제점
 
-- SSH 포트(22번)가 모든 IP에 열려있음에 따라 모든 사람이 접근을 시도할 수 있는 상태라 보안상 위험. 
+- SSH 포트(22번)가 모든 IP에 열려있음에 따라 모든 사람이 접근을 시도할 수 있는 상태라 보안상 위험.
 - 깃허브 액션에서 Runner IP와 팀원들의 IP만 할당 필요
 - 깃허브 액션의 Runner IP가 매번 바뀌는 문제 발생
 
@@ -267,12 +273,12 @@ Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내
 
 - 동적으로 깃허브 액션 Runner IP를 인스턴스 보안 그룹에 추가하는 로직 방법 구현 필요
 
-| 방법 | 장점 | 단점 |
-|------|------|------|
-| AWS SSM Session Manager | 가장 안전하고 AWS 권장 방식 | 초기 설정이 복잡 |
-| 동적 IP 기반 보안 그룹 관리 | 기존 구조 유지, 빠르게 적용 가능 | IP 변경 시마다 처리 필요 |
-| Self-hosted Runner | SSH 자체가 필요 없음 | Runner 서버 별도 관리 필요 |
-| CodeDeploy | AWS 네이티브 배포 서비스 | 소규모에선 과함 |
+| 방법                        | 장점                             | 단점                       |
+| --------------------------- | -------------------------------- | -------------------------- |
+| AWS SSM Session Manager     | 가장 안전하고 AWS 권장 방식      | 초기 설정이 복잡           |
+| 동적 IP 기반 보안 그룹 관리 | 기존 구조 유지, 빠르게 적용 가능 | IP 변경 시마다 처리 필요   |
+| Self-hosted Runner          | SSH 자체가 필요 없음             | Runner 서버 별도 관리 필요 |
+| CodeDeploy                  | AWS 네이티브 배포 서비스         | 소규모에선 과함            |
 
 SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리가 현실적이라고 판단. 구현 방식은 아래와 같다.
 
@@ -304,7 +310,6 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
 
 - SSH 22번 포트 접근 범위가 "전체 공개"에서 "GitHub Actions Runner IP만 허용"으로 변경
 - 배포 자동화는 그대로 유지하면서 보안 강화
-
 
 ### 3.3 애플리케이션 Prefix 변경 및 Nginx 설정 수정
 
@@ -369,6 +374,15 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
       proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
       proxy_set_header X-Forwarded-Proto $scheme;
 
+      # Swagger(FastAPI)
+      location = /openapi.json {
+          proxy_pass http://127.0.0.1:8000/api/v1/openapi.json;
+      }
+
+      location = /api/v1/openapi.json {
+          proxy_pass http://127.0.0.1:8000/api/v1/openapi.json;
+      }
+
       # 모든 API 목록, request/response 스펙이 들어있는 메인 JSON
       location ^~ /v3/api-docs/ {
           proxy_pass http://127.0.0.1:8080/v3/api-docs/;
@@ -402,7 +416,7 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
           proxy_pass http://127.0.0.1:8000/; # prefix 제거
       }
 
-      # 프론트 (Next.js SSR)
+      # 프론트 (Next.js)
       location / {
           proxy_pass http://127.0.0.1:3000;
 

@@ -6,20 +6,18 @@
 
 <br />
 
-
 ## 🧱 단계별 설계 문서
 
 ### [1단계 : Big Bang 수동 배포 설계](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-1%EB%8B%A8%EA%B3%84-:-Big-Bang-%EB%B0%B0%ED%8F%AC)
 
-### [2단계 : CI 파이프라인 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-2%EB%8B%A8%EA%B3%84-:-CI(%EC%A7%80%EC%86%8D%EC%A0%81-%ED%86%B5%ED%95%A9)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95)
+### [2단계 : CI 파이프라인 구축](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-2%EB%8B%A8%EA%B3%84-:-CI(%EC%A7%80%EC%86%8D%EC%A0%81-%ED%86%B5%ED%95%A9)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95>)
 
-### [3단계 : CD 파이프라인 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-3%EB%8B%A8%EA%B3%84-:-CD(%EC%A7%80%EC%86%8D%EC%A0%81-%EB%B0%B0%ED%8F%AC)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95)
+### [3단계 : CD 파이프라인 구축](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-3%EB%8B%A8%EA%B3%84-:-CD(%EC%A7%80%EC%86%8D%EC%A0%81-%EB%B0%B0%ED%8F%AC)-%ED%8C%8C%EC%9D%B4%ED%94%84%EB%9D%BC%EC%9D%B8-%EA%B5%AC%EC%B6%95>)
 
 ### [4단계 : Docker 컨테이너화 배포](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-4%EB%8B%A8%EA%B3%84-:-Docker-%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%ED%99%94-%EB%B0%B0%ED%8F%AC)
-<br />
 
+<br />
 
 ## 🧑🏻‍💻 마일 스톤 개발 문서
 
-### [M1 : [Cloud] V1 구현 및 운영 정리](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V1-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EC%9A%B4%EC%98%81-%EC%A0%95%EB%A6%AC)
-
+### [[Cloud] V1 구현 및 운영 정리](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V1-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EC%9A%B4%EC%98%81-%EC%A0%95%EB%A6%AC)
