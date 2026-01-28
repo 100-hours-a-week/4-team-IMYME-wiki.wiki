@@ -244,7 +244,7 @@ Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내
   - 결과적으로 Swagger 접근을 도메인 기준으로 가능하게 수정했다.
 
   ```
-  # nginx 설정 파일 -> 아래 3개가 꼭 다 들어가야하나? 무슨의미지?
+  # nginx 설정 파일
 
   # 모든 API 목록, request/response 스펙이 들어있는 메인 JSON
   location ^~ /v3/api-docs/ {
@@ -263,13 +263,13 @@ Terraform 코드의 상세 구성, 실행 방법 등 실제 코드 기준의 내
 
 ### 3.2 GitHub Actions 기반 배포 환경에서의 SSH 보안 강화
 
-#### 가. 문제점
+#### 3.2.1 문제점
 
 - SSH 포트(22번)가 모든 IP에 열려있음에 따라 모든 사람이 접근을 시도할 수 있는 상태라 보안상 위험.
 - 깃허브 액션에서 Runner IP와 팀원들의 IP만 할당 필요
 - 깃허브 액션의 Runner IP가 매번 바뀌는 문제 발생
 
-#### 나. 개선 방향
+#### 3.2.2 개선 방향
 
 - 동적으로 깃허브 액션 Runner IP를 인스턴스 보안 그룹에 추가하는 로직 방법 구현 필요
 
@@ -306,7 +306,7 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
 
 이렇게 하면 배포하는 순간에만 SSH 접근이 열림.
 
-#### 다. 결과
+#### 3.2.3 결과
 
 - SSH 22번 포트 접근 범위가 "전체 공개"에서 "GitHub Actions Runner IP만 허용"으로 변경
 - 배포 자동화는 그대로 유지하면서 보안 강화
@@ -331,13 +331,21 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
     - Next.js 서버가 `/api/*` 요청을 자체적으로 처리하려고 시도
     - 기존 `/api` prefix가 프론트와 백엔드 간 충돌
 - **설계 대비 변경 사항**
+
   - 위 문제를 해결하기 위해 애플리케이션 Prefix 구조를 재정의했다.
-  - 프론트엔드(Next.js) :
-    - `/` 및 `/api/*` 요청 처리
-    - 클라이언트 사이드 API 호출은 Nginx를 통해 백엔드로 전달
-  - 백엔드(Spring Boot) :
-    - `/server/*` prefix로 이동
-  - AI 서버(FastAPI) :
+
+    - 프론트엔드(Next.js) :
+      - `/` 및 `/api/*` 요청 처리
+      - 클라이언트 사이드 API 호출은 Nginx를 통해 백엔드로 전달
+    - 백엔드(Spring Boot) :
+      - `/server/*` prefix로 이동
+    - AI 서버(FastAPI) :
+      - 기존 `/ai` 유지
+
+  - **카카오 로그인 Redirect URI 이슈 대응**
+    - **문제 상황** : Next.js가 Nginx Reverse Proxy 뒤에서 실행되며 Redirect URL을 내부 주소(localhost:3000) 기준으로 생성하는 문제가 발생했다.
+    - **해결 방법** : MVP 단계에서는 Nginx의 `X-Forwarded-*` 헤더 및 `proxy_redirect` 설정으로 우회 해결했으며, 추후 애플리케이션 코드 레벨에서 동적으로 호스트를 감지하도록 개선할 예정이다.
+
 - **변경된 Nginx 설정 파일 최종본**
 
   ```
@@ -374,6 +382,10 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
       proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
       proxy_set_header X-Forwarded-Proto $scheme;
 
+      # Next가 외부 origin 추론할 때 도움되는 헤더
+      proxy_set_header X-Forwarded-Host $host;
+      proxy_set_header X-Forwarded-Port $server_port;
+
       # Swagger(FastAPI)
       location = /openapi.json {
           proxy_pass http://127.0.0.1:8000/api/v1/openapi.json;
@@ -383,6 +395,7 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
           proxy_pass http://127.0.0.1:8000/api/v1/openapi.json;
       }
 
+      # Swagger(Spring boot)
       # 모든 API 목록, request/response 스펙이 들어있는 메인 JSON
       location ^~ /v3/api-docs/ {
           proxy_pass http://127.0.0.1:8080/v3/api-docs/;
@@ -419,11 +432,18 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
       # 프론트 (Next.js)
       location / {
           proxy_pass http://127.0.0.1:3000;
-
           proxy_http_version 1.1;
-          proxy_set_header Upgrade $http_upgrade;
-          proxy_set_header Connection "upgrade";
-          proxy_cache_bypass $http_upgrade;
+
+          proxy_set_header Host $host;
+          proxy_set_header X-Forwarded-Host $host;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_set_header X-Forwarded-Port $server_port;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+          proxy_redirect http://localhost:3000/ /;
+          proxy_redirect https://localhost:3000/ /;
+          proxy_redirect http://127.0.0.1:3000/ /;
+          proxy_redirect https://127.0.0.1:3000/ /;
       }
   }
   ```
