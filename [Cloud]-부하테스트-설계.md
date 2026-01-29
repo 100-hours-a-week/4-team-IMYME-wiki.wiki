@@ -90,7 +90,7 @@
 ### 4) 결과
 - 로드테스트 CCU 10명 10분 진행
 
-<img width="2360" height="1202" alt="image" src="https://github.com/user-attachments/assets/5803bfb6-5a4c-4382-b6b1-a1c14bc847cb" />
+<img width="300" height="300" alt="image" src="https://github.com/user-attachments/assets/5803bfb6-5a4c-4382-b6b1-a1c14bc847cb" />
 
 
 - 시나리오 1 모든 API가 p95 82 이내로 관측되는 것으로 보아, MVP1 때 예상한 CCU인 10명에서는 문제 없다고 판단
