@@ -130,7 +130,14 @@
 
 #### 4.3 측정시 사용된 코드
 
+실행 명령어
+```bash
+locust -f load_test/scenario/first_learning/stress_test/p95_threshold.py \
+  --host=http://3.39.31.181:8080
 
+```
+
+실행 코드
 ```python
 """
 =============================================================================
@@ -368,6 +375,17 @@ class P95ThresholdUser(HttpUser):
 #### 4.3 측정시 사용된 코드
 
 
+
+실행 명령어
+```bash
+locust -f load_test/scenario/first_learning/spike_test/p95_threshold.py \
+  --host=http://3.39.31.181:8080
+
+```
+
+
+
+실행 코드
 ```python
 """
 =============================================================================
