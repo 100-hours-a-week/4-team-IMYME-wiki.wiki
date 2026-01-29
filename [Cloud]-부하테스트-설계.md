@@ -129,8 +129,7 @@
 - 초당 5명씩 증가하는 동시접속자 4000명일시, 서버가 다운되는것을 확인 가능
 
 #### 4.3 측정시 사용된 코드
-<details>
-<summary>코드 보기</summary>
+
 
 ```python
 """
@@ -334,7 +333,7 @@ class P95ThresholdUser(HttpUser):
 
 ```
 
-</details>
+
 
 
 
@@ -367,8 +366,7 @@ class P95ThresholdUser(HttpUser):
 
 
 #### 4.3 측정시 사용된 코드
-<details>
-<summary>코드 보기</summary>
+
 
 ```python
 """
@@ -568,7 +566,7 @@ class P95ThresholdUser(HttpUser):
 
 ```
 
-</details>
+
 
 
 
