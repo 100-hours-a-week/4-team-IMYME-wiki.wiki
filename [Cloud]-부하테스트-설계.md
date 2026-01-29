@@ -96,6 +96,195 @@
 - 시나리오 1 모든 API가 p95 82 이내로 관측되는 것으로 보아, MVP1 때 예상한 CCU인 10명에서는 문제 없다고 판단
 
 
+### 5) 사용된 코드
+
+실행 명령어
+```bash
+locust -f load_test/scenario/first_learning/load_test/load_test.py.py \
+  --host=http://3.39.31.181:8080
+
+```
+
+코드
+```python
+"""
+=============================================================================
+MINE 부하 테스트 - 첫 학습 시나리오 (Load Test)
+=============================================================================
+목적:
+  - 매주 특정 시간대에 공부 루틴이 존재하는 고정 사용자가 있을 것으로 예상
+  - 일정한 사용자가 요청을 보내는 상황에서 시스템 안정성 확인
+  - 다른 테스트의 응답속도 기준점 결정
+
+테스트 설정:
+  - 동시 사용자: 10명 (피크 타임 기준)
+  - 증가율: 초당 2명
+  - 실행 시간: 10분
+  - 특징: 일정한 부하 유지
+
+실행 방법:
+  locust -f load_test/scenario/first_learning/load_test.py \\
+    --host=http://3.39.31.181:8080 \\
+    --users 10 --spawn-rate 2 --run-time 10m --headless
+
+기대 결과:
+  - 성공률: ≥ 99%
+  - 평균 응답 시간: < 200ms
+  - 5xx 에러율: ≤ 1%
+=============================================================================
+"""
+
+import random
+import sys
+import os
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
+
+from locust import HttpUser, task, between, SequentialTaskSet
+from config.settings import (
+    AUTH_TOKEN,
+    JWT_TOKENS,
+    TEST_USER_IDS,
+    TEST_CARD_IDS,
+    TEST_CATEGORY_IDS,
+    TEST_KEYWORD_IDS,
+)
+
+
+class FirstLearningScenario(SequentialTaskSet):
+    """
+    첫 학습 시나리오: 신규 사용자가 처음으로 학습하는 전체 흐름
+    - 카테고리 → 키워드 → 카드 생성 → 녹음 → 피드백 조회
+    """
+
+    def on_start(self):
+        """시나리오 시작 시 CSV에서 로드된 JWT 토큰 할당"""
+        if JWT_TOKENS:
+            user_id = random.choice(TEST_USER_IDS)
+            self.auth_token = JWT_TOKENS.get(user_id, AUTH_TOKEN)
+            self.user_id = user_id
+        else:
+            self.auth_token = AUTH_TOKEN
+            self.user_id = 1
+
+        # 전체 시나리오 시작 시간 기록
+        self.scenario_start_time = None
+
+    def get_headers(self):
+        """인증 헤더 반환"""
+        return {
+            "Authorization": getattr(self, "auth_token", AUTH_TOKEN),
+            "Content-Type": "application/json",
+        }
+
+    @task
+    def step1_main_page(self):
+        """Step 1: 메인페이지"""
+        # 시나리오 시작 시간 기록
+        self.scenario_start_time = time.time()
+
+        self.client.get(
+            "/users/me",
+            headers=self.get_headers(),
+            name="[Load] 1. 메인페이지(프로필)",
+        )
+
+    @task
+    def step2_select_category(self):
+        """Step 2: 카테고리 선택 (목록 조회)"""
+        self.client.get(
+            "/categories?isActive=true",
+            headers=self.get_headers(),
+            name="[Load] 2. 카테고리 선택",
+        )
+
+    @task
+    def step3_select_keyword(self):
+        """Step 3: 키워드 선택 (카테고리별 키워드 조회)"""
+        category_id = random.choice(TEST_CATEGORY_IDS)
+        self.client.get(
+            f"/categories/{category_id}/keywords",
+            headers=self.get_headers(),
+            name="[Load] 3. 키워드 선택",
+        )
+
+    @task
+    def step4_create_card(self):
+        """Step 4: 카드 생성"""
+        payload = {
+            "categoryId": random.choice(TEST_CATEGORY_IDS),
+            "keywordId": random.choice(TEST_KEYWORD_IDS),
+            "title": f"테스트 카드 {random.randint(1, 9999)}",
+        }
+        with self.client.post(
+            "/cards",
+            json=payload,
+            headers=self.get_headers(),
+            name="[Load] 4. 카드 생성",
+            catch_response=True,
+        ) as response:
+            if response.status_code == 201:
+                data = response.json()
+                self.created_card_id = data.get("data", {}).get("id") or data.get("id", random.choice(TEST_CARD_IDS))
+                response.success()
+
+    @task
+    def step5_create_attempt(self):
+        """Step 5: Attempt 생성 (녹음 시도 생성)"""
+        card_id = getattr(self, "created_card_id", random.choice(TEST_CARD_IDS))
+        payload = {
+            "durationSeconds": random.randint(30, 120),
+        }
+        with self.client.post(
+            f"/cards/{card_id}/attempts",
+            json=payload,
+            headers=self.get_headers(),
+            name="[Load] 5. Attempt 생성",
+            catch_response=True,
+        ) as response:
+            if response.status_code == 201:
+                data = response.json()
+                self.attempt_id = data.get("data", {}).get("attemptId") or data.get("attemptId", 1)
+                response.success()
+            else:
+                response.failure(f"Failed with status {response.status_code}: {response.text}")
+
+    @task
+    def step6_check_feedback(self):
+        """Step 6: 피드백 결과 조회"""
+        card_id = getattr(self, "created_card_id", random.choice(TEST_CARD_IDS))
+        attempt_id = getattr(self, "attempt_id", 1)
+
+        self.client.get(
+            f"/cards/{card_id}/attempts/{attempt_id}",
+            headers=self.get_headers(),
+            name="[Load] 6. 피드백 결과 조회",
+        )
+
+        # 전체 시나리오 완료 시간 계산 및 기록
+        if self.scenario_start_time:
+            total_time = int((time.time() - self.scenario_start_time) * 1000)
+            self.client.request(
+                "SCENARIO",
+                "/full_scenario",
+                name="[Load] 전체 시나리오",
+                response_time=total_time,
+                response_length=0,
+                exception=None,
+                context={}
+            )
+
+        self.interrupt()
+
+
+class LoadTestUser(HttpUser):
+    """Load Test 사용자 - 일정한 부하 유지"""
+    wait_time = between(2, 5)  # 각 태스크 사이 2~5초 대기
+    tasks = [FirstLearningScenario]
+
+```
+
 ## 나. Stress Test
 ### 1) 목적
 밥을 먹고 공부하는 사용자, 밥을 먹고 조금 쉬었다가 공부하는 사용자 그리고 밥을 먹고 개인적인 시간을 보내다가 일을 하는 사용자처럼 공부를 하면서 MINE 서비스를 사용하는 사용자는 누적될 것이라고 판단하였기 때문에 Stress Test로 누적 부하를 견디는지 확인하기 위함
