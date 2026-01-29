@@ -90,7 +90,8 @@
 ### 4) 결과
 - 로드테스트 CCU 10명 10분 진행
 
-![alt text](image.png)
+<img width="2360" height="1202" alt="image" src="https://github.com/user-attachments/assets/5803bfb6-5a4c-4382-b6b1-a1c14bc847cb" />
+
 
 - 시나리오 1 모든 API가 p95 82 이내로 관측되는 것으로 보아, MVP1 때 예상한 CCU인 10명에서는 문제 없다고 판단
 
@@ -118,13 +119,13 @@
 
 ### 4) 결과
 #### 4.1 응답속도 400ms : 초당 10초 증가 980명
-![alt text](image-2.png)
+<img width="1818" height="1674" alt="image" src="https://github.com/user-attachments/assets/0344640d-6538-4742-8705-380f166bad04" />
 
 - 초당 10명씩 증가한 980명 동시접속자 도달시 450ms 도달
 - 동시접속자 980명 및 RPS 약 136 일 때, 서비스 느려짐
 
 #### 4.2 서비스 다운 : 초당 5명 증가 4000명
-![alt text](image-1.png)
+<img width="1878" height="1840" alt="image" src="https://github.com/user-attachments/assets/9c6ef98b-3815-4aaa-acc9-4b8293cc1036" />
 - 초당 5명씩 증가하는 동시접속자 4000명일시, 서버가 다운되는것을 확인 가능
 
 #### 4.3 측정시 사용된 코드
@@ -350,7 +351,7 @@ class P95ThresholdUser(HttpUser):
 
 ### 3. 결론 
 #### 4.1 응답속도 400ms : 95명 스파이크
-![alt text](image-4.png)
+<img width="1836" height="1622" alt="image" src="https://github.com/user-attachments/assets/d7d60e7b-509c-448c-b689-f0e0293ce9a3" />
 
 - 기존 동시접속자 10명 잔류 중, 스파이크 95명일때 440ms 도달 확인 가능
 - 스파이 95명이상 들어오면 사용자 입장에서 느리다고 판단 가능
@@ -358,7 +359,7 @@ class P95ThresholdUser(HttpUser):
 
 #### 4.2 서비스 다운 : 3000명 스파이크
 
-![alt text](image-8.png)
+<img width="2100" height="888" alt="image" src="https://github.com/user-attachments/assets/83d675f3-6bf7-4587-b0f2-0dcf96afecf0" />
 - 동시접속자 3000명시, 서버가 요청의 80%가 Request Failed를 내는 것을 확인 가능
 - 80% 사용자에게 응답을 못하므로가 서비스 다운이라고 판단 가능
 
