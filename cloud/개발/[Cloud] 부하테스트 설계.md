@@ -8,10 +8,9 @@
 
   1. 실제환경과 비슷한 환경에서 테스트 함으로서 배포전에 일어날 수 있는 문제상황들을 사전에 해결함에 목적이 있다.
   2. 트래픽으로 인한 인프라 확장시의 기준점을 찾는데에 목적이 있다.
-  3. (프론트에 부하를 넣어야할지 모르겠습니다.)
 
 - **핵심 원칙**
-  - MINE 서비스 측면에서 부하테스트 설계를 진행한다.
+  - MINE MVP1 서비스 측면에서 필요한 부하테스트 위주로 설계를 진행한다.
 
 # 2. 범위
 
@@ -30,7 +29,8 @@
 | 2 | 이어하기 | 로그인 → 메인페이지 → 마이페이지(학습 목록 조회) → 녹음 및 피드백 요청 → 피드백 카드 조회 |  이전에 사용했던 사용자가 재 방문시 해당 서비스를 가장 먼저 사용할 것이라고 판단 |
 | 3 | 복습 | 로그인 → 메인페이지 → 마이페이지(학습 목록 조회) → 피드백 카드 조회 |  학습 후, 본인이 피드백 받은 내용을 다시 보는 사용자가 존재할 것이라고 예상 |
 
-+ 프론트와 AI가 데이터를 제공해야하는 부분은 목업데이터 처리 예정
+- 위 세개의 케이스 모두 유사한 API를 사용하므로 시나리오 "첫 학습" 위주로 부하테스트 진행 예정
+- 프론트와 AI가 데이터를 제공해야하는 부분은 목업데이터 처리 예정
 
 ## 나. API 테스트
 ### 1. 목적
@@ -42,46 +42,22 @@
 
  1순위 (사용자가 가장 많이 쓰는 기능)
 
-
-- 마이페이지 학습 목록 리스트 조회 API [Swagger](https://imymemine.kr/server/swagger-ui/index.html#/7.%20Study%20Card/getCards)
-- 녹음된거 및 피드백 요청 API [Swagger](https://imymemine.kr/server/swagger-ui/index.html#/8.%20Study%20Attempt/createAttempt)
-- 피드백 받은 카드 조회 API (Spring Boot) → [Swagger](https://imymemine.kr/server/swagger-ui/index.html#/7.%20Study%20Card/getCards)
-
-2순위(터지면 안되는 기능)
-
-- 로그인 API (Spring Boot) ✅ → https://imymemine.kr/server/swagger-ui/index.html#/auth-controller/oauthLogin
+- 메인페이지 프로필 조회 API
+- 녹음된거 및 피드백 요청 API 
+- 피드백 받은 카드 조회 API 
+- 마이페이지 학습 목록 리스트 조회 API 
 
 
-# 3. 방법
-## 가. Load Test
-
-### 1) 목적
-1. 매주 특정 시간대에 공부 루틴이 존재하는 고정 사용자가 있을 것으로 예상되기 때문에 일정한 사용자가 요청을 보내는 로드테스트가 필요하다고 판단
-2. 다른 테스트의 응답속도와 같은 기준점 결정
-
-### 2) 진행 방법
 
 
-## 나. Stress Test
-### 1) 목적
-밥을 먹고 공부하는 사용자, 밥을 먹고 조금 쉬었다가 공부하는 사용자 그리고 밥을 먹고 개인적인 시간을 보내다가 일을 하는 사용자처럼 공부를 하면서 MINE 서비스를 사용하는 사용자는 누적될 것이라고 판단하였기 때문에 Stress Test로 누적 부하를 견디는지 확인하기 위함
-### 2) 진행 방법
-
-
-## 다. Spike Test
-### 1) 목적
-시험기간이나 면접기간 때 많이 확 몰리는 환경에서의 트래픽을 테스트 하기 위함
-### 2) 진행 방법
-
-# 4. Tool 선정
+# 3. Tool 선정
 | 툴 | API 테스트 | 시나리오 테스트 | 부하 종류 | 대시보드 (API별 분리) | 비용 | 언어 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Locust** | ✅ | ✅ | ✅ | ✅ 기본 제공 | 무료 | Python |
-| K6 | ✅ | ✅ | ✅ | ❌ Grafana 연동 필요 | 무료 | JavaScript |
-| JMeter | ✅ | ✅ | ✅ | ❌ 플러그인 필요 | 무료 | GUI/XML |
-| nGrinder | ✅ | ✅ | ✅ | ✅ | 무료 | Groovy |
-| Gatling | ✅ | ✅ | ✅ | ✅ | 무료/유료 | Scala |
-
+| ✅**Locust** | O| O | O | O 기본 제공 | 무료 | Python |
+| K6 | O | O | O | ❌ Grafana 연동 필요 | 무료 | JavaScript |
+| JMeter | O | O | O | ❌ 플러그인 필요 | 무료 | GUI/XML |
+| nGrinder | O | O | O | O | 무료 | Groovy |
+| Gatling | O | O | O | O | 무료/유료 | Scala |
 
 ### 선정 결과: **Locust**
 
@@ -93,11 +69,535 @@
 
 
 
+# 4. 방법
+## 가. Load Test
+
+### 1) 목적
+1. 매주 특정 시간대에 공부 루틴이 존재하는 고정 사용자가 있을 것으로 예상되기 때문에 일정한 사용자가 요청을 보내는 로드테스트가 필요하다고 판단
+2. 다른 테스트의 응답속도와 같은 기준점 결정
+
+### 2) 진행 방법
+1. 시나리오 테스트를 진행하여 각각의 API 별 응답속도 체크
+
+### 3) 측정 항목
+
+>  p95가 UX와 가장 밀접하다고 판단되어 해당 수치를 응답속도 측정 기준으로 선정
+
+1. MVP1 예상한 동시사용자수 기준 p95 측정
+
+
+
+### 4) 결과
+- 로드테스트 CCU 10명 10분 진행
+
+![alt text](image.png)
+
+- 시나리오 1 모든 API가 p95 82 이내로 관측되는 것으로 보아, MVP1 때 예상한 CCU인 10명에서는 문제 없다고 판단
+
+
+## 나. Stress Test
+### 1) 목적
+밥을 먹고 공부하는 사용자, 밥을 먹고 조금 쉬었다가 공부하는 사용자 그리고 밥을 먹고 개인적인 시간을 보내다가 일을 하는 사용자처럼 공부를 하면서 MINE 서비스를 사용하는 사용자는 누적될 것이라고 판단하였기 때문에 Stress Test로 누적 부하를 견디는지 확인하기 위함
+
+### 2) 진행 방법
+
+>  p95가 UX와 가장 밀접하다고 판단되어 해당 수치를 응답속도 측정 기준으로 선정
+
+1. Locust 툴을 사용하여 시나리오 1에 대한 스트레스 테스트를 진행한다
+2. 각 API 별로 p95 응답속도를 측정한다.
+3. 사용자가 느려지다고 느끼는 400ms와 서비스 불능시의 동시접속자 및 RPS등의 수치를 얻어낸다.
+4. 해당 수치들로 서비스 가용성을 예상하고 확장성 기준시에 사용한다.
+
+### 3) 측정 항목 기준점 이유
+
+1. 400ms -> 사용자 입장에서 느리다고 판단
+- 이유 찾을 필요
+2. 백엔드 Response Fail
+- 백엔드 서비스가 더 이상 응답을 해주지 못할 시, 서버가 다운되었다고 판단하여 해당 상황이 되는 동시 사용자 수 측정
+
+
+### 4) 결과
+#### 4.1 응답속도 400ms : 초당 10초 증가 980명
+![alt text](image-2.png)
+
+- 초당 10명씩 증가한 980명 동시접속자 도달시 450ms 도달
+- 동시접속자 980명 및 RPS 약 136 일 때, 서비스 느려짐
+
+#### 4.2 서비스 다운 : 초당 5명 증가 4000명
+![alt text](image-1.png)
+- 초당 5명씩 증가하는 동시접속자 4000명일시, 서버가 다운되는것을 확인 가능
+
+#### 4.3 측정시 사용된 코드
+<details>
+<summary>코드 보기</summary>
+
+```python
+"""
+=============================================================================
+MINE 스트레스 테스트 - p95 임계점 찾기
+=============================================================================
+목적:
+  - p95 응답 시간이 400ms를 넘어가는 지점 파악
+  - 사용자가 누적될 때 성능 저하가 시작되는 시점 확인
+
+테스트 설정:
+  - 동시 사용자: 0 → 50명 (점진적 증가, 필요시 더 늘림)
+  - 증가율: 초당 1명 (천천히 증가하여 세밀하게 관찰)
+  - 실행 시간: 수동 중단 (p95 > 400ms 도달 시)
+  - 특징: 사용자가 누적되면서 응답 시간 추이 관찰
+
+실행 방법:
+  # Web UI 모드 (권장)
+  locust -f load_test/scenario/first_learning/stress_test/p95_threshold.py \\
+    --host=http://3.39.31.181:8080
+
+  # Headless 모드
+  locust -f load_test/scenario/first_learning/stress_test/p95_threshold.py \\
+    --host=http://3.39.31.181:8080 \\
+    --users 50 --spawn-rate 1 --headless
+
+측정 방법:
+  1. Web UI에서 Charts 탭 열기
+  2. Response Times (ms) 그래프에서 95th percentile 라인 주시
+  3. p95가 400ms를 넘어가는 순간 Stop 버튼 클릭
+  4. Statistics 탭에서 해당 시점의 동시 사용자 수 기록
+
+측정 목표:
+  - p95 = 400ms 시점의 동시 사용자 수
+  - 해당 시점의 평균 응답 시간
+  - 해당 시점의 RPS (Requests Per Second)
+=============================================================================
+"""
+
+import random
+import sys
+import os
+import time
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+from locust import HttpUser, task, between, SequentialTaskSet, events
+from locust.runners import STATE_STOPPING, STATE_STOPPED
+from config.settings import (
+    AUTH_TOKEN,
+    JWT_TOKENS,
+    TEST_USER_IDS,
+    TEST_CARD_IDS,
+    TEST_CATEGORY_IDS,
+    TEST_KEYWORD_IDS,
+)
+
+# p95 임계값 (ms)
+P95_THRESHOLD = 400
+
+
+@events.request.add_listener
+def check_p95_threshold(request_type, name, response_time, response_length, exception, context, **kwargs):
+    """p95가 임계값을 넘으면 자동으로 테스트 중단"""
+    if context and hasattr(context, 'environment'):
+        runner = context.environment.runner
+
+        if runner.state in [STATE_STOPPING, STATE_STOPPED]:
+            return
+
+        stats = runner.stats.total
+
+        if stats.num_requests > 10:  # 최소 10개 요청 후부터 체크
+            p95 = stats.get_response_time_percentile(0.95)
+
+            if p95 and p95 > P95_THRESHOLD:
+                user_count = runner.user_count
+                avg_response_time = stats.avg_response_time
+                rps = stats.total_rps
+
+                print(f"\n{'='*80}")
+                print(f"🚨 p95 임계값 초과 감지!")
+                print(f"{'='*80}")
+                print(f"p95 응답 시간: {p95:.2f}ms (임계값: {P95_THRESHOLD}ms)")
+                print(f"동시 사용자 수: {user_count}명")
+                print(f"평균 응답 시간: {avg_response_time:.2f}ms")
+                print(f"RPS: {rps:.2f} req/s")
+                print(f"총 요청 수: {stats.num_requests}")
+                print(f"성공률: {(1 - stats.fail_ratio) * 100:.2f}%")
+                print(f"{'='*80}\n")
+
+                runner.quit()
+
+
+
+class FirstLearningScenario(SequentialTaskSet):
+    """첫 학습 시나리오"""
+
+    def on_start(self):
+        if JWT_TOKENS:
+            user_id = random.choice(TEST_USER_IDS)
+            self.auth_token = JWT_TOKENS.get(user_id, AUTH_TOKEN)
+            self.user_id = user_id
+        else:
+            self.auth_token = AUTH_TOKEN
+            self.user_id = 1
+
+        # 전체 시나리오 시작 시간 기록
+        self.scenario_start_time = None
+
+    def get_headers(self):
+        return {
+            "Authorization": getattr(self, "auth_token", AUTH_TOKEN),
+            "Content-Type": "application/json",
+        }
+
+    @task
+    def step1_main_page(self):
+        # 시나리오 시작 시간 기록
+        self.scenario_start_time = time.time()
+
+        self.client.get(
+            "/users/me",
+            headers=self.get_headers(),
+            name="[Stress-P95] 1. 메인페이지",
+        )
+
+    @task
+    def step2_select_category(self):
+        self.client.get(
+            "/categories?isActive=true",
+            headers=self.get_headers(),
+            name="[Stress-P95] 2. 카테고리 선택",
+        )
+
+    @task
+    def step3_select_keyword(self):
+        category_id = random.choice(TEST_CATEGORY_IDS)
+        self.client.get(
+            f"/categories/{category_id}/keywords",
+            headers=self.get_headers(),
+            name="[Stress-P95] 3. 키워드 선택",
+        )
+
+    @task
+    def step4_create_card(self):
+        payload = {
+            "categoryId": random.choice(TEST_CATEGORY_IDS),
+            "keywordId": random.choice(TEST_KEYWORD_IDS),
+            "title": f"테스트 카드 {random.randint(1, 9999)}",
+        }
+        with self.client.post(
+            "/cards",
+            json=payload,
+            headers=self.get_headers(),
+            name="[Stress-P95] 4. 카드 생성",
+            catch_response=True,
+        ) as response:
+            if response.status_code == 201:
+                data = response.json()
+                self.created_card_id = data.get("data", {}).get("id") or data.get("id", random.choice(TEST_CARD_IDS))
+                response.success()
+
+    @task
+    def step5_create_attempt(self):
+        card_id = getattr(self, "created_card_id", random.choice(TEST_CARD_IDS))
+        payload = {
+            "durationSeconds": random.randint(30, 120),
+        }
+        with self.client.post(
+            f"/cards/{card_id}/attempts",
+            json=payload,
+            headers=self.get_headers(),
+            name="[Stress-P95] 5. Attempt 생성",
+            catch_response=True,
+        ) as response:
+            if response.status_code == 201:
+                data = response.json()
+                self.attempt_id = data.get("data", {}).get("attemptId") or data.get("attemptId", 1)
+                response.success()
+            else:
+                response.failure(f"Failed with status {response.status_code}: {response.text}")
+
+    @task
+    def step6_check_feedback(self):
+        card_id = getattr(self, "created_card_id", random.choice(TEST_CARD_IDS))
+        attempt_id = getattr(self, "attempt_id", 1)
+
+        self.client.get(
+            f"/cards/{card_id}/attempts/{attempt_id}",
+            headers=self.get_headers(),
+            name="[Stress-P95] 6. 피드백 조회",
+        )
+        self.interrupt()
+
+
+class P95ThresholdUser(HttpUser):
+    """p95 임계점 찾기 사용자"""
+    wait_time = between(2, 5)
+    tasks = [FirstLearningScenario]
+
+```
+
+</details>
+
+
+
+## 다. Spike Test
+### 1) 목적
+시험기간이나 면접기간 때 많이 확 몰리는 환경에서의 트래픽을 테스트 하기 위함
 
 
 
 
-# 5. Code (부하테스트 코드를 넣어야 할까요?)
+### 2. 진행 방법
+- 스트레스 테스트와 동일
+
+
+### 3. 결론 
+#### 4.1 응답속도 400ms : 95명 스파이크
+![alt text](image-4.png)
+
+- 기존 동시접속자 10명 잔류 중, 스파이크 95명일때 440ms 도달 확인 가능
+- 스파이 95명이상 들어오면 사용자 입장에서 느리다고 판단 가능
+
+
+#### 4.2 서비스 다운 : 3000명 스파이크
+
+![alt text](image-8.png)
+- 동시접속자 3000명시, 서버가 요청의 80%가 Request Failed를 내는 것을 확인 가능
+- 80% 사용자에게 응답을 못하므로가 서비스 다운이라고 판단 가능
+
+
+
+#### 4.3 측정시 사용된 코드
+<details>
+<summary>코드 보기</summary>
+
+```python
+"""
+=============================================================================
+MINE 스파이크 테스트 - p95 임계점 찾기
+=============================================================================
+목적:
+  - 급격한 트래픽 증가 시 p95 응답 시간이 400ms를 넘어가는 지점 파악
+  - 시험기간/면접기간처럼 갑자기 몰리는 상황에서 성능 저하 시작 지점 확인
+
+테스트 설정:
+  - 동시 사용자: 0 → 100명 (빠르게 증가)
+  - 증가율: 초당 5명 (급격한 증가)
+  - 실행 시간: 수동 중단 (p95 > 400ms 도달 시)
+  - 특징: 짧은 시간에 급격한 부하 증가, 성능 한계 지점 관찰
+
+실행 방법:
+  # Web UI 모드 (권장)
+  locust -f load_test/scenario/first_learning/spike_test/p95_threshold.py \
+    --host=http://3.39.31.181:8080
+
+  # Headless 모드
+  locust -f load_test/scenario/first_learning/spike_test/p95_threshold.py \
+    --host=http://3.39.31.181:8080 \
+    --users 100 --spawn-rate 5 --headless
+
+측정 방법:
+  1. Web UI에서 Charts 탭 열기
+  2. Response Times (ms) 그래프에서 95th percentile 라인 주시
+  3. p95가 400ms를 넘어가는 순간 자동으로 중단됨
+  4. 콘솔 출력에서 해당 시점의 동시 사용자 수 확인
+
+측정 목표:
+  - 급격한 트래픽 증가 시 p95 = 400ms 시점의 동시 사용자 수
+  - 해당 시점의 평균 응답 시간
+  - 해당 시점의 RPS (Requests Per Second)
+=============================================================================
+"""
+
+import random
+import sys
+import os
+from locust import constant
+
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+from locust import HttpUser, task, between, SequentialTaskSet, events
+from locust.runners import STATE_STOPPING, STATE_STOPPED
+from config.settings import (
+    AUTH_TOKEN,
+    JWT_TOKENS,
+    TEST_USER_IDS,
+    TEST_CARD_IDS,
+    TEST_CATEGORY_IDS,
+    TEST_KEYWORD_IDS,
+)
+
+# p95 임계값 (ms)
+P95_THRESHOLD = 400
+
+
+@events.request.add_listener
+def check_p95_threshold(request_type, name, response_time, response_length, exception, context, **kwargs):
+    """p95가 임계값을 넘으면 자동으로 테스트 중단"""
+    if context and hasattr(context, 'environment'):
+        runner = context.environment.runner
+
+        if runner.state in [STATE_STOPPING, STATE_STOPPED]:
+            return
+
+        stats = runner.stats.total
+
+        if stats.num_requests > 10:  # 최소 10개 요청 후부터 체크
+            p95 = stats.get_response_time_percentile(0.95)
+
+            if p95 and p95 > P95_THRESHOLD:
+                user_count = runner.user_count
+                avg_response_time = stats.avg_response_time
+                rps = stats.total_rps
+
+                print(f"\n{'='*80}")
+                print(f"🚨 p95 임계값 초과 감지! (Spike Test)")
+                print(f"{'='*80}")
+                print(f"p95 응답 시간: {p95:.2f}ms (임계값: {P95_THRESHOLD}ms)")
+                print(f"동시 사용자 수: {user_count}명")
+                print(f"평균 응답 시간: {avg_response_time:.2f}ms")
+                print(f"RPS: {rps:.2f} req/s")
+                print(f"총 요청 수: {stats.num_requests}")
+                print(f"성공률: {(1 - stats.fail_ratio) * 100:.2f}%")
+                print(f"{'='*80}\n")
+
+                runner.quit()
+
+
+
+class FirstLearningScenario(SequentialTaskSet):
+    """첫 학습 시나리오"""
+
+    def on_start(self):
+        if JWT_TOKENS:
+            user_id = random.choice(TEST_USER_IDS)
+            self.auth_token = JWT_TOKENS.get(user_id, AUTH_TOKEN)
+            self.user_id = user_id
+        else:
+            self.auth_token = AUTH_TOKEN
+            self.user_id = 1
+
+    def get_headers(self):
+        return {
+            "Authorization": getattr(self, "auth_token", AUTH_TOKEN),
+            "Content-Type": "application/json",
+        }
+
+    @task
+    def step1_main_page(self):
+        self.client.get(
+            "/users/me",
+            headers=self.get_headers(),
+            name="[Spike-P95] 1. 메인페이지",
+        )
+
+    @task
+    def step2_select_category(self):
+        self.client.get(
+            "/categories?isActive=true",
+            headers=self.get_headers(),
+            name="[Spike-P95] 2. 카테고리 선택",
+        )
+
+    @task
+    def step3_select_keyword(self):
+        category_id = random.choice(TEST_CATEGORY_IDS)
+        self.client.get(
+            f"/categories/{category_id}/keywords",
+            headers=self.get_headers(),
+            name="[Spike-P95] 3. 키워드 선택",
+        )
+
+    @task
+    def step4_create_card(self):
+        payload = {
+            "categoryId": random.choice(TEST_CATEGORY_IDS),
+            "keywordId": random.choice(TEST_KEYWORD_IDS),
+            "title": f"테스트 카드 {random.randint(1, 9999)}",
+        }
+        with self.client.post(
+            "/cards",
+            json=payload,
+            headers=self.get_headers(),
+            name="[Spike-P95] 4. 카드 생성",
+            catch_response=True,
+        ) as response:
+            if response.status_code == 201:
+                data = response.json()
+                self.created_card_id = data.get("data", {}).get("id") or data.get("id", random.choice(TEST_CARD_IDS))
+                response.success()
+
+    @task
+    def step5_create_attempt(self):
+        card_id = getattr(self, "created_card_id", random.choice(TEST_CARD_IDS))
+        payload = {
+            "durationSeconds": random.randint(30, 120),
+        }
+        with self.client.post(
+            f"/cards/{card_id}/attempts",
+            json=payload,
+            headers=self.get_headers(),
+            name="[Spike-P95] 5. Attempt 생성",
+            catch_response=True,
+        ) as response:
+            if response.status_code == 201:
+                data = response.json()
+                self.attempt_id = data.get("data", {}).get("attemptId") or data.get("attemptId", 1)
+                response.success()
+            else:
+                response.failure(f"Failed with status {response.status_code}: {response.text}")
+
+    @task
+    def step6_check_feedback(self):
+        card_id = getattr(self, "created_card_id", random.choice(TEST_CARD_IDS))
+        attempt_id = getattr(self, "attempt_id", 1)
+
+        self.client.get(
+            f"/cards/{card_id}/attempts/{attempt_id}",
+            headers=self.get_headers(),
+            name="[Spike-P95] 6. 피드백 조회",
+        )
+        self.interrupt()
+
+
+class P95ThresholdUser(HttpUser):
+    """Spike p95 임계점 찾기 사용자"""
+    wait_time = constant(1)  # Spike 상황에서는 대기 시간을 짧게
+    tasks = [FirstLearningScenario]
+
+
+```
+
+</details>
+
+
+
 
 # 6. 결과
 
+
+가. 시나리오 중, 사용자가 가장 많이 사용되어질 것으로 예상되는 복습에 사용되는 api들의 응답속도를 측정
+
+나. 기준 동시접속자 10명 로듵 테스트 진행시 p95 82ms까지 나오는거 확인
+
+다. 스트레스 테스트
+
+- 초당 10명씩 증가한 980 동시접속자 도달시 400ms 도달 → 동시접속자 980명 및 RPS 약 750 일 때, 서비스 느려진다고 판단 가능
+- 초당 10명씩 증가한 4000명 동시접속자 10분동안 부하시 서버 다운되는 것을 확인할 수 있음
+
+마. 스파이크 테스트
+
+- 95명 동시접속자 스파이크시 메인 페이지 접속 440ms → 95명 동시 접속자부터 사용자는 서비스가 느려진다고 체감
+- 3000명 동시접속자 스파이크시 request failed 반환 → 3000명 부터 서비스가 정상응답을 답하지 못한다고 판단
+
+
+
+# 7. 표 
+- 스펙
+  - t4g.medium 단일인스턴스
+  - cpu 코어 2개
+
+- 커버 가능 동시접속자 
+
+|  | 스트레스 | 스파이크 |
+| --- | --- | --- |
+| 느려짐 | 980 | 95 |
+| 다운 | 4000 | 3000 |
