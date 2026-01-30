@@ -43,8 +43,8 @@ User High-Score Answers | Dynamic (동적) | [Enhancement] 실제 학습자들�
 
 ## 5. 검색·임베딩 구현 및 문서 통합
 
-- **임베딩 모델:** `Google text-embedding-004`
-    - Google 생태계(Gemini)와의 호환성 및 다국어 처리 능력 우수.
+- **임베딩 모델:** `qwen3-embedding-0.6b`
+    - 가벼운 모델들과 비교해 다국어 처리 능력 우수([MTEB](https://huggingface.co/spaces/mteb/leaderboard)).
 - **검색 알고리즘:** **Hybrid Search (Semantic + Keyword)**
     - CS 용어(Keyword)의 정확성과 문맥(Semantic)의 유사성을 결합하여, 업데이트할 정답지 타겟을 정확히 식별.
 - **통합 방법 (Prompt Engineering):**
