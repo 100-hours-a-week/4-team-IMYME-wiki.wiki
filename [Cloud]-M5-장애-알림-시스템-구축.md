@@ -578,29 +578,28 @@ sudo dpkg -i amazon-cloudwatch-agent.deb
 
 ### 마. CloudWatch Log Group 확인
 
-<img width="1484" height="278" alt="image" src="https://github.com/user-attachments/assets/a66f2332-781a-465a-a547-3e04de456364" />
+<img width="700" height="100" alt="image" src="https://github.com/user-attachments/assets/a66f2332-781a-465a-a547-3e04de456364" />
 
 
 로그 그룹 확인 가능
 
-<img width="1502" height="990" alt="image" src="https://github.com/user-attachments/assets/464ef298-71c3-440a-bf1b-93febfb385f5" />
+<img width="1502" height="600" alt="image" src="https://github.com/user-attachments/assets/464ef298-71c3-440a-bf1b-93febfb385f5" />
 json형식 http 확인 가능
 
 ### 바. 지표 필터 등록
 
-<img width="1482" height="1158" alt="image" src="https://github.com/user-attachments/assets/c65cbbd8-3806-4d34-99f2-2a071e9ed245" />
+<img width="500" height="400" alt="image" src="https://github.com/user-attachments/assets/c65cbbd8-3806-4d34-99f2-2a071e9ed245" />
 
 - BE-5XX-Filter : 500이상 에러들 필터링하는 지표 필터
 - BE-Total-Filter : 모든 에러를 필터링하는 지표 필터
 
 - 5xx 에러 필터 패턴 예시
     
-    ![image.png](attachment:f2548880-395b-41b2-b6b2-142bb4973bbd:image.png)
-    
+<img width="300" height="650" alt="image" src="https://github.com/user-attachments/assets/071e9687-cb6b-42b9-b650-ebda2acc33cb" />    
 
 ### 사. 경보 추가
 
-<img width="1476" height="804" alt="image" src="https://github.com/user-attachments/assets/aaf27f81-0718-4899-921d-1f1cb1fc27c1" />
+<img width="900" height="400" alt="image" src="https://github.com/user-attachments/assets/aaf27f81-0718-4899-921d-1f1cb1fc27c1" />
 
 위의 두개의 필터 BE-5XX-Filter 및 BE-Total-Filter로 걸러진 필터들의 총 합계 비율을 퍼센트로 환산하였을 때, 10%가 넘으면 작동하는 경보 추가
 
@@ -608,7 +607,7 @@ json형식 http 확인 가능
 
 1. 디스코드 훅 연동
 
-<img width="1586" height="556" alt="image" src="https://github.com/user-attachments/assets/4bd54e7b-ec9b-41ef-be28-e0d8f10c5e63" />
+<img width="700" height="300" alt="image" src="https://github.com/user-attachments/assets/4bd54e7b-ec9b-41ef-be28-e0d8f10c5e63" />
 
 2. [람다.py](http://람다.py) 작성
 
@@ -687,21 +686,21 @@ def lambda_handler(event, context):
 
 3. 트리거 연동
 
-<img width="1918" height="738" alt="image" src="https://github.com/user-attachments/assets/7f3f5686-13d6-4cd7-bf64-1994754ced3a" />
+<img width="650" height="300" alt="image" src="https://github.com/user-attachments/assets/7f3f5686-13d6-4cd7-bf64-1994754ced3a" />
 
 
-<img width="1222" height="544" alt="image" src="https://github.com/user-attachments/assets/3002c5fb-1188-40e4-8bbf-042a33a8d99e" />
+<img width="700" height="330" alt="image" src="https://github.com/user-attachments/assets/3002c5fb-1188-40e4-8bbf-042a33a8d99e" />
 
 ### 자. 알람 확인
 
 1. 500에러  발생
 
-<img width="890" height="686" alt="image" src="https://github.com/user-attachments/assets/46467e7b-bfd8-458a-a3b6-8f0124e5f225" />
+<img width="550" height="500" alt="image" src="https://github.com/user-attachments/assets/46467e7b-bfd8-458a-a3b6-8f0124e5f225" />
 
 
 2. 디스코드 알람
     
-<img width="1010" height="182" alt="image" src="https://github.com/user-attachments/assets/1f96b996-cbe2-48be-9de1-ed0cce4b4652" />    
+<img width="400" height="100" alt="image" src="https://github.com/user-attachments/assets/1f96b996-cbe2-48be-9de1-ed0cce4b4652" />    
 
 
 # 5. 장애 대응 방법
@@ -709,18 +708,18 @@ def lambda_handler(event, context):
 1. 디스코드 알람에서 로그를 확인한 후 로그 링크를 클릭
     
 
-<img width="1010" height="182" alt="image" src="https://github.com/user-attachments/assets/8bfbde27-8cb4-4ab1-b343-5453931f430c" />
+<img width="400" height="100" alt="image" src="https://github.com/user-attachments/assets/8bfbde27-8cb4-4ab1-b343-5453931f430c" />
 
     
 2. 로그스트림 클릭
     
-<img width="1472" height="400" alt="image" src="https://github.com/user-attachments/assets/8b228c6b-89b2-481a-89a7-ad6222927d2f" />
+<img width="400" height="100" alt="image" src="https://github.com/user-attachments/assets/8b228c6b-89b2-481a-89a7-ad6222927d2f" />
 
 
     
 3. 로그이벤트 검색 
     
-<img width="1486" height="1310" alt="image" src="https://github.com/user-attachments/assets/4ca5f53f-fb74-44c6-a834-5feb9a237989" />
+<img width="300" height="300" alt="image" src="https://github.com/user-attachments/assets/4ca5f53f-fb74-44c6-a834-5feb9a237989" />
 
 
     
