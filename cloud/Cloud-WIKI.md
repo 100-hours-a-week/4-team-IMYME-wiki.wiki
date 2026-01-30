@@ -26,4 +26,4 @@
 
 ### [[Cloud] 부하테스트 설계](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%84%A4%EA%B3%84)
 
-### [[Cloud] 장애 알림 서비스 구축] (https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-M5-%EC%9E%A5%EC%95%A0-%EC%95%8C%EB%A6%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
+### [[Cloud] 장애 알림 서비스 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-M5-%EC%9E%A5%EC%95%A0-%EC%95%8C%EB%A6%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
