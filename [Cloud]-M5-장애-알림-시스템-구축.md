@@ -34,8 +34,7 @@
 
 1. 인스턴스 자체의 헬스체크
     
-    ![image.png](attachment:136e2c5a-3bde-411d-85f8-d084b787cc51:image.png)
-    
+<img width="900" height="200" alt="image" src="https://github.com/user-attachments/assets/84662091-39e7-4b80-bc8e-c86d06b33556" />    
 
 1분간격 헬스체크 1번 실패시 아래의 같은 디스코드 봇이 알람을 보내게 설정, 자세한 구현 방식은 바로 아래 4.2 참고
 
@@ -43,8 +42,7 @@
 
 5분간격으로 모아진 에러들의 10%가 5xx일 경우 아래 사진과 같이 디스코드 알림 계획
 
-![image.png](attachment:5d9833c1-d618-4cfd-a6e2-7901ad73ee5c:image.png)
-
+<img width="1106" height="218" alt="image" src="https://github.com/user-attachments/assets/e42e6bee-3c0c-416e-ba26-14ef989484dd" />
 ### 가. EC2 IAM Role 설정
 
 EC2 인스턴스에 `CloudWatchAgentServerPolicy` 정책이 포함된 IAM Role 삽입
@@ -580,17 +578,17 @@ sudo dpkg -i amazon-cloudwatch-agent.deb
 
 ### 마. CloudWatch Log Group 확인
 
-![image.png](attachment:27583603-ca00-423c-835e-d2d081ddfc93:image.png)
+<img width="1484" height="278" alt="image" src="https://github.com/user-attachments/assets/a66f2332-781a-465a-a547-3e04de456364" />
+
 
 로그 그룹 확인 가능
 
-![image.png](attachment:645262f8-e5fe-41a6-b169-2ee70f62a2dc:image.png)
-
+<img width="1502" height="990" alt="image" src="https://github.com/user-attachments/assets/464ef298-71c3-440a-bf1b-93febfb385f5" />
 json형식 http 확인 가능
 
 ### 바. 지표 필터 등록
 
-![image.png](attachment:ba38471f-fe51-49de-8088-bc9efa7ddf5d:image.png)
+<img width="1482" height="1158" alt="image" src="https://github.com/user-attachments/assets/c65cbbd8-3806-4d34-99f2-2a071e9ed245" />
 
 - BE-5XX-Filter : 500이상 에러들 필터링하는 지표 필터
 - BE-Total-Filter : 모든 에러를 필터링하는 지표 필터
@@ -602,7 +600,7 @@ json형식 http 확인 가능
 
 ### 사. 경보 추가
 
-![image.png](attachment:e7ce1887-b030-4acb-a8de-e2c2aa2a7ce3:image.png)
+<img width="1476" height="804" alt="image" src="https://github.com/user-attachments/assets/aaf27f81-0718-4899-921d-1f1cb1fc27c1" />
 
 위의 두개의 필터 BE-5XX-Filter 및 BE-Total-Filter로 걸러진 필터들의 총 합계 비율을 퍼센트로 환산하였을 때, 10%가 넘으면 작동하는 경보 추가
 
@@ -610,9 +608,9 @@ json형식 http 확인 가능
 
 1. 디스코드 훅 연동
 
-![image.png](attachment:c96fc0ac-129c-4164-a653-e86d5390e90f:image.png)
+<img width="1586" height="556" alt="image" src="https://github.com/user-attachments/assets/4bd54e7b-ec9b-41ef-be28-e0d8f10c5e63" />
 
-1. [람다.py](http://람다.py) 작성
+2. [람다.py](http://람다.py) 작성
 
 DISCORD_WEBHOOK_URL에 디스코드 봇 훅 링크 삽입
 
@@ -687,36 +685,44 @@ def lambda_handler(event, context):
     return {'statusCode': 200}
 ```
 
-1. 트리거 연동
+3. 트리거 연동
 
-![image.png](attachment:4ba05bb0-6856-45e7-8d3e-7083c18aeb08:image.png)
+<img width="1918" height="738" alt="image" src="https://github.com/user-attachments/assets/7f3f5686-13d6-4cd7-bf64-1994754ced3a" />
 
-![image.png](attachment:0a801c88-e51d-4b75-8ca7-d121a9a3c299:image.png)
+
+<img width="1222" height="544" alt="image" src="https://github.com/user-attachments/assets/3002c5fb-1188-40e4-8bbf-042a33a8d99e" />
 
 ### 자. 알람 확인
 
 1. 500에러  발생
 
-![image.png](attachment:98e9ea58-1016-453b-b371-83916a72a55c:image.png)
+<img width="890" height="686" alt="image" src="https://github.com/user-attachments/assets/46467e7b-bfd8-458a-a3b6-8f0124e5f225" />
 
-1. 디스코드 알람
+
+2. 디스코드 알람
     
-    ![image.png](attachment:2d177641-86dd-4aee-b6f0-7b7fc3b48eb4:image.png)
-    
+<img width="1010" height="182" alt="image" src="https://github.com/user-attachments/assets/1f96b996-cbe2-48be-9de1-ed0cce4b4652" />    
+
 
 # 5. 장애 대응 방법
 
 1. 디스코드 알람에서 로그를 확인한 후 로그 링크를 클릭
     
-    ![image.png](attachment:2d177641-86dd-4aee-b6f0-7b7fc3b48eb4:image.png)
+
+<img width="1010" height="182" alt="image" src="https://github.com/user-attachments/assets/8bfbde27-8cb4-4ab1-b343-5453931f430c" />
+
     
 2. 로그스트림 클릭
     
-    ![image.png](attachment:9d5e6bbe-969d-4a08-b1fc-48230778325a:image.png)
+<img width="1472" height="400" alt="image" src="https://github.com/user-attachments/assets/8b228c6b-89b2-481a-89a7-ad6222927d2f" />
+
+
     
 3. 로그이벤트 검색 
     
-    ![image.png](attachment:f1d5c5d6-ae60-497c-bc62-3690794c5c9b:image.png)
+<img width="1486" height="1310" alt="image" src="https://github.com/user-attachments/assets/4ca5f53f-fb74-44c6-a834-5feb9a237989" />
+
+
     
 - 검색 창에 입력
     
