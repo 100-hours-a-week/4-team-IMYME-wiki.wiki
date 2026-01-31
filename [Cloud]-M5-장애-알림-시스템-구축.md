@@ -617,7 +617,7 @@ DISCORD_WEBHOOK_URL에 디스코드 봇 훅 링크 삽입
 import json
 import urllib.request
 
-DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1466666667760423027/bB048IP42bVvhjZEVcRGud1TGXg54HRZtifcPAFjP0XIfu9qseeX4TtYV6OSOj7QPT_Z"
+DISCORD_WEBHOOK_URL = [디스코드 훅 링크]
 
 LOG_LINKS = {
     "BE": "https://ap-northeast-2.console.aws.amazon.com/cloudwatch/home?region=ap-northeast-2#logsV2:log-groups/log-group/$252Fnginx$252Fbe",
