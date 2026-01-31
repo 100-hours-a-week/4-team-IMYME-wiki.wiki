@@ -29,22 +29,20 @@
 
 # 2. 설계 대비 변경·보완 사항
 
-# 2. 설계 대비 변경·보완 사항
-
 ### 2.1 인스턴스 변경
 
-#### 가. 변경 내용
+#### 2.1.1 변경 내용
 
 - 기존: c7i-flex.large
 - 변경: t4g.medium
 
-#### 나. 운영 기간
+#### 2.1.2 운영 기간
 
 - 1/19 ~ 2/27 (총 40일)
 - MVP2 배포 예정일 2/28일
 - MVP1 개발 서버가 실서비스 서버로 전환되어 MVP2 배포 전까지 운영 예정
 
-#### 다. 비용 산정 (환율 $1 = ₩1,446.36 기준 및 메모리 4G 기준)
+#### 2.1.3 비용 산정 (환율 $1 = ₩1,446.36 기준 및 메모리 4G 기준)
 
 > [메모리 4G 비교 표 참고](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90CL%5D-%EC%84%A4%EA%B3%84-1%EB%8B%A8%EA%B3%84-:-Big-Bang-%EB%B0%B0%ED%8F%AC#42-%EC%9D%B8%ED%94%84%EB%9D%BC-%EC%9D%B8%EC%8A%A4%ED%84%B4%EC%8A%A4-%EB%B9%84%EA%B5%90--aws-c7i-flexlarge)
 
@@ -60,14 +58,14 @@
 - 40일 비용: 40 x 24 x ₩60.17 = ₩57,763
 - 프리티어 미적용으로 크레딧 사용 불가, 전액 부담
 
-#### 라. 비용 비교
+#### 2.1.4 비용 비교
 
 | 인스턴스       | 총 비용  | 크레딧  | 실제 부담 |
 | -------------- | -------- | ------- | --------- |
 | c7i-flex.large | ₩132,960 | ₩72,317 | ₩60,643   |
 | t4g.medium     | ₩57,763  | 없음    | ₩57,763   |
 
-#### 마. 결론
+#### 2.1.5 결론
 
 t4g.medium이 크레딧 적용이 안 되지만, 실제 부담액이 약 5.8만원 수준으로 c7i-flex.large 대비 약 3천원 절감됨.
 
@@ -304,7 +302,7 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
 3. 해당 IP를 보안 그룹에 임시로 추가
 4. 배포 완료 후 IP 삭제
 
-이렇게 하면 배포하는 순간에만 SSH 접근이 열림.
+이렇게 하면 배포하는 순간에만 SSH 접근이 열린다.
 
 #### 3.2.3 결과
 
@@ -345,105 +343,3 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
   - **카카오 로그인 Redirect URI 이슈 대응**
     - **문제 상황** : Next.js가 Nginx Reverse Proxy 뒤에서 실행되며 Redirect URL을 내부 주소(localhost:3000) 기준으로 생성하는 문제가 발생했다.
     - **해결 방법** : MVP 단계에서는 Nginx의 `X-Forwarded-*` 헤더 및 `proxy_redirect` 설정으로 우회 해결했으며, 추후 애플리케이션 코드 레벨에서 동적으로 호스트를 감지하도록 개선할 예정이다.
-
-- **변경된 Nginx 설정 파일 최종본**
-
-  ```
-  server {
-      listen 80;
-      listen [::]:80;
-
-      server_name imymemine.kr www.imymemine.kr;
-
-      location ^~ /.well-known/acme-challenge/ {
-          root /var/www/certbot;
-      }
-
-      location / {
-          return 301 https://$host$request_uri;
-      }
-  }
-
-  server {
-      listen 443 ssl;
-      listen [::]:443 ssl;
-
-      server_name imymemine.kr www.imymemine.kr;
-
-      ssl_certificate     /etc/letsencrypt/live/imymemine.kr/ fullchain.pem;
-      ssl_certificate_key /etc/letsencrypt/live/imymemine.kr/ privkey.pem;
-
-      include /etc/letsencrypt/options-ssl-nginx.conf;
-      ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
-
-      # 공통 프록시 헤더
-      proxy_set_header Host $host;
-      proxy_set_header X-Real-IP $remote_addr;
-      proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
-
-      # Next가 외부 origin 추론할 때 도움되는 헤더
-      proxy_set_header X-Forwarded-Host $host;
-      proxy_set_header X-Forwarded-Port $server_port;
-
-      # Swagger(FastAPI)
-      location = /openapi.json {
-          proxy_pass http://127.0.0.1:8000/api/v1/openapi.json;
-      }
-
-      location = /api/v1/openapi.json {
-          proxy_pass http://127.0.0.1:8000/api/v1/openapi.json;
-      }
-
-      # Swagger(Spring boot)
-      # 모든 API 목록, request/response 스펙이 들어있는 메인 JSON
-      location ^~ /v3/api-docs/ {
-          proxy_pass http://127.0.0.1:8080/v3/api-docs/;
-      }
-
-      location = /v3/api-docs {
-          proxy_pass http://127.0.0.1:8080/v3/api-docs;
-      }
-
-      # Swagger UI 설정 파일
-      location = /v3/api-docs/swagger-config {
-          proxy_pass http://127.0.0.1:8080/v3/api-docs/swagger-config;
-      }
-
-      # 프론트 서버(Next.js 서버)
-      location ^~ /api/ {
-          proxy_pass http://127.0.0.1:3000;  # prefix 미제거
-          proxy_http_version 1.1;
-          proxy_set_header Upgrade $http_upgrade;
-          proxy_set_header Connection "upgrade";
-          proxy_cache_bypass $http_upgrade;
-      }
-
-      # 백엔드 API (Spring Boot)
-      location ^~ /server/  {
-          proxy_pass http://127.0.0.1:8080/; # prefix 제거
-      }
-
-      # AI 서버 (FastAPI)
-      location /ai/ {
-          proxy_pass http://127.0.0.1:8000/; # prefix 제거
-      }
-
-      # 프론트 (Next.js)
-      location / {
-          proxy_pass http://127.0.0.1:3000;
-          proxy_http_version 1.1;
-
-          proxy_set_header Host $host;
-          proxy_set_header X-Forwarded-Host $host;
-          proxy_set_header X-Forwarded-Proto $scheme;
-          proxy_set_header X-Forwarded-Port $server_port;
-          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-
-          proxy_redirect http://localhost:3000/ /;
-          proxy_redirect https://localhost:3000/ /;
-          proxy_redirect http://127.0.0.1:3000/ /;
-          proxy_redirect https://127.0.0.1:3000/ /;
-      }
-  }
-  ```
