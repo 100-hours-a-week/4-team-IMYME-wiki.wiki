@@ -10,7 +10,6 @@
 ### 1.2.2 장애의 원인을 빠르게 좁히기 위한 도구
 MINE 서비스는 음성 입력 → AI 분석 → 피드백 생성까지 하나의 학습 흐름이 길기 때문에 모니터링은 단순 상태 확인이 아니라 **장애의 원인을 빠르게 좁히기 위한 도구**로 활용한다. 즉, 프론트·백엔드·DB·AI 중 어느 계층이 병목인지 즉시 구분하고 어디 부분의 문제인지를 지표 기반으로 판단하여 사용자 학습 흐름(녹음 → 분석 → 피드백)이 끊기지 않도록 먼저 대응하는 것을 목적으로한다.
 
-### 1.2.3 성능 개선
 
 
 # 2. 필요한 데이터 지표 설정
@@ -163,11 +162,12 @@ MINE 서비스는 음성 입력 → AI 분석 → 피드백 생성까지 하나�
 
 ## 4.1 백엔드
 
-백엔드 매트릭을 acutrator를 사용하여 수집했다.
-
+### 4.1.1 매트릭
 <img width="580" height="382" alt="image" src="https://github.com/user-attachments/assets/d4cc8b52-5688-4acf-9eb1-437e146bf1d1" />
+위와같이 백엔드 매트릭을 actuator를 사용하여 수집하였다.
 
-### 4.1.1 매트릭 분석 예시
+
+### 4.1.2 매트릭 분석
 
 API별 평균 응답시간을 계산해보았다.
 
@@ -194,19 +194,12 @@ sum by(uri)(http_server_requests_seconds_sum{application="$app_name"}) / sum by(
 
 > **URI = Uniform Resource Identifier (ex. /server/cards)**
 
-- API별 평균 응답시간은 API별 전체 응답시간에서 API별 전체 응답 횟수로 나눈 것이다.
-- 예를들어 영미, 철수가 뛰는데 1초, 2초가 걸렸다면 둘이 합친 전체시간이 6초라면 이 두사람의 평균 뛰는 시간은 (1+2)/6 = 0.5인 것이다.
-- 이러한 방식으로 방법으로 API별 평균 응답시간을 구할 수 있고 GUI와 연결하여 시각적으로 확인할 예정이다. 추가적으로 그라파나에서 제공되는 템플릿을 활용할 예정이다.
+API별 평균 응답시간은 API별 전체 응답시간에서 API별 전체 응답 횟수로 나눈 것이다. 예를들어 영미, 철수가 뛰는데 1초, 2초가 걸렸다면 둘이 합친 전체시간이 6초라면 이 두사람의 평균 뛰는 시간은 (1+2)/6 = 0.5인 것이다. 이러한 방식으로 방법으로 API별 평균 응답시간을 구할 수 있고 GUI와 연결하여 시각적으로 확인할 예정이다. 추가적으로 그라파나에서 제공되는 템플릿을 활용할 예정이다.
 
-### 4.1.2 백엔드 서비스가 매트릭 던지는 기능 추가
+### 4.1.3 백엔드 매트릭 Exporter 추가
 
-해당 매트릭을 Spring Boot에서 얻어내기 위한 방식은 다음과 같다.
+해당 매트릭을 Spring Boot에서 얻어내기 위한 방식은 다음과 같다. 먼저 Prometheus 기반 메트릭 수집을 위해 Spring Boot 백엔드에 Actuator 및 Micrometer 설정을 추가하였다. 이를 통해 애플리케이션의 상태 정보와 JVM 및 HTTP 요청 관련 메트릭을 Prometheus가 직접 수집할 수 있도록 구성하였다.
 
-- 먼저 Prometheus 기반 메트릭 수집을 위해 Spring Boot 백엔드에 Actuator 및 Micrometer 설정을 추가하였다.
-
-- 이를 통해 애플리케이션의 상태 정보와 JVM 및 HTTP 요청 관련 메트릭을 Prometheus가 직접 수집할 수 있도록 구성하였다.
-
-1. Prometheus 메트릭 노출을 위해 Actuator 및 Prometheus Registry 의존성을 추가하였다.
 
    ```
    // build.gradle
@@ -214,7 +207,11 @@ sum by(uri)(http_server_requests_seconds_sum{application="$app_name"}) / sum by(
    implementation 'io.micrometer:micrometer-registry-prometheus'
    ```
 
-2. `application.yml`에 Actuator 엔드포인트 노출 및 Prometheus 메트릭 설정을 추가하였다. `/actuator/prometheus` 엔드포인트를 통해 메트릭을 노출하고, 애플리케이션 식별을 위한 태그를 함께 설정하였다.
+
+가장 먼저, 위 코드 처럼  Prometheus 메트릭 노출을 위해 Actuator 및 Prometheus Registry  build.gradle에 의존성을 추가하였다.
+
+
+
 
    ```yaml
    # application.yml
@@ -236,8 +233,11 @@ sum by(uri)(http_server_requests_seconds_sum{application="$app_name"}) / sum by(
        tags:
          application: ${spring.application.name}
    ```
+다음으로 위 코드를 사용하여 `application.yml`에 Actuator 엔드포인트 노출 및 Prometheus 메트릭 설정을 추가하였다. `/actuator/prometheus` 엔드포인트를 통해 메트릭을 노출하고, 애플리케이션 식별을 위한 태그를 함께 설정하였다.
 
-3. 보안 설정에서는 Prometheus 서버가 인증 없이 메트릭을 수집할 수 있도록 Actuator 관련 엔드포인트를 허용하였다.
+
+
+
 
    ```java
    // SecurityConfig.java
@@ -249,17 +249,21 @@ sum by(uri)(http_server_requests_seconds_sum{application="$app_name"}) / sum by(
 
    ```
 
-### 4.1.3 결론
+   보안 설정에서는 Prometheus 서버가 인증 없이 메트릭을 수집할 수 있도록 Actuator 관련 엔드포인트를 허용하였다.
 
-이를 통해 Prometheus가 `/actuator/prometheus` 엔드포인트를 주기적으로 스크래핑하여 백엔드 애플리케이션의 상태, JVM 리소스, 요청 처리 메트릭을 수집할 수 있도록 구성했다.
+### 4.1.4 결론
+
+이를 통해 Prometheus가 `/actuator/prometheus` 엔드포인트를 주기적으로 스크래핑하여 백엔드 애플리케이션의 상태, JVM 리소스, 요청 처리 메트릭을 수집할 수 있도록 구성하였다.
 
 ## 4.2 프론트
 
-아래 사진을 보면, 매트릭 수집이 정상적으로 수집되는 모습을 볼 수 있다.
-
-해당 매트릭을 수집하기 위해 Next.js 프론트엔드에 Web Vitals 수집 로직을 추가하고, Prometheus가 스크래핑할 수 있는 API 엔드포인트를 구현하였다.
+### 4.2.1 매트릭
 
 <img width="1000" height="454" alt="image" src="https://github.com/user-attachments/assets/050d9ac4-dcf1-4d0c-a659-dc39731c795e" />
+
+위 사진을 보면, 매트릭 수집이 정상적으로 수집되는 모습을 볼 수 있다. 해당 매트릭을 수집하기 위해 Next.js 프론트엔드에 Web Vitals 수집 로직을 추가하고, Prometheus가 스크래핑할 수 있는 API 엔드포인트를 구현하였다.
+
+
 
 ### 4.2.1 프론트 매트릭 수집 로직 구현
 
@@ -339,7 +343,7 @@ export async function GET() {
 <WebVitalsTracker />
 ```
 
-### 4.2.2 결론
+### 4.2.3 결론
 
 이를 통해 Next.js → Prometheus → Grafana 흐름으로 프론트엔드 성능 지표를 시각화할 수 있는 기반을 구축하였다.
 
@@ -450,6 +454,48 @@ PostgreSQL은 postgres-exporter를 통해 메트릭을 노출하고, Prometheus�
 
 <img width="860" height="170" alt="image" src="https://github.com/user-attachments/assets/2ae4aad5-d77c-404f-abbe-3f118d49b93d" />
 
+## 5.4 Prometheus.yml
+
+```yml
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+  
+  - job_name: 'loki'
+    static_configs:
+      - targets: ['loki:3100']
+  
+  - job_name: 'promtail'
+    static_configs:
+      - targets: ['promtail:9080']
+
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  - job_name: 'backend'
+    static_configs:
+      - targets: ['172.17.0.1:443']
+    scheme: https
+    metrics_path: '/server/actuator/prometheus'
+    tls_config:
+      insecure_skip_verify: true
+
+  - job_name: 'nextjs-frontend'
+    static_configs:
+      - targets: ['172.17.0.1:443']
+    scheme: https
+    metrics_path: '/api/metrics'
+    tls_config:
+      insecure_skip_verify: true
+```
+Prometheus의 수집 대상과 수집 주기를 정의하는 설정 파일이다. scrape_interval을 15초로 설정하여 모든 대상으로부터 15초 간격으로 메트릭을 수집하도록 구성하였다. 수집 대상은 총 6개로, Prometheus 자체 모니터링(localhost:9090), 로그 관리 시스템인 Loki(loki:3100)와 Promtail(promtail:9080), 그리고 PostgreSQL 메트릭을 노출하는 postgres-exporter(postgres-exporter:9187)를 포함한다. 백엔드와 프론트엔드는 Docker 호스트 IP(172.17.0.1)의 443 포트를 통해 HTTPS로 접근하며, 각각 /server/actuator/prometheus와 /api/metrics 경로에서 메트릭을 수집한다. 자체 서명 인증서 환경을 고려하여 insecure_skip_verify: true를 적용하였다.
+
+
 # 6. 서비스 별 모니터링 구축
 
 ## 6.1 백엔드
@@ -476,11 +522,12 @@ PostgreSQL은 postgres-exporter를 통해 메트릭을 노출하고, Prometheus�
 
 <img width="1068" height="1198" alt="image" src="https://github.com/user-attachments/assets/c10a3572-aec9-4add-9c29-388c92e06565" />
 
-백엔드 그라파나 전체보기에서 “다른 지표들 더보기 링크”에 들어가면 여러 리소스 상태를 관측할 수 있도록 설정했다.
 
-- 각 지표에는 **description과 해석 기준을 함께 기재**하여, 해당 지표가 어떤 것을 의미하는지를 바로 알 수 있다.
+
 
   <img width="598" height="316" alt="image" src="https://github.com/user-attachments/assets/57f4a347-849c-4481-bcc3-59bf3287fd3f" />
+
+  위 사진 처럼 백엔드 그라파나 전체보기에서 “다른 지표들 더보기 링크”에 들어가면 여러 리소스 상태를 관측할 수 있도록 설정했다. 각 지표에는 설명과 조치 사항을 명시하여, 해당 지표가 어떤 것을 의미하는지 그리고 어떤 조치를 취할 수 있는지를 바로 알 수 있게 하였다.
 
 ## 6.2 프론트
 
@@ -653,11 +700,15 @@ cron + logrotate 조합을 사용하여 일단위로 명령을 실행하게 하�
 
 ## 8.3 모니터링 지표 기반 교차 분석
 
-로그만으로는 원인을 단정할 수 없기 때문에, 기존에 구축해 둔 **모니터링 지표를 함께 확인**했다.
+> 로그만으로는 원인을 파악할 수 없기 때문에, 기존에 구축해 둔 모니터링 지표를 함께 확인했다.
 
-### 8.3.1 백엔드 관점 분석
+### 8.3.1 백엔드 서비스
 
-1. 트래픽 부하 확인 자료
+#### 1. 관측된 문제
+- 응답 속도 저하
+- CPU 코어 수 보다 높은 잔여 Task
+
+#### 2. 관측 상세
 
 **가. 트래픽 부하시, 응답속도 저하 발생**
 
@@ -682,7 +733,7 @@ CPU가 처리해야하는 실행가능한 작업(톰캣 워커 스레드, DB 쿼
 
 최고치는 17:57:15 시각에 16의 실행가능한 작업들이 남아있었고 cpu를 바로 교체할 수 없기에 해당 문제들을 해결할 수 있는 방법을 지표를 활용해 찾을 예정이다. 트래픽 집중이 확인되었다
 
-2. 해결 방안
+#### 3. 해결 방안
 
 **가. HikariCP 늘리기**
 
@@ -732,7 +783,7 @@ spring:
       connection-timeout: 30000
 ```
 
-3. 결론
+#### 4. 결론
 
 주된 원인으로는 HikariCp 커넥션 풀 개수가 10개라서 DB쿼리가 해당 요청을 처리 못하는 것으로 나왔다. 이 때문에 IO작업을 대기하는 작업들이 생겨나고 CPU가 처리해야하지만 하지 못하는 작업들이 존재함에따라 CPU부하가 생겨나는 것이였다.
 
