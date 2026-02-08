@@ -2,17 +2,19 @@
 
 - 모니터링은 서버가 문제에 생겼을시, 문제가 어느 지점인지 빠르게 파악하고 해결하기 위해서 진행한다. 예를들어 모니터링의 지표를 확인하여 DB에 병목이 생겨 문제가 생긴 것을 알았다면 쿼리를 최적화를 시켜 개수를 줄이는 방향으로 DB IO 문제를 해결할 수 있다.
 
-- MINE 서비스는 **음성 입력 → AI 분석 → 피드백 생성**까지 하나의 학습 흐름이 길기 때문에 우리 서비스에서 모니터링의 목적은 다음과 같다. -장애 발생 시 **프론트·백엔드·DB·AI 중 어느 계층이 병목인지 즉시 구분**
+- MINE 서비스는 **음성 입력 → AI 분석 → 피드백 생성**까지 하나의 학습 흐름이 길기 때문에 우리 서비스에서 모니터링의 목적은 다음과 같다.
+  - 장애 발생 시 **프론트·백엔드·DB·AI 중 어느 계층이 병목인지 즉시 구분**
   - “CPU 문제인지 / DB 병목인지 / 쿼리 문제인지”를 **지표 기반으로 판단**
   - 사용자 학습 흐름(녹음 → 분석 → 피드백)이 **끊기지 않도록 선제 대응**
 - 즉, 모니터링은 단순 상태 확인이 아니라 “**장애의 원인을 빠르게 좁히기 위한 도구**”로 활용하기 위해 구축하였다.
 
 # 2. 필요한 데이터 지표 설정
 
-- 모니터링 지표는 다음 기준으로 선정하였다.
-  - **실제 장애 상황에서 원인 분리에 도움이 되는가**
-  - 각 파트(프론트 / 백엔드 / DB)가 “우리 쪽 문제인가?”를 **지표로 설명할 수 있는가**
-  - 학습·대결·챌린지처럼 **트래픽이 몰리는 시점의 병목을 파악할 수 있는가**
+모니터링 지표는 다음 기준으로 선정하였다.
+
+- **실제 장애 상황에서 원인 분리에 도움이 되는가**
+- 각 파트(프론트 / 백엔드 / DB)가 “우리 쪽 문제인가?”를 **지표로 설명할 수 있는가**
+- 학습·대결·챌린지처럼 **트래픽이 몰리는 시점의 병목을 파악할 수 있는가**
 
 특히 MINE은
 
@@ -127,7 +129,7 @@
 
 ## 4.1 백엔드
 
-- 백엔드 매트릭을 acutrator를 사용하여 수집했다.
+백엔드 매트릭을 acutrator를 사용하여 수집했다.
 
 <img width="580" height="382" alt="image" src="https://github.com/user-attachments/assets/d4cc8b52-5688-4acf-9eb1-437e146bf1d1" />
 
@@ -152,9 +154,9 @@ sum by(uri)(http_server_requests_seconds_sum{application="$app_name"}) / sum by(
 
 위 쿼리문을 수학공식으로 표현하면
 
-$$
+```math
 \text{평균 응답시간}_{uri} = \frac{\sum \text{http\_server\_requests\_seconds\_sum}_{uri}}{\sum \text{http\_server\_requests\_seconds\_count}_{uri}}
-$$
+```
 
 > **URI = Uniform Resource Identifier (ex. /server/cards)**
 
@@ -462,9 +464,9 @@ PostgreSQL은 postgres-exporter를 통해 메트릭을 노출하고, Prometheus�
 - 각 지표에는 **description과 해석 기준을 함께 기재**하여, DB에 익숙하지 않은 작업자도 “정상 / 이상 상태”를 빠르게 판단할 수 있도록 구성하였다.
 - 본 대시보드는 **API 응답 지연 발생 시, DB가 원인인지 여부를 빠르게 판단하는 용도**로 사용한다.
 
-<img width="2080" height="820" alt="image" src="https://github.com/user-attachments/assets/71b28c47-f9f9-4f3c-83b4-6fb30e0a610e" />
+<img width="2080" height="620" alt="image" src="https://github.com/user-attachments/assets/71b28c47-f9f9-4f3c-83b4-6fb30e0a610e" />
 
-<img width="2080" height="820" alt="image" src="https://github.com/user-attachments/assets/b600243c-47a8-406d-89c8-196d625e4685" />
+<img width="2080" height="620" alt="image" src="https://github.com/user-attachments/assets/b600243c-47a8-406d-89c8-196d625e4685" />
 
 ### 6.3.2 DB 병목 판단을 위한 주요 지표 정리
 
@@ -623,7 +625,7 @@ cron + logrotate 조합을 사용하여 일단위로 명령을 실행하게 하�
 
 1. 트래픽 부하 확인 자료
 
-가. 트래픽 부하시, 응답속도 저하 발생
+**가. 트래픽 부하시, 응답속도 저하 발생**
 
 <img width="990" height="444" alt="image" src="https://github.com/user-attachments/assets/6959ed97-e19f-4517-a5b6-b02e77215847" />
 
@@ -631,7 +633,7 @@ cron + logrotate 조합을 사용하여 일단위로 명령을 실행하게 하�
 
 운영서버 평균 응답속도가 0.4ms로 관측되지만, 부하시에는 최대 약 5초까지 나오는 것을 확인할 수 있었다. 해당이유를 아래 2가지 경우에서 찾아 볼 수 있었다.
 
-나. CPU 코어 수 부족
+**나. CPU 코어 수 부족**
 
 <img width="818" height="504" alt="image" src="https://github.com/user-attachments/assets/d42287a4-3e13-4f50-b6dd-090da252614f" />
 
@@ -648,7 +650,7 @@ CPU가 처리해야하는 실행가능한 작업(톰캣 워커 스레드, DB 쿼
 
 2. 해결 방안
 
-가. HikariCP 늘리기
+**가. HikariCP 늘리기**
 
 <img width="1380" height="564" alt="image" src="https://github.com/user-attachments/assets/6e3a60ea-b175-4ae2-a873-b03a0ab206e0" />
 
