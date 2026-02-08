@@ -20,10 +20,14 @@
 
 ## 🧑🏻‍💻 마일 스톤 개발 문서
 
-### [[Cloud] V1 구현 및 운영 정리](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V1-%EA%B5%AC%ED%98%84-%EB%B0%8F-%EC%9A%B4%EC%98%81-%EC%A0%95%EB%A6%AC)
+### [V1 운영과정 및 오픈 후 이슈 리포트](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V1-%EC%9A%B4%EC%98%81-%EA%B3%BC%EC%A0%95-%EB%B0%8F-%EC%98%A4%ED%94%88-%ED%9B%84-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8)
 
-### [[Cloud] SLI/SLO 설계 및 CD 검증](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-SLI-SLO-%EC%84%A4%EA%B3%84)
+### [SLI/SLO 설계 및 CD 검증](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-SLI-SLO-%EC%84%A4%EA%B3%84)
 
-### [[Cloud] 부하테스트 설계](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%84%A4%EA%B3%84)
+### [수동 롤백 프로세스 정립](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%88%98%EB%8F%99-%EB%A1%A4%EB%B0%B1-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EC%A0%95%EB%A6%BD)
 
-### [[Cloud] 장애 알림 서비스 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%9E%A5%EC%95%A0-%EC%95%8C%EB%A6%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
+### [부하테스트 설계](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%84%A4%EA%B3%84)
+
+### [장애 알림 서비스 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%9E%A5%EC%95%A0-%EC%95%8C%EB%A6%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
+
+### [모니터링 구축 및 병목 지점 파악](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EA%B5%AC%EC%B6%95-%EB%B0%8F-%EB%B3%91%EB%AA%A9-%EC%A7%80%EC%A0%90-%ED%8C%8C%EC%95%85)
