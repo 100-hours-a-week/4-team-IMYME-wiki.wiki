@@ -259,179 +259,134 @@ FILTERED_CONTENT | 부적절한 단어 포함 | "부적절한 내용이 감지�
 LLM_TIMEOUT | Gemini 응답 시간 초과 | "AI 응답 시간이 초과되었습니다. 다시 시도해주세요."
 
 ## 4.PvP 모드 API 명세서 (v1.01)
+UX, 서버의 부하를 고려해 기존 동기식 일괄처리 방식에서 병렬처리로 설계 변경, Message queue 를 도입
 
-### 4.1. 아키텍처 및 프로세스 흐름
+### 4.1. 개요
 
-공정성을 위해 **"텍스트 수정"은 불가능**하지만, **"제출 여부 결정(Confirm)"**은 가능하도록 단계 분리.
+AI 서버는 HTTP API를 제공하지 않으며, **RabbitMQ Consumer**로서 동작합.
 
-1. **[Step 0] 단순 변환 (Preview):** 녹음 파일 전송 → 텍스트로 변환하여 보여줌. (사용자가 확인: 오인식 심하면 재녹음)
-2. **[Step 1] 최종 제출 (Submit):** 확정된 **오디오 파일**을 전송. (텍스트 변조 방지를 위해 오디오를 다시 보냄)
-3. **[Step 2] 결과 조회 (Polling):** 두 명의 데이터가 모이면 AI 분석 시작 → 결과 반환.
+- **Role:** RabbitMQ Consumer (Work Queue Pattern)
+- **Responsibility:** 음성 다운로드(S3) → AI 추론 → 결과 발행(Publish)
+- **Infrastructure:** RabbitMQ, S3
 
----
+### 4.2. RabbitMQ 연결 전략
 
-### 4.2. 공통 응답 구조
+시스템 안정성을 위한 설정.
 
-```json
-{
-  "success": boolean,
-  "data": object | null,
-  "error": object | null
-}
-```
 
----
+설정 항목 | 값 (Value) | 설명
+-- | -- | --
+Prefetch Count | 1 | [중요] AI Worker 하나당 동시에 1개의 작업만 처리 (순차 처리 보장)
+Ack Mode | Manual | 모든 처리(결과 발행 포함)가 완료된 후에만 코드로 ack 전송
+Retry Policy | 3회 | System Error 발생 시 3회 재시도 (Requeue), 이후 DLQ 이동
+DLQ | pvp.match.dlq | 3회 실패한 메시지 자동 보관 (운영자 확인용)
 
-### 4.3. [Step 1] PvP 대결 제출 (Submit - Text Only)
+### 4.3. [Input] Request Queue (Main → AI)
 
-- **URL:** `/api/v1/pvp/rooms/{roomId}/submissions`
-- **Method:** `POST`
-- **Content-Type:** `application/json`
+메인 서버로부터 분석 요청을 수신하는 큐.
 
-**Request Parameters (Body)**
-<p><code>userText</code>(String)를 받음.</p>
+- **Queue Name:** `pvp.match.request`
+- **Exchange:** `pvp.direct` (Routing Key: `request`)
 
-Name | Type | Required | Description
--- | -- | -- | --
-userId | String | ✅ | 사용자 ID
-userText | String | ✅ | Step 1에서 변환된 텍스트 (최종 답안)
-criteria | Object | ✅ | 채점 기준 및 정답지 (JSON)
-
-**Payload 예시:**
+**Payload (JSON)**
 
 ```json
 {
-  "userId": "user_pvp_123",
-  
-  "userText": "프로세스는 실행 중인 프로그램이며, 각각 독립된 메모리 영역을 가집니다.",
-  
-  "criteria": {
-    "keyword": "process",
-    "modelAnswer": "프로세스는 운영체제로부터 자원을 할당받는 작업의 단위로, 실행 중인 프로그램을 의미합니다."
+  "match_id": "room_1234",       // [Pass-through] 결과 반환 시 그대로 돌려줌
+  "user_id": "user_pvp_123",     // [Pass-through] 결과 반환 시 그대로 돌려줌
+  "file_url": "https://s3...",   // [Action] 다운로드 및 분석 대상 S3 URL
+  "timestamp": 1707890000,       // [Info] 요청 시간
+
+  // [Analysis Data] 분석에 필요한 데이터
+  "user_text": "프로세스는 실행 중인 프로그램입니다.",   // 원문 텍스트 (발음 정확도 비교용)
+  "criteria": {                  // 채점 기준
+    "keyword": "Process",
+    "modelAnswer": "..."
   }
 }
 ```
 
-**Response (HTTP 202 Accepted)**
+### 4.4. [Output] Response Queue (AI → Main)
 
-서버는 텍스트를 받아 Redis에 `WAITING` 상태로 저장.
+분석 결과를 메인 서버로 반환하는 큐.
 
-```json
-{
-  "success": true,
-  "data": {
-    "submissionId": "sub_pvp_123",
-    "status": "SUBMITTED",
-    "message": "제출되었습니다. 상대방을 기다리는 중입니다."
-  },
-  "error": null
-}
-```
+- **Queue Name:** `pvp.match.response`
+- **Exchange:** `pvp.direct` (Routing Key: `response`)
 
----
-
-### 4.4. [Step 2] PvP 결과 및 상태 조회 (Polling)
-
-주기적으로 상태를 조회. 서버(Redis)에 두 명의 제출이 모두 확인되면 AI 분석(`PROCESSING`)이 시작.
-
-- **URL:** `/api/v1/pvp/rooms/{roomId}/result`
-- **Method:** `GET`
-- **Query Params:** `?userId={myId}`
-
-**Response (HTTP 200 OK)**
-
-Scenario A: 대기 중 (Waiting)
-
-나는 제출했고, 상대방을 기다리는 중.
+#### 4.4.1. 분석 성공 (Success Case)
 
 ```json
 {
-  "success": true,
-  "data": {
-    "roomId": "room_1234",
-    "status": "WAITING_OPPONENT",
-    "result": null,
-    
-    "my": {
-      "submitted": true,
-      // 최종 인식된 텍스트 (Step 1에서 본 것과 동일함)
-      "text": "프로세스는 실행 중인 프로그램입니다." 
-    },
-    "opponent": {
-      "submitted": false 
-    }
-  },
-  "error": null
-}
-```
-
-Scenario B: 분석 완료 (Completed)
-
-두 명의 텍스트를 AI가 비교하여 승자와 패자를 가린 상태.
-
-```json
-{
-  "success": true,
-  "data": {
-    "roomId": "room_1234",
-    "status": "COMPLETED",
-    "result": "user_my_id", // 내가 승리 (또는 user_opponent_id)
-    
-    // [핵심] 비교 분석 결과 (양쪽 데이터를 종합하여 생성됨)
-    "winning_reason": "회원님은 'PCB'의 역할을 정확히 설명했지만, 상대방은 해당 개념을 누락하여 논리적 완결성에서 앞섰습니다.",
-
-    // [나의 상세 피드백]
-    "my": {
-      "score": 90,
-      "text": "프로세스는 실행 중인 프로그램이며 PCB를 가집니다.",
-      "feedback": {
-        "summarize": "핵심 개념을 잘 전달했습니다.",
-        "keyword": ["PCB", "실행 중인 프로그램"],
-        "facts": "정확함",
+  "match_id": "room_1234",       // Request에서 받은 값 그대로
+  "user_id": "user_pvp_123",     // Request에서 받은 값 그대로
+  "status": "SUCCESS",           // 고정값
+  "score": 92,                   // 0 ~ 100 사이 정수
+  "feedback": {                  // 상세 피드백 (Schema 자유)
+        "summarize": "완벽합니다.",
+        "keyword": [],
+        "facts": "오류 없음",
         "understanding": "매우 높음",
-        // ★ 상대방과의 비교 (Comparative Feedback)
-        "personalized": "상대방은 '스레드'와 혼동하는 모습을 보였으나, 회원님은 둘의 차이를 명확히 구분했습니다. 아주 훌륭한 답변입니다."
-      }
-    },
-
-    // [상대방 정보] (상대방 답안 벤치마킹)
-    "opponent": {
-      "userId": "user_opponent",
-      "score": 60,
-      "text": "프로세스는 메모리를 공유하는 것입니다." // 상대방의 오답 내용
-    }
-  },
-  "error": null
+        "personalized": "지난번 실수했던 부분을 완벽히 이해하셨네요."
+  }
 }
 ```
 
----
+### 4.5. 구현 워크플로우 (Implementation Workflow)
 
-### 4.5. 예외상황 및 오류코드
+AI 서버 개발자는 아래 6단계 로직을 순서대로 구현해야 합니다.
 
-<strong>POST <code>/submissions</code> (Step 2)</strong>
+#### Phase 1. 초기화 (Initialization)
 
-HTTP Code | Error Code | 발생 상황 | 해결 가이드
+1. RabbitMQ 연결 및 채널 생성.
+2. **QoS 설정:** `channel.basic_qos(prefetch_count=1)` **(필수)**
+3. 큐 선언 (`pvp.match.request`) 및 구독(`subscribe`).
+
+#### Phase 2. 메시지 소비 루프 (Consume Loop)
+
+메시지가 들어오면 아래 로직을 수행합니다.
+
+**Step 1. 파싱 (Parsing)**
+
+- Body를 JSON으로 파싱.
+- 필수 필드(`file_url`, `user_text`) 확인. 없으면 **Business Error** 처리.
+
+**Step 2. 다운로드 (Download)**
+
+- `file_url`을 사용하여 S3에서 오디오 파일 다운로드 (Memory or Temp File).
+- *Note:* 다운로드 실패(네트워크 오류) 시 **System Error**로 간주하여 예외 발생(Throw Exception).
+
+**Step 3. 검증 (Validation)**
+
+- 파일 포맷(wav/mp3) 및 길이(Duration) 체크.
+- 기준 미달 시 **Business Error** 처리 (Step 5로 이동).
+
+**Step 4. 추론 (Inference)**
+
+- STT 모델 실행 및 텍스트 추출.
+- `criteria` 기반 채점.
+- `score` 및 `feedback` 생성.
+
+**Step 5. 결과 발행 (Reply)**
+
+- 성공/실패 여부에 따라 JSON 생성 (4.1 또는 4.2 참조).
+- `pvp.match.response` 큐에 **Publish**.
+
+**Step 6. 확인 신호 (Ack)**
+
+- **[Critical]** `channel.basic_ack(delivery_tag)` 호출.
+- **주의:** 이 함수는 반드시 위의 모든 과정(결과 발행 포함)이 **에러 없이 끝난 후에만** 호출해야 함. 미리 호출하면 데이터 유실 위험 있음.
+
+### 4.6. 에러 핸들링 (Error Handling)
+
+
+상황 | 구분 | 처리 방법 (Action) | Ack 여부 (결정)
 -- | -- | -- | --
-403 | FORBIDDEN_USER | 방 참가자가 아님 | 로비로 이동
-409 | ALREADY_SUBMITTED | 이미 제출됨 | "이미 제출되었습니다"
-409 | GAME_FINISHED | 타임아웃 종료 후 제출 | "대결 시간이 종료되었습니다"
+유효하지 않은 파일(포맷 오류) | Business Error(유저 과실) | 1. status: FAIL 응답을 Response Queue에 발행.2. 에러 로그(Warn) 남김. | Send Ack (⭕)처리는 정상적으로 끝났으므로 큐에서 삭제.
+모델 추론 불가(음성이 아예 없음) | Business Error(유저 과실) | 1. status: FAIL 응답 발행.2. 에러 로그(Warn) 남김. | Send Ack (⭕)큐에서 삭제.
+일시적 오류(S3 타임아웃, DB 커넥션 에러) | System Error(서버 과실) | 1. Response 발행 안 함.2. 예외(Exception)를 던지거나 Nack 전송. | Nack / Requeue (❌)큐로 되돌려 보내서 재시도 유도.
+치명적 오류(OOM, 코드 버그) | System Error(서버 과실) | 1. 예외 발생.2. RabbitMQ 설정에 의해 3회 재시도 후 DLQ로 이동. | Nack (❌)결국 DLQ로 이동됨.
 
 
-<strong>GET <code>/result</code> (Step 3)</strong>
-
-HTTP Code | Error Code | 발생 상황
--- | -- | --
-404 | ROOM_NOT_FOUND | 방 정보 소실 (TTL 만료)
-
-<hr>
-<h3>4.6. 비동기 로직 상태 (Status Flow)</h3>
-
-Status | Trigger | 설명
--- | -- | --
-WAITING_OPPONENT | Count == 1 | 한 명만 제출함. Redis 대기.
-PROCESSING | Count == 2 | 두 번째 제출 도착 시. 두 텍스트를 합쳐 LLM 요청.
-COMPLETED | LLM Recv | AI 분석 완료. 결과 반환.
 
 
 ## 5.Challenge 모드 API 명세서 (v1.01)
