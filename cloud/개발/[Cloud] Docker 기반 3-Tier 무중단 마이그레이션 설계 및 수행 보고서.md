@@ -177,52 +177,52 @@ Source DB를 **유일한 writer**로 유지한 채 Target DB는 **복제 대상(
 
 ### 2.2.2 RDS(Postgres) 준비 (VPC2 Private Subnet)
 
-1. RDS 생성
+#### 1. RDS 생성
 
-   - Subnet group: VPC2의 **private subnets**만 포함
-   - Public access: **No**
-   - Engine Version - 16.11-R1
-   - Parameter/Option:
-     - RDS에 pgvector 설치
-       - MINE은 벡터 연산을 위해 pgvector extension사용함
-       - `CREATE EXTENSION IF NOT EXISTS vector;`
+- Subnet group: VPC2의 **private subnets**만 포함
+- Public access: **No**
+- Engine Version - 16.11-R1
+- Parameter/Option:
+  - RDS에 pgvector 설치
+    - MINE은 벡터 연산을 위해 pgvector extension사용함
+    - `CREATE EXTENSION IF NOT EXISTS vector;`
 
-2. 스키마 전략
+#### 2. 스키마 전략
 
 - 스키마 생성: Flyway (Backend)
 - 데이터 이관: AWS DMS (Data Only)
 - DMS DDL 옵션 비활성화 (`Target table preparation mode: DO NOTHING`)
 
-1. `knowledge_base` Vector DB 수동 이관
+#### 3. `knowledge_base` Vector DB 수동 이관
 
-   - 해당 테이블의 수동 이관 결정과정은 2.4.3에서 확인할 수 있다.
+- 해당 테이블의 수동 이관 결정과정은 [2.4.3 pgvector 테이블 이관 한계 및 수동 처리](#243-pgvector-테이블-이관-한계-및-수동-처리)에서 확인할 수 있다.
 
-   ```sql
-   -- 소스  EC2에서 실행
-   -- knowledge_base 데이터 덤프
-   pg_dump -h localhost -U <user> -d mine_project_db -t public.knowledge_base --data-only -f kb.sql
-   aws s3 cp kb.sql s3://<s3_buket_name>/tmp/kb.sql
+```sql
+-- 소스  EC2에서 실행
+-- knowledge_base 데이터 덤프
+pg_dump -h localhost -U <user> -d mine_project_db -t public.knowledge_base --data-only -f kb.sql
+aws s3 cp kb.sql s3://<s3_buket_name>/tmp/kb.sql
 
-   -- === VPC2의 백엔드 EC2 접속해서 실행 ===
-   aws s3 cp s3://<s3_buket_name>/tmp/kb.sql kb.sql
+-- === VPC2의 백엔드 EC2 접속해서 실행 ===
+aws s3 cp s3://<s3_buket_name>/tmp/kb.sql kb.sql
 
-   # RDS에서 해당 테이블 트리거 잠시 끄기
-   PGPASSWORD='pw'
-   psql "host=<rds_endpoint> port=<port> dbname=<db_name> user=<user> sslmode=require" \
-     -c "ALTER TABLE public.knowledge_base DISABLE TRIGGER trg_update_kb_search_vector;"
+# RDS에서 해당 테이블 트리거 잠시 끄기
+PGPASSWORD='pw'
+psql "host=<rds_endpoint> port=<port> dbname=<db_name> user=<user> sslmode=require" \
+  -c "ALTER TABLE public.knowledge_base DISABLE TRIGGER trg_update_kb_search_vector;"
 
-   -- 덤프파일 RDS에 실행시키기
-   psql "host=<rds_endpoint> port=<port> dbname=<db_name> user=<user> sslmode=require" \
-     -f kb.sql
+-- 덤프파일 RDS에 실행시키기
+psql "host=<rds_endpoint> port=<port> dbname=<db_name> user=<user> sslmode=require" \
+  -f kb.sql
 
-   -- RDS에서 해당 테이블 트리거 다시 원복
-   psql "host=<rds_endpoint> port=<port> dbname=<db_name> user=<user> sslmode=require" \
-     -c "ALTER TABLE public.knowledge_base ENABLE TRIGGER trg_update_kb_search_vector;"
+-- RDS에서 해당 테이블 트리거 다시 원복
+psql "host=<rds_endpoint> port=<port> dbname=<db_name> user=<user> sslmode=require" \
+  -c "ALTER TABLE public.knowledge_base ENABLE TRIGGER trg_update_kb_search_vector;"
 
-   unset PGPASSWORD
+unset PGPASSWORD
 
-   -- === 끝 ===
-   ```
+-- === 끝 ===
+```
 
 ### 2.2.3 Source EC2 Postgres 설정 (DMS CDC용) → VPC1에서 진행
 
@@ -312,7 +312,7 @@ GRANT SELECT ON TABLES TO dms_user;
   - inbound는 필요 없고, 중요한 건 DB 쪽 SG에서 DMS SG를 허용하는 것
 - instance class : dms.t3.small
 
-  <img width="534" height="178" alt="Image" src="https://github.com/user-attachments/assets/a704984d-2398-4b5d-8229-4322f01f9a37" />
+  <img width="534" height="98" alt="Image" src="https://github.com/user-attachments/assets/a704984d-2398-4b5d-8229-4322f01f9a37" />
 
 #### 3. DMS Endpoint 생성 (2개)
 
@@ -395,7 +395,7 @@ GRANT SELECT ON TABLES TO dms_user;
 
    - 아래 그래프는 실제로 테스트하면서 캡쳐해온건데, 그래프가 0에 가까운 시점이 2~3분정도 지속된다 하면 **CDC lag = 0 근접**한것으로 판단
 
-   <img width="2532" height="380" alt="Image" src="https://github.com/user-attachments/assets/50a1a16e-4d6b-44b5-9932-89ffbe7b8aaf" />
+   <img width="2532" height="280" alt="Image" src="https://github.com/user-attachments/assets/50a1a16e-4d6b-44b5-9932-89ffbe7b8aaf" />
 
 3. Green 환경 전환 확인
    - Green 환경(신규 인프라)의 Backend 애플리케이션이 기존 EC2 Postgres가 아닌 **RDS Endpoint를 바라보도록 설정** → docker 재가동 → 헬스체크(`/health`) 및 기본 API 호출을 통해 정상 연결 여부를 검증
@@ -525,9 +525,7 @@ RDS를 source of truth로 확정한 이후에는:
 
 #### 1. 문제 상황
 
-- DMS를 통해 데이터 이관이 완료된 후, Green 환경에서 RDS가 정상적으로 동작하는지 확인하기 위해
-
-테스트 INSERT를 수행하였다.
+- DMS를 통해 데이터 이관이 완료된 후, Green 환경에서 RDS가 정상적으로 동작하는지 확인하기 위해 테스트 INSERT를 수행하였다.
 
 - 그 결과 아래와 같은 오류가 발생하였다.
 
@@ -585,6 +583,22 @@ RDS를 source of truth로 확정한 이후에는:
 4. 전환 후 핵심 플로우 검증 및 모니터링
 5. 문제 발생 시 즉시 Blue로 fallback 가능하도록 일정 시간 유지
 
+### 3.2.2 마이그레이션 중 오토스케일링 제한
+
+마이그레이션 및 트래픽 전환 구간에서는<br>
+예측하지 못한 인스턴스 증가를 방지하기 위해 오토스케일링을 일시적으로 제한하였다.
+
+- Scaling Policy 일시 비활성화
+- Desired / Max 인스턴스 수를 1로 고정
+
+제한한 이유는 다음과 같다.
+
+- 트래픽 전환 직후 예상치 못한 요청 급증 시 인스턴스가 자동으로 늘어나면 상태 검증이 어려워진다.
+- 신규 인스턴스가 추가되면서 환경 변수, DB 연결, 세션 처리 등의 일관성 검증이 복잡해진다.
+- 문제 발생 시 단일 인스턴스 기준으로 원인 파악 및 fallback 판단을 단순화하기 위함이다.
+
+**즉, 안정성 검증을 위해 확장성보다 통제 가능성을 우선하기 위함이었다.**
+
 ## 3.3 체크리스트
 
 - 아래 조건을 만족하면 애플리케이션 이전은 완료로 간주한다.
@@ -631,7 +645,7 @@ RDS를 source of truth로 확정한 이후에는:
 
 이러한 상황에서 DNS 레코드를 즉시 변경하는 방식은 문제 발생 시 원복 범위가 커지고,
 
-장애 원인 파악이 어려워질 수 있다고 판단하여 **LB / RP 전환을 두 단계(브릿지 단계, 최종 전환 단계)로 분리**한다.
+장애 원인 파악이 어려워질 수 있다고 판단하여 **두 단계(브릿지 단계, 최종 전환 단계)로 분리**한다.
 
 ## 4.2 트래픽 진입 계층 전환 전략
 
@@ -639,7 +653,7 @@ RDS를 source of truth로 확정한 이후에는:
 
 ```yaml
 [현재]
-Route53 → EC2 (nginx) → 로컬 앱
+Route53 → EC2 (nginx) → Blue 앱
 
 [브릿지 단계]
 Route53 → EC2 (nginx) → ALB → Green 앱
@@ -650,7 +664,7 @@ Route53 → ALB → Green 앱
 
 ### 1. 브릿지 단계 (nginx → ALB)
 
-- Route53은 기존과 동일하게 **EC2의 A 레코드(IP)**를 가리킨다.
+- Route53은 기존과 동일하게 **EC2의 A 레코드(IP)** 를 가리킨다.
 - nginx는 내부적으로 기존 로컬 포트 대신, **VPC2의 ALB로 요청을 프록시**한다.
 - 이 단계에서:
 
@@ -756,3 +770,34 @@ Route53 → ALB → Green 앱
 - Route53 ALIAS 레코드를 기존 EC2 IP로 재변경 가능
 - DNS TTL 범위 내에서 점진적 복구 고려
 - 일정 기간 EC2/nginx 환경을 유지하여 긴급 롤백 대비
+
+## 5. 테스트 및 검증 전략
+
+본 마이그레이션은 설계 → 검증 → 운영 적용의 3단계로 진행하였다.
+
+### 5.1 1차 검증: 설계 가능성 확인 (Public 환경)
+
+- DMS, ALB, nginx 프록시, CDC 동작 방식 등은 문서만으로는 한계가 있었다.
+- 실제 동작 방식을 이해하기 위해 **퍼블릭 기반 유사 환경을 먼저 구성하여**
+- Full Load + CDC 흐름, 네트워크 연결, 권한 문제 등을 직접 검증했다.
+- 즉, 해당 과정은 설계 문서의 실현 가능성(Feasibility)을 확인하는 단계이다.
+
+### 5.2 2차 검증: 운영과 동일한 Staging 환경 테스트
+
+- 운영과 동일한 VPC/서브넷/보안 구조로 스테이징 환경 구성했다.
+- 실제 마이그레이션 절차를 그대로 수행했다.
+- 이 과정에서:
+  - pgvector 타입 문제
+  - DDL 처리 방식 변경
+  - 방화벽/보안그룹 이슈
+  - nginx → ALB HTTPS 문제
+    등 다수의 트러블슈팅을 경험하고 전략을 보완했다.
+
+→ 최종 전략은 이 스테이징 테스트를 통해 확정되었다.
+
+### 5.3 운영 적용
+
+- 실제 트래픽이 적은 **월요일 오전 시간대(7시 ~ 8시)** 를 선택했다.
+- 실시간 모니터링 하에 단계별 진행했다.
+- 브릿지 전환 후 핵심 플로우 검증하여
+- 일정 시간 Green 안정성 확인 후 최종적으로 마이그레이션을 완료했다.
