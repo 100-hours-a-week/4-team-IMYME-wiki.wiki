@@ -616,7 +616,7 @@ RDS를 source of truth로 확정한 이후에는:
 
 | 구분                 | 현재(Blue / VPC1)                                  | 목표(Green / VPC2)                | 바뀌는 포인트      | 신경써야 할 것                       |
 | -------------------- | -------------------------------------------------- | --------------------------------- | ------------------ | ------------------------------------ |
-| DNS(도메인)          | Route53 → EC2 공인 IP(nginx)                       | Route 53 → ALB                    | nginx대신 ALB사용  | TTL/롤백 전략, 운영 편의             |
+| DNS(도메인)          | Route53 → EC2 Public IP(nginx)                       | Route 53 → ALB                    | nginx대신 ALB사용  | TTL/롤백 전략, 운영 편의             |
 | TLS 종료(SSL)        | EC2 내부 nginx에서 종료                            | ACM + ALB에서 종료                | TLS 종료 지점 변경 | 쿠키 `Secure`, redirect, 프록시 헤더 |
 | 리버스 프록시/라우팅 | nginx prefix 라우팅(`/`, `/api`, `/ai`, `/server`) | ALB Listener Rule(path 기반)      | 라우팅 엔진 변경   | 규칙/우선순위/헬스체크               |
 | 앱 실행 위치         | 단일 EC2에 FE/BE/AI 공존                           | FE/BE/AI 컨테이너 + 다중 인스턴스 | 스케일 구조 변경   | health check, 무상태성               |
