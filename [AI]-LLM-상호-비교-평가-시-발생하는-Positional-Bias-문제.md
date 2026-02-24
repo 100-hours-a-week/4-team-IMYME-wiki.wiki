@@ -80,6 +80,7 @@ Gemini Flash 모델을 활용하여 A/B 비교 평가(PvP 모드 등)를 수행�
     - **구현:** 소수의 앵커(Anchor) 데이터를 활용해 인간과 LLM의 평가 결과를 Bradley-Terry 모델에 적합(Fitting)시키고, **'위치 편향 계수($\beta_{pos1}$)'**를 역추산. 실제 운영 환경에서는 LLM이 예측한 로짓(Log-odds) 값에서 이 편향 계수를 수학적으로 차감하여($\text{Calibrated Logit} = \text{Original Logit} - \beta_{pos1}$) 완벽한 통계적 영점 조준 달성.
 
 참고 문헌:
+
 [Large Language Models are not Fair Evaluators](https://arxiv.org/pdf/2305.17926)
 
 [Aligning with Human Judgement: The Role of Pairwise Preference in Large Language Model Evaluators](https://openreview.net/pdf?id=9gdZI7c6yr)
