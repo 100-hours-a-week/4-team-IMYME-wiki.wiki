@@ -1,5 +1,7 @@
 ## **🚀 1. 실험 개요 (Overview)**
 
+[실험 레포](https://github.com/sincheol/LLM-as-a-Judge)
+
 현재 PvP 모드 피드백 및 채점 엔진으로 사용 중인 **`gemini-3-flash-preview` 모델이 "두 사용자의 텍스트를 비교 평가할 때, 프롬프트상 제시되는 순서(위치)에 영향을 받는지"** 검증하기 위한 실험을 진행.
 
 - **주제**: 운영체제 프로세스(Process)의 정의 비교
@@ -48,4 +50,38 @@ Gemini Flash 모델을 활용하여 A/B 비교 평가(PvP 모드 등)를 수행�
 3. **위치 랜덤 셔플링 (Position Shuffling)**
     - 단일 평가를 유지해야 한다면, 최소한 내부적으로 A와 B의 위치를 `random.shuffle`하여 특정 유저가 위치 편향의 이득/손해를 독점하지 않도록 공정성을 분산.
 
-[실험 레포](https://github.com/sincheol/LLM-as-a-Judge)
+## **🛠️ 4. 평가 파이프라인 고도화 전략 (Advanced Solutions)**
+
+앞서 도출된 즉각적인 Action Item을 넘어, PvP 모드 및 챌린지 모드의 **시스템 복잡도와 요구 신뢰성**에 따라 선택할 수 있는 투 트랙(Two-Track) 최적화 방안을 제안.
+
+### **🚀 Track 1: 프롬프트 및 API 레벨 (경량화 최적화)**
+
+별도의 복잡한 수학적 알고리즘이나 백엔드 구조 변경 없이, 애플리케이션 단에서 **프롬프트 엔지니어링과 API 호출 방식만 수정하여 즉시 적용**할 수 있는 '소프트웨어적 우회(Workaround)' 기법.
+
+- **1. BPC (균형 위치 보정, Balanced Position Calibration)** 🔁
+    - **개념:** Action Item의 '이중 평가(Dual-Evaluation)'를 시스템 오케스트레이션 로직으로 정립한 형태.
+    - **구현:** `[A - B]` 순서로 API를 1차 호출하고, `[B - A]` 순서로 스왑하여 2차 호출 진행. 이후 두 결과를 평균 내거나 교차 검증하여 LLM의 구조적인 위치 편향을 원천 차단.
+- **2. MEC (다중 증거 보정, Multi-Evidence Calibration)** 📝
+    - **개념:** 모델의 추론 능력을 극대화하여 맹목적인 '뒤쪽 선호' 현상을 완화하는 기법.
+    - **구현:** 프롬프트 지시문에 *"최종 점수를 매기기 전에, 양측의 평가 근거와 장단점을 먼저 상세히 작성하라"*는 문구를 강제 추가. Chain-of-Thought(CoT)를 유도하여 논리적 비약 없는 공정한 판정 유도.
+- **3. CAI (헌법적 AI, Constitutional AI)** ⚖️
+    - **개념:** 주관적 편향을 통제하기 위해 평가의 '대원칙'을 주입.
+    - **구현:** 단순 채점 기준이 아닌 시스템의 헌법(Constitution) 역할을 하는 명시적 원칙을 프롬프트 최상단에 배치. 모델이 위치나 길이에 휘둘리지 않고, 스스로를 검열하며 원칙에 입각한 평가를 내리도록 통제.
+
+### **🧠 Track 2: 알고리즘 및 시스템 프레임워크 (고도화 최적화)**
+
+단순 프롬프트 조작을 넘어, 대규모 트래픽과 완벽한 통계적 공정성이 요구되는 환경(예: 랭킹 기반 챌린지 모드)을 위해 **백엔드 내부에 직접 구축해야 하는 전문 엔지니어링 파이프라인.**
+
+- **1. PairS 알고리즘 (상태 관리 기반 랭킹 최적화)** 🔄
+    - **개념:** 단순 1:1 비교(PvP)를 넘어, 여러 유저의 전체 랭킹을 산정할 때 사용하는 알고리즘 시스템.
+    - **구현:** 코드 레벨에서 병합 정렬(Merge Sort) 원리를 구현. 단순 텍스트 출력이 아닌 LLM이 반환하는 **토큰의 확률(Probability)** 값을 추출해 '불확실성'을 수치화함. 판정이 모호할 경우 여러 개의 순위 조합(Beam Search)을 메모리에 유지하며 글로벌 최적 랭킹을 역추적하는 상태 관리(State Management) 모듈 필수.
+- **2. Bradley-Terry 모델 기반 로짓(Log-odds) 교정** 📈
+    - **개념:** LLM 고유의 위치 편향 수치를 수학적으로 계산하여 실시간으로 오차를 빼주는(차감) 통계적 파이프라인.
+    - **구현:** 소수의 앵커(Anchor) 데이터를 활용해 인간과 LLM의 평가 결과를 Bradley-Terry 모델에 적합(Fitting)시키고, **'위치 편향 계수($\beta_{pos1}$)'**를 역추산. 실제 운영 환경에서는 LLM이 예측한 로짓(Log-odds) 값에서 이 편향 계수를 수학적으로 차감하여($\text{Calibrated Logit} = \text{Original Logit} - \beta_{pos1}$) 완벽한 통계적 영점 조준 달성.
+
+참고 문헌:
+[Large Language Models are not Fair Evaluators](https://arxiv.org/pdf/2305.17926)
+[Aligning with Human Judgement: The Role of Pairwise Preference in Large Language Model Evaluators](https://openreview.net/pdf?id=9gdZI7c6yr)
+[Overconfidence in LLM-as-a-Judge: Diagnosis and Confidence-Driven Solution](https://arxiv.org/pdf/2508.06225)
+[Large Language Models are not Fair Evaluators](https://aclanthology.org/2024.acl-long.511.pdf)
+[Claude's Constitution](https://www.anthropic.com/news/claudes-constitution)
