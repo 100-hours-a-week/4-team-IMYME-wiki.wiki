@@ -81,7 +81,11 @@ Gemini Flash 모델을 활용하여 A/B 비교 평가(PvP 모드 등)를 수행�
 
 참고 문헌:
 [Large Language Models are not Fair Evaluators](https://arxiv.org/pdf/2305.17926)
+
 [Aligning with Human Judgement: The Role of Pairwise Preference in Large Language Model Evaluators](https://openreview.net/pdf?id=9gdZI7c6yr)
+
 [Overconfidence in LLM-as-a-Judge: Diagnosis and Confidence-Driven Solution](https://arxiv.org/pdf/2508.06225)
+
 [Large Language Models are not Fair Evaluators](https://aclanthology.org/2024.acl-long.511.pdf)
+
 [Claude's Constitution](https://www.anthropic.com/news/claudes-constitution)
