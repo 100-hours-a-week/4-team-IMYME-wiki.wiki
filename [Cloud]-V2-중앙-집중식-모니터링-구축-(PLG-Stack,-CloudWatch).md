@@ -136,7 +136,7 @@ V2 PvP/챌린지 모드에서 다수 유저가 동시에 음성 업로드 + AI �
 
 - JVM(Java Virtual Machine) 상태를 모니터링하는 대시보드로 메모리, GC, 스레드 상태를 확인 가능
 
-<img width="2118" height="1464" alt="Image" src="https://github.com/user-attachments/assets/9d691b58-b3da-4b7d-9eed-1d78bfe7ce3f" />
+<img width="2118" height="964" alt="Image" src="https://github.com/user-attachments/assets/9d691b58-b3da-4b7d-9eed-1d78bfe7ce3f" />
 
 1. **Heap Memory Usage (힙 메모리 사용량)**
 
@@ -162,7 +162,7 @@ V2 PvP/챌린지 모드에서 다수 유저가 동시에 음성 업로드 + AI �
 
 - Spring Boot 애플리케이션의 HTTP 요청/응답 메트릭을 모니터링하는 대시보드
 
-<img width="2234" height="1418" alt="Image" src="https://github.com/user-attachments/assets/51340ebb-73b5-4516-a5bd-f79f707aab7f" />
+<img width="2234" height="918" alt="Image" src="https://github.com/user-attachments/assets/51340ebb-73b5-4516-a5bd-f79f707aab7f" />
 
 1. **Total Requests (총 요청 수)**
 
@@ -207,7 +207,7 @@ V2 PvP/챌린지 모드에서 다수 유저가 동시에 음성 업로드 + AI �
 
 - Backend 애플리케이션 로그를 실시간으로 확인하는 대시보드
 
-<img width="2250" height="1168" alt="Image" src="https://github.com/user-attachments/assets/db1bf5ed-7aee-426b-aee4-5862e99e1593" />
+<img width="2250" height="868" alt="Image" src="https://github.com/user-attachments/assets/db1bf5ed-7aee-426b-aee4-5862e99e1593" />
 
 1. **All Logs (전체 로그)**
 
@@ -232,7 +232,7 @@ V2 PvP/챌린지 모드에서 다수 유저가 동시에 음성 업로드 + AI �
 
 - Next.js 애플리케이션의 Web Vitals 성능 지표를 모니터링하는 대시보드로, 사용자 경험(UX) 품질을 측정
 
-<img width="2252" height="1212" alt="Image" src="https://github.com/user-attachments/assets/c9ee866b-aade-4b01-990e-afa58f8cb1fd" />
+<img width="2252" height="812" alt="Image" src="https://github.com/user-attachments/assets/c9ee866b-aade-4b01-990e-afa58f8cb1fd" />
 
 1. **LCP (Largest Contentful Paint)**
 
@@ -310,7 +310,7 @@ V2 PvP/챌린지 모드에서 다수 유저가 동시에 음성 업로드 + AI �
 
 - AI 서버(FastAPI)의 시스템 리소스와 요청 처리 메트릭을 모니터링하는 대시보드
 
-<img width="2256" height="1268" alt="Image" src="https://github.com/user-attachments/assets/d0146367-aa82-43e0-a803-f97cedd4c882" />
+<img width="2256" height="868" alt="Image" src="https://github.com/user-attachments/assets/d0146367-aa82-43e0-a803-f97cedd4c882" />
 
 1. **CPU Usage (CPU 사용률)**
 
@@ -349,7 +349,7 @@ V2 PvP/챌린지 모드에서 다수 유저가 동시에 음성 업로드 + AI �
 
 - AI 서버(FastAPI)의 요청/응답 로그를 실시간으로 확인하는 대시보드
 
-<img width="2256" height="1198" alt="Image" src="https://github.com/user-attachments/assets/859a90c1-79b7-4db4-a55e-8c728c52bc4f" />
+<img width="2256" height="798" alt="Image" src="https://github.com/user-attachments/assets/859a90c1-79b7-4db4-a55e-8c728c52bc4f" />
 
 1. **All Logs (전체 로그)**
 
@@ -378,7 +378,7 @@ V2 PvP/챌린지 모드에서 다수 유저가 동시에 음성 업로드 + AI �
 
 ### 4.4.1 지표
 
-<img width="2360" height="1410" alt="Image" src="https://github.com/user-attachments/assets/4c3f7718-3971-468f-9c5e-57bdd9632971" />
+<img width="2360" height="910" alt="Image" src="https://github.com/user-attachments/assets/4c3f7718-3971-468f-9c5e-57bdd9632971" />
 
 #### 연결 관련 패널
 
