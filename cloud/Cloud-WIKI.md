@@ -26,7 +26,7 @@
 
 ### [수동 롤백 프로세스 정립](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%88%98%EB%8F%99-%EB%A1%A4%EB%B0%B1-%ED%94%84%EB%A1%9C%EC%84%B8%EC%8A%A4-%EC%A0%95%EB%A6%BD)
 
-### [부하테스트 설계](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%84%A4%EA%B3%84)
+### [부하테스트 설계](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EB%B6%80%ED%95%98%ED%85%8C%EC%8A%A4%ED%8A%B8-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EC%A7%84%ED%96%89)
 
 ### [장애 알림 서비스 구축](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%9E%A5%EC%95%A0-%EC%95%8C%EB%A6%BC-%EC%8B%9C%EC%8A%A4%ED%85%9C-%EA%B5%AC%EC%B6%95)
 
@@ -39,3 +39,5 @@
 ### [V2 운영과정 및 오픈 후 이슈 리포트](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V2-%EC%9A%B4%EC%98%81-%EA%B3%BC%EC%A0%95-%EB%B0%8F-%EC%98%A4%ED%94%88-%ED%9B%84-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8)
 
 ### [Docker 기반 3-Tier 무중단 마이그레이션 설계 및 수행 보고서](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-Docker-%EA%B8%B0%EB%B0%98-3-Tier-%EB%AC%B4%EC%A4%91%EB%8B%A8-%EB%A7%88%EC%9D%B4%EA%B7%B8%EB%A0%88%EC%9D%B4%EC%85%98-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EC%88%98%ED%96%89-%EB%B3%B4%EA%B3%A0%EC%84%9C)
+
+### [V2 중앙 집중식 모니터링 구축 (PLG Stack, CloudWatch)](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V2-%EC%A4%91%EC%95%99-%EC%A7%91%EC%A4%91%EC%8B%9D-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EA%B5%AC%EC%B6%95-(PLG-Stack,-CloudWatch)>)
