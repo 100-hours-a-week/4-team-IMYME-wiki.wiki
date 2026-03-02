@@ -41,3 +41,5 @@
 ### [Docker 기반 3-Tier 무중단 마이그레이션 설계 및 수행 보고서](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-Docker-%EA%B8%B0%EB%B0%98-3-Tier-%EB%AC%B4%EC%A4%91%EB%8B%A8-%EB%A7%88%EC%9D%B4%EA%B7%B8%EB%A0%88%EC%9D%B4%EC%85%98-%EC%84%A4%EA%B3%84-%EB%B0%8F-%EC%88%98%ED%96%89-%EB%B3%B4%EA%B3%A0%EC%84%9C)
 
 ### [V2 중앙 집중식 모니터링 구축 (PLG Stack, CloudWatch)](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V2-%EC%A4%91%EC%95%99-%EC%A7%91%EC%A4%91%EC%8B%9D-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EA%B5%AC%EC%B6%95-(PLG-Stack,-CloudWatch)>)
+
+### [V2 FIS를 활용한 장애 발생 및 대응 시나리오] (https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%EC%9E%A5%EC%95%A0-%EB%8C%80%EC%9D%91-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4)
