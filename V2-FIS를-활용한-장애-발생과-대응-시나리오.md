@@ -230,9 +230,9 @@ ASG가 정상적으로 동작하여 최소 개수보다 인스턴스가 띄워�
 
 ### 3.3.2 인프라 관점 결과
 
-<img width="1402" height="504" alt="image" src="https://github.com/user-attachments/assets/093bb2cd-d055-4ed3-afab-ade7a52702d9" />
+<img width="1200" height="800" alt="image" src="https://github.com/user-attachments/assets/093bb2cd-d055-4ed3-afab-ade7a52702d9" />
 
-<img width="2242" height="490" alt="image" src="https://github.com/user-attachments/assets/afbbddcf-c601-4e1a-b140-2c2b8b84865b" />
+<img width="2000" height="1000" alt="image" src="https://github.com/user-attachments/assets/afbbddcf-c601-4e1a-b140-2c2b8b84865b" />
 
 
 - 특정 AZ 인스턴스 stop 정상 동작 확인
@@ -245,7 +245,7 @@ ASG가 정상적으로 동작하여 최소 개수보다 인스턴스가 띄워�
 
 **k6 결과**
 
-<img width="1730" height="1066" alt="image" src="https://github.com/user-attachments/assets/ce04887b-ca96-43de-b0db-821d2eb616a0" />
+<img width="1400" height="1200" alt="image" src="https://github.com/user-attachments/assets/ce04887b-ca96-43de-b0db-821d2eb616a0" />
 
 
 
@@ -260,7 +260,7 @@ ASG가 정상적으로 동작하여 최소 개수보다 인스턴스가 띄워�
 <img width="774" height="466" alt="image" src="https://github.com/user-attachments/assets/d3c188f4-f7a4-4376-94f6-0c35038a89d0" />
 
 
-<img width="2244" height="158" alt="image" src="https://github.com/user-attachments/assets/0cd8e4c7-c316-4412-8df2-cba4aaaecc71" />
+<img width="2244" height="400" alt="image" src="https://github.com/user-attachments/assets/0cd8e4c7-c316-4412-8df2-cba4aaaecc71" />
 
 
 - `/categories` p99: 약 69ms
