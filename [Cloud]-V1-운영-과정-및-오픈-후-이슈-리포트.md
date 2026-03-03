@@ -392,4 +392,4 @@ SSM이 제일 좋긴 한데, 당장 빠르게 적용하려면 동적 IP 관리�
 - 이를 바탕으로 Backend, DB, 인프라 전반에 대한 모니터링 환경을 구축하고, 실제 병목 지점을 기준으로 개선 방향을 정리하였다.
 - 관련 내용은 아래 문서에 별도로 정리한다.
 
-  [👉 모니터링 구축 및 병목 지점 파악](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EA%B5%AC%EC%B6%95-%EB%B0%8F-%EB%B3%91%EB%AA%A9-%EC%A7%80%EC%A0%90-%ED%8C%8C%EC%95%85)
+  [👉 모니터링 구축 및 병목 지점 파악](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D--%EB%B3%91%EB%AA%A9-%EC%A7%80%EC%A0%90-%ED%8C%8C%EC%95%85%EC%9D%84-%EC%9C%84%ED%95%9C-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EA%B5%AC%EC%B6%95)
