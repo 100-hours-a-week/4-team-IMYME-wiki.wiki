@@ -219,12 +219,13 @@ ASG가 정상적으로 동작하여 최소 개수보다 인스턴스가 띄워�
 
 - k6, Grapana 결과 확인 이미지
     
-    ![image.png](attachment:9fc7c867-b98c-4b18-80a6-a28f323f1909:image.png)
+<img width="800" height="700" alt="image" src="https://github.com/user-attachments/assets/7c01cf3a-14e7-4bfd-ae36-75fd6238c7df" />    
+
+<img width="1482" height="154" alt="image" src="https://github.com/user-attachments/assets/c6987515-009b-4231-bff3-acb4b4c97769" />
+
     
-    ![image.png](attachment:edff38e8-d321-4af6-81bb-a2ecbfeba7ed:image.png)
-    
-    ![image.png](attachment:1a990eb7-a654-4f12-b9f1-ff203ab17dba:image.png)
-    
+<img width="1532" height="166" alt="image" src="https://github.com/user-attachments/assets/26002033-39a2-4371-8596-59c8d1a71585" />    
+
 - k6(클라이언트 관점) 기준 p95: 18.3ms
 - Grafana(서버 관점) 기준 `/categories` p95: 3.65ms
 - 5xx 에러율: 0%
