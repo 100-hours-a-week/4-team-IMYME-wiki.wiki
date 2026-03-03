@@ -230,9 +230,10 @@ ASG가 정상적으로 동작하여 최소 개수보다 인스턴스가 띄워�
 
 ### 3.3.2 인프라 관점 결과
 
-![image.png](attachment:87265bac-4f93-4a63-8cf5-db077a0c61ae:image.png)
+<img width="1402" height="504" alt="image" src="https://github.com/user-attachments/assets/093bb2cd-d055-4ed3-afab-ade7a52702d9" />
 
-![image.png](attachment:821f9d8b-8b54-421d-af79-a6a74abfad86:image.png)
+<img width="2242" height="490" alt="image" src="https://github.com/user-attachments/assets/afbbddcf-c601-4e1a-b140-2c2b8b84865b" />
+
 
 - 특정 AZ 인스턴스 stop 정상 동작 확인
 - ASG `InService/Desired < 1` 경고 발생
@@ -244,7 +245,9 @@ ASG가 정상적으로 동작하여 최소 개수보다 인스턴스가 띄워�
 
 **k6 결과**
 
-![image.png](attachment:d07111a9-5f30-4296-a8ca-25ecfe8e1f06:image.png)
+<img width="1730" height="1066" alt="image" src="https://github.com/user-attachments/assets/ce04887b-ca96-43de-b0db-821d2eb616a0" />
+
+
 
 - p95: **20.65ms**
 - 평균 응답: 12.76ms
@@ -254,9 +257,11 @@ ASG가 정상적으로 동작하여 최소 개수보다 인스턴스가 띄워�
 
 **Grafana 결과**
 
-![image.png](attachment:6c572045-5b18-422e-ac43-c36586c4a6f7:image.png)
+<img width="774" height="466" alt="image" src="https://github.com/user-attachments/assets/d3c188f4-f7a4-4376-94f6-0c35038a89d0" />
 
-![image.png](attachment:5571f93d-ef71-47f4-a391-b593475b98c5:image.png)
+
+<img width="2244" height="158" alt="image" src="https://github.com/user-attachments/assets/0cd8e4c7-c316-4412-8df2-cba4aaaecc71" />
+
 
 - `/categories` p99: 약 69ms
 - 장애 시점에 일부 API p95가 600~700ms 구간까지 순간 상승
