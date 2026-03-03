@@ -120,8 +120,7 @@ P95가 21:06분부터 baseline을 넘어 5분동안 지속되고 21:12분에 23.
 
 ### 2.4.3 API 응답시간 지연 알람
 
-<img width="550" height="548" alt="image" src="https://github.com/user-attachments/assets/5d169873-4772-4055-aa29-039d04bb33b3" />
-
+<img width="544" height="540" alt="image" src="https://github.com/user-attachments/assets/e3d0ae65-5262-4e2f-aa3e-556569f38727" />
 
 
 2.4.1 에서 언급한, 5분동안 baseline을 넘은, 21:12분에 23.04ms /categores api 응답시간 지연 감지 알림이 도착
