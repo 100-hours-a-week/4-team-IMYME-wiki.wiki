@@ -42,4 +42,4 @@
 
 ### [V2 중앙 집중식 모니터링 구축 (PLG Stack, CloudWatch)](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V2-%EC%A4%91%EC%95%99-%EC%A7%91%EC%A4%91%EC%8B%9D-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EA%B5%AC%EC%B6%95-(PLG-Stack,-CloudWatch)>)
 
-### [V2 FIS를 활용한 장애 발생 및 대응 시나리오](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%EC%9E%A5%EC%95%A0-%EB%8C%80%EC%9D%91-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4)
+### [V2 FIS를 활용한 장애 발생 및 대응 시나리오](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/V2-FIS%EB%A5%BC-%ED%99%9C%EC%9A%A9%ED%95%9C-%EC%9E%A5%EC%95%A0-%EB%B0%9C%EC%83%9D%EA%B3%BC-%EB%8C%80%EC%9D%91-%EC%8B%9C%EB%82%98%EB%A6%AC%EC%98%A4)
