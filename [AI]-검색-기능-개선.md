@@ -1,4 +1,4 @@
-아래 논문의 내용을 통해 검색 기능을 개선할 예정
+> 아래 논문의 내용을 통해 검색 기능을 개선할 예정
 
 # [논문 리뷰] Scalable Distributed Vector Search via Accuracy Preserving Index Construction (SPIRE)
 
