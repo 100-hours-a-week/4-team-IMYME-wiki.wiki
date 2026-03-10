@@ -45,8 +45,6 @@ Kubernetes는 애플리케이션 단위(Pod)의 상태를 지속적으로 감시
 
 즉, 서버 중심 복구에서 애플리케이션 중심 복구로 전환한다.
 
----
-
 ### ② 애플리케이션 단위 수평 확장 (HPA)
 
 V3의 챌린지 모드와 같이 특정 시간대에 트래픽이 집중되는 구조에서는, 서버 단위가 아닌 서비스 단위 확장이 필요하다.
@@ -145,7 +143,7 @@ V2에서 확보한 **“가용성 중심 운영”** 특성을 유지하면서, 
     - 같은 애플리케이션 Pod를 **서로 다른 Worker Node에 분산 배치**
     - 특정 Worker Node 장애 시에도 **다른 노드의 Pod가 지속적으로 서비스 제공**
   - 특히 챌린지 모드와 같이 특정 시간대에 트래픽이 집중되는 상황에서도 **Pod 분산 배치를 통해 운영 안정성을 확보**할 수 있다.
-  - 자세한 근거는 [3.5 Node 스펙 산정](#) 에서 확인할 수 있다.
+  - 자세한 근거는 [3.5 Node 스펙 산정](#35-node-스펙-산정) 에서 확인할 수 있다.
 
 ### 2.2.3 Control Plane과 워크로드 분리
 
@@ -161,14 +159,14 @@ Kubernetes는 Pod 네트워크를 직접 구현하지 않기 때문에, Pod 간 
 
 본 프로젝트에서는 대표적인 CNI 후보인 **Flannel, Calico, Cilium**을 비교하여 최종적으로 **Calico를 선택하였다.**
 
-| 항목            | Flannel       | **✅** Calico | Cilium    |
-| --------------- | ------------- | ------------- | --------- |
-| 네트워크 방식   | VXLAN Overlay | BGP / VXLAN   | eBPF      |
-| NetworkPolicy   | ❌ 지원 안함  | ✔ 지원        | ✔ 지원    |
-| 보안 제어       | 어려움        | 가능          | 매우 강력 |
-| 성능            | 보통          | 좋음          | 매우 좋음 |
-| 운영 난이도     | 매우 쉬움     | 보통          | 어려움    |
-| 대규모 클러스터 | 제한적        | 적합          | 매우 적합 |
+| 항목            | Flannel       | ✅ Calico   | Cilium    |
+| --------------- | ------------- | ----------- | --------- |
+| 네트워크 방식   | VXLAN Overlay | BGP / VXLAN | eBPF      |
+| NetworkPolicy   | x 지원 안함   | o 지원      | o 지원    |
+| 보안 제어       | 어려움        | 가능        | 매우 강력 |
+| 성능            | 보통          | 좋음        | 매우 좋음 |
+| 운영 난이도     | 매우 쉬움     | 보통        | 어려움    |
+| 대규모 클러스터 | 제한적        | 적합        | 매우 적합 |
 
 - **Flannel 제외 이유**
   - Flannel은 설정이 간단하고 설치가 쉬운 장점이 있지만 **NetworkPolicy를 지원하지 않는다.**
@@ -297,21 +295,20 @@ kube-proxy는 노드 네트워크 레벨에서 Service 트래픽을 Pod로 전�
 
   - Kubernetes Control Plane은 **3개의 Master Node로 구성하여 HA 구조를 적용**하였다.
   - Master Node는 **etcd quorum 구조를 유지하기 위해 2:1 형태로 AZ에 분산 배치**하였다.
+  - Worker Node 역시 서로 다른 AZ에 배치하여 특정 AZ 장애 시에도 애플리케이션 Pod가 지속적으로 서비스될 수 있도록 구성하였다.
 
   ```
   mine-subnet-private-1 (ap-northeast-2d)
   → master1
   → master2
   → worker1
+  → worker3
 
   mine-subnet-private-2 (ap-northeast-2c)
   → master3
   → worker2
-  → worker3
   → worker4
   ```
-
-  - Worker Node 역시 서로 다른 AZ에 배치하여 특정 AZ 장애 시에도 애플리케이션 Pod가 지속적으로 서비스될 수 있도록 구성하였다.
 
 - **Control Plane Endpoint 단일화**
   - Worker Node 및 Kubernetes 컴포넌트는 **Internal NLB Endpoint를 통해 kube-apiserver에 접근**한다.
@@ -495,8 +492,6 @@ Kubernetes 클러스터 내부에서는 Pod 간 통신이 기본적으로 허용
 
 본 프로젝트는 하나의 Kubernetes 클러스터 안에서 **애플리케이션 워크로드와 시스템 컴포넌트를 분리하여 관리**하기 위해 Namespace를 구분하였다.
 
-현재는 **스테이징 클러스터 기준 설계**이므로, 환경별 분리보다는 **역할 기반 Namespace 구성**을 적용하였다.
-
 | Namespace          | 구성 요소                                          | 역할                                           |
 | ------------------ | -------------------------------------------------- | ---------------------------------------------- |
 | `mine-app`         | Fe,Be, AI, Service, Ingress 리소스                 | MINE 서비스 애플리케이션 워크로드              |
@@ -509,7 +504,7 @@ Namespace는 다음 원칙에 따라 구성하였다.
 
 - **애플리케이션 워크로드와 시스템 컴포넌트를 분리**한다.
 - **Ingress 계층은 별도 Namespace**로 운영하여 외부 트래픽 처리 영역을 명확히 구분한다.
-- 현재는 단일 스테이징 클러스터 기준으로 단순한 구조를 유지하되, 향후 운영 환경 확장 시 구조를 확장할 수 있도록 고려한다.(`mine-staging` , `mine-prod`)
+- 현재는 단일 클러스터 기준으로 단순한 구조를 유지하되, 향후 운영 환경 확장 시 구조를 확장할 수 있도록 고려한다.(`mine-staging` , `mine-prod`)
 
 본 프로젝트의 주요 Kubernetes 리소스는 다음과 같이 Namespace 기준으로 배치한다.
 
@@ -760,7 +755,6 @@ Deployment는 내부적으로 ReplicaSet을 생성하여 **지정된 Pod 수를 
 
 - Traefik은 외부 트래픽을 클러스터 내부 서비스로 전달하는 **Ingress Controller** 역할을 수행한다.
 - Ingress 계층이 단일 Pod로 구성될 경우 해당 Pod 장애 시 클러스터 전체의 트래픽 유입이 중단될 수 있으므로 **Ingress 계층 역시 다중 Replica로 구성할 필요가 있다.**
-- 현재 Worker Node가 3대인 구조를 고려하여 각 Node에 분산 배치될 수 있도록 **2개의 Replica로 구성하였다.**
 
 ### 3.4.4 공통 설정
 
@@ -959,7 +953,7 @@ CPU 사용률은 Kubernetes에서 가장 일반적으로 사용되는 HPA 기준
 
 ### 3.6.2 Backend HPA 정책
 
-Backend는 현재 **기본 Replica 3개**로 구성되어 있으며, 이는 Worker Node 3대 구조에서 Pod를 각 Node에 분산 배치하여 기본 가용성을 확보하기 위한 값이다.
+Backend는 현재 **기본 Replica 3개**로 구성되어 있으며, 이는 Worker Node 4대 구조에서 Pod를 각 Node에 분산 배치하여 기본 가용성을 확보하기 위한 값이다.
 
 다만 피크 시간대에는 일시적인 요청 집중이 발생할 수 있으므로, 기본 Replica를 유지하면서도 **제한적인 범위 내에서 자동 확장**이 가능하도록 HPA를 설정한다.
 
@@ -1017,7 +1011,7 @@ Traefik에 HPA를 적용하지 않은 이유는 다음과 같다.
 
 - 현재 서비스 규모에서는 **Replica 2개로도 기본 가용성 확보 가능**
 - Backend, AI와 달리 비즈니스 로직을 직접 처리하지 않는 **상대적으로 경량 프록시 계층**
-- 현재 Worker Node 3대 구조에서는 Traefik까지 자동 확장 대상으로 포함할 경우, 전체 Node 자원 여유가 더 빠르게 줄어들 수 있음
+- 현재 Worker Node 4대 구조에서는 Traefik까지 자동 확장 대상으로 포함할 경우, 전체 Node 자원 여유가 더 빠르게 줄어들 수 있음
 - 우선은 Backend / AI를 주요 확장 대상으로 두는 것이 더 효과적
 
 따라서 본 프로젝트에서는 Traefik은 **고정 Replica 2개로 운영**하고, HPA 적용 대상에서는 제외하였다.
@@ -1535,26 +1529,28 @@ etcd quorum 상실 시 다음 절차로 복구를 수행한다.
 ### 3) 대응 방법
 
 1. **Pending Pod 원인 확인**
+
    - 먼저 `Pending` 상태 Pod의 이벤트를 확인하여 **CPU 부족, 메모리 부족, 스케줄링 제약 여부**를 확인한다.
    - 예시 : `0/3 nodes are available: 3 Insufficient cpu` → 노드에 CPU 자원이 부족하여 Pod 배치 실패
 
-| 확인 목적                   | 명령어                                        | 의미                         |
-| --------------------------- | --------------------------------------------- | ---------------------------- |
-| Pod 스케줄링 실패 원인 확인 | `kubectl describe pod <pod>`                  | CPU / Memory 부족 여부 확인  |
-| 클러스터 이벤트 확인        | `kubectl get events --sort-by=.lastTimestamp` | FailedScheduling 이벤트 확인 |
+   | 확인 목적                   | 명령어                                        | 의미                         |
+   | --------------------------- | --------------------------------------------- | ---------------------------- |
+   | Pod 스케줄링 실패 원인 확인 | `kubectl describe pod <pod>`                  | CPU / Memory 부족 여부 확인  |
+   | 클러스터 이벤트 확인        | `kubectl get events --sort-by=.lastTimestamp` | FailedScheduling 이벤트 확인 |
 
 1. **노드 자원 상태 확인**
+
    - 노드 자원이 실제로 포화 상태인지 확인한다.
    - 이를 통해 **일시적 트래픽 증가인지, 구조적인 자원 부족인지** 판단할 수 있다.
 
-| 확인 목적                     | 명령어                         |
-| ----------------------------- | ------------------------------ |
-| 노드 CPU / Memory 사용률 확인 | `kubectl top nodes`            |
-| Pod 자원 사용량 확인          | `kubectl top pods -A`          |
-| 노드 allocatable 자원 확인    | `kubectl describe node <node>` |
-| HPA 동작 상태 확인            | `kubectl get hpa`              |
+   | 확인 목적                     | 명령어                         |
+   | ----------------------------- | ------------------------------ |
+   | 노드 CPU / Memory 사용률 확인 | `kubectl top nodes`            |
+   | Pod 자원 사용량 확인          | `kubectl top pods -A`          |
+   | 노드 allocatable 자원 확인    | `kubectl describe node <node>` |
+   | HPA 동작 상태 확인            | `kubectl get hpa`              |
 
-3. **운영 대응 전략**
+1. **운영 대응 전략**
 
 - 단기 대응
   - 일시적인 트래픽 증가로 인해 Pod Pending이 발생한 경우 다음 방식으로 대응할 수 있다.
@@ -1611,17 +1607,17 @@ Kubernetes 환경에서는 데이터베이스 계정, API Key, JWT Secret 등 **
 
 본 프로젝트에서는 Kubernetes 환경의 Secret 관리 방식을 검토한 결과 **AWS Systems Manager Parameter Store와 External Secrets Operator(ESO)를 연계하는 방식**을 선택하였다.
 
-**1) Secret 관리 방식 후보 검토**
+### 1) Secret 관리 방식 후보 검토
 
 Kubernetes 환경에서 Secret을 관리하기 위해 다음 세 가지 방식을 검토하였다.
 
-| 방식                                | 개요                                                                                     | 장점                                                         | 한계                                                            |
-| ----------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------- |
-| **Sealed Secrets**                  | Secret을 암호화하여 Git 저장소에 저장하고 Controller가 복호화하여 Kubernetes Secret 생성 | GitOps 환경과의 통합이 용이                                  | Secret 원본이 Git에 존재하며 기존 AWS Secret 관리 체계와 분리됨 |
-| **SSM + 수동 주입 방식**            | SSM Parameter Store에 저장된 값을 배포 과정에서 스크립트로 Kubernetes Secret에 주입      | 구현이 단순하고 기존 방식 유지 가능                          | GitOps 환경에서 재현성이 낮고 배포 과정에 수동 단계가 필요      |
-| **SSM + External Secrets Operator** | SSM Parameter Store의 값을 ESO가 읽어 Kubernetes Secret으로 자동 동기화                  | 기존 AWS Secret 관리 체계 유지, Kubernetes와 자연스럽게 연동 | 초기 설정이 다소 필요                                           |
+| 구분     | Sealed Secrets                                                                           | SSM + 수동 주입 방식                                                                | ✅ SSM + External Secrets Operator                                      |
+| -------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **개요** | Secret을 암호화하여 Git 저장소에 저장하고 Controller가 복호화하여 Kubernetes Secret 생성 | SSM Parameter Store에 저장된 값을 배포 과정에서 스크립트로 Kubernetes Secret에 주입 | SSM Parameter Store의 값을 ESO가 읽어 Kubernetes Secret으로 자동 동기화 |
+| **장점** | GitOps 환경과의 통합이 용이                                                              | 구현이 단순하고 기존 방식 유지 가능                                                 | 기존 AWS Secret 관리 체계 유지, Kubernetes와 자연스럽게 연동            |
+| **한계** | Secret 원본이 Git에 존재하며 기존 AWS Secret 관리 체계와 분리됨                          | GitOps 환경에서 재현성이 낮고 배포 과정에 수동 단계가 필요                          | 초기 설정이 다소 필요                                                   |
 
-**2) SSM + ESO 선택 이유**
+### 2) SSM + ESO 선택 이유
 
 본 프로젝트는 AWS 기반 인프라 환경에서 기존 V2에서도 **SSM Parameter Store를 통해 Secret을 관리**하고 있었다.
 
@@ -1636,7 +1632,7 @@ Kubernetes 환경에서 Secret을 관리하기 위해 다음 세 가지 방식�
 
 External Secrets Operator는 SSM에 저장된 값을 읽어 **Kubernetes Secret으로 자동 동기화**하므로 위 요구사항을 모두 충족한다.
 
-**3) 적용 구조**
+### 3) 적용 구조
 
 본 프로젝트의 Secret 관리 구조는 다음과 같다.
 
@@ -1655,7 +1651,7 @@ Deployment → Pod 환경 변수 주입
 
 이를 통해 **Secret 원본은 AWS에서 관리하고, Kubernetes 내부에서는 표준 Secret 리소스로 사용**하는 구조를 구성하였다.
 
-**4) Secret 관리 컴포넌트 분리를 위한 네임스페이스 구성**
+### 4) Secret 관리 컴포넌트 분리를 위한 네임스페이스 구성
 
 Secret 동기화 및 GitOps 운영 컴포넌트를 명확하게 분리하기 위해 Kubernetes 클러스터에 **추가 네임스페이스를 구성하였다.**
 
