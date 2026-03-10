@@ -1,3 +1,49 @@
+# Kubernetes 클러스터 설계
+
+### 목차
+
+- [1. 도입 배경](#1-도입배경)
+
+  - [1.1 V2 구조의 한계](#11-v2-구조의-한계)
+  - [1.2 Kubernetes 도입 목적](#12-kubernetes-도입-목적)
+  - [1.3 클러스터 구성 방식 선정 배경 - kubeadm](#13-클러스터-구성-방식-선정-배경---kubeadm)
+
+- [2. 전체 아키텍처 설계](#2-전체-아키텍처-설계)
+
+  - [2.1 Kubernetes 적용 범위](#21-kubernetes-적용-범위)
+  - [2.2 클러스터 구성](#22-클러스터-구성)
+  - [2.3 네트워크 구조](#23-네트워크-구조)
+
+- [3. 워크로드 설계](#3-워크로드-설계)
+
+  - [3.1 워크로드 구성 개요](#31-워크로드-구성-개요)
+  - [3.2 Namespace 구성](#32-namespace-구성)
+  - [3.3 Pod 리소스 설계](#33-pod-리소스-설계)
+  - [3.4 Deployment 설계](#34-deployment-설계)
+  - [3.5 Node 스펙 산정](#35-node-스펙-산정)
+  - [3.6 HPA(Horizontal Pod Autoscaler) 구성](#36-hpahorizontal-pod-autoscaler-구성)
+  - [3.7 워크로드 배치 전략](#37-워크로드-배치-전략)
+  - [3.8 헬스체크 및 복구 전략](#38-헬스체크-및-복구-전략)
+
+- [4. 운영 전략](#4-운영-전략)
+
+  - [4.1 배포 전략](#41-배포-전략)
+  - [4.2 CI/CD 전략 : GitHub Actions + ECR + Helm + ArgoCD](#42-cicd-전략--github-actions--ecr--helm--argocd)
+  - [4.3 장애 복구 전략](#43-장애-복구-전략)
+  - [4.4 모니터링 전략](#44-모니터링-전략)
+
+- [5. 설정 관리 전략](#5-설정-관리-전략)
+
+  - [5.1 환경 변수 관리](#51-환경-변수-관리)
+    - [5.1.1 ConfigMap과 Secret 구분](#511-configmap과-secret-구분)
+    - [5.1.2 Secret 관리 : SSM Parameter Store + External Secrets Operator(ESO)](#512-secret-관리--ssm-parameter-store--external-secrets-operatoreso)
+
+- [6. 향후 확장 방향](#6-향후-확장-방향)
+  - [6.1 관리형 Kubernetes(EKS) 전환](#61-관리형-kuberneteseks-전환)
+  - [6.2 클러스터 확장 및 자원 운영 고도화](#62-클러스터-확장-및-자원-운영-고도화)
+  - [6.3 배포 전략 고도화](#63-배포-전략-고도화)
+  - [6.4 클러스터 자동 확장](#64-클러스터-자동-확장)
+
 # 1. 도입배경
 
 ## 1.1 V2 구조의 한계
