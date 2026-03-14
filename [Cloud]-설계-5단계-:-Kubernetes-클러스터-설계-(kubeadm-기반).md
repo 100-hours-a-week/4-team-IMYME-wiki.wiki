@@ -26,7 +26,6 @@
   - [4.1 배포 전략](#41-배포-전략)
   - [4.2 CI/CD 전략 : GitHub Actions + ECR + Helm + ArgoCD](#42-cicd-전략--github-actions--ecr--helm--argocd)
   - [4.3 장애 복구 전략](#43-장애-복구-전략)
-  - [4.4 모니터링 전략](#44-모니터링-전략)
 
 - [5. 설정 관리 전략](#5-설정-관리-전략)
   - [5.1 환경 변수 관리](#51-환경-변수-관리)
@@ -1611,13 +1610,13 @@ etcd quorum 상실 시 다음 절차로 복구를 수행한다.
     ```
   - Cluster Autoscaler는 `kube-system` 네임스페이스에서 Pod 형태로 실행되며 Worker Node의 Auto Scaling Group과 연동되어 동작한다.
 
-# 4. 설정 관리 전략
+# 5. 설정 관리 전략
 
-## 4.1 환경 변수 관리
+## 5.1 환경 변수 관리
 
 Kubernetes 환경에서는 애플리케이션 이미지와 실행 설정을 분리하여 관리하는 것이 중요하다. 본 프로젝트에서는 환경 변수 관리를 위해 **ConfigMap**과 **Secret**을 구분하여 사용한다.
 
-### 4.1.1 ConfigMap과 Secret 구분
+### 5.1.1 ConfigMap과 Secret 구분
 
 Kubernetes의 ConfigMap은 **민감하지 않은 일반 설정값**을 저장하는 리소스이며, Secret은 **비밀번호, 토큰, API Key와 같은 민감 정보**를 저장하는 리소스이다.
 
@@ -1630,7 +1629,7 @@ Kubernetes의 ConfigMap은 **민감하지 않은 일반 설정값**을 저장하
 
 이를 통해 애플리케이션 설정과 민감 정보를 분리하고, 배포 시 필요한 환경 변수를 보다 명확하게 관리하도록 설계하였다.
 
-### 4.1.2 Secret 관리 : SSM Parameter Store + External Secrets Operator(ESO)
+### 5.1.2 Secret 관리 : SSM Parameter Store + External Secrets Operator(ESO)
 
 Kubernetes 환경에서는 데이터베이스 계정, API Key, JWT Secret 등 **민감한 정보를 안전하게 관리하는 체계**가 필요하다.
 
@@ -1700,13 +1699,13 @@ External Secrets Operator는 `external-secrets` 네임스페이스에서 실행�
 
 이를 통해 **Secret 관리 컴포넌트와 애플리케이션 워크로드를 분리하여 운영 안정성과 관리성을 확보하였다.**
 
-# 5. 향후 확장 방향
+# 6. 향후 확장 방향
 
 현재 V3 인프라는 kubeadm 기반 Kubernetes 클러스터를 직접 구성하여 운영하는 구조로 설계하였다. 이는 Kubernetes의 동작 원리를 이해하고 서비스에 맞는 클러스터 구조를 직접 설계하기 위한 목적을 가진다.
 
 향후 서비스 규모가 확대되고 운영 환경이 안정화될 경우, 다음과 같은 방향으로 인프라 확장을 고려할 수 있다.
 
-### 5.1 관리형 Kubernetes(EKS) 전환
+### 6.1 관리형 Kubernetes(EKS) 전환
 
 현재는 kubeadm 기반으로 Control Plane과 Worker Node를 직접 관리하는 구조이지만, 서비스 규모가 증가하고 운영 부담이 커질 경우 **Amazon EKS 기반 관리형 Kubernetes 환경으로 전환**을 고려할 수 있다.
 
@@ -1716,7 +1715,7 @@ External Secrets Operator는 `external-secrets` 네임스페이스에서 실행�
 - Kubernetes 버전 관리 및 업그레이드 안정성 확보
 - AWS 서비스와의 통합 운영 환경 강화
 
-### 5.2 클러스터 확장 및 자원 운영 고도화
+### 6.2 클러스터 확장 및 자원 운영 고도화
 
 현재 클러스터는 초기 서비스 규모를 고려하여 제한된 Worker Node와 Pod 수를 기준으로 설계하였다.
 
@@ -1728,7 +1727,7 @@ External Secrets Operator는 `external-secrets` 네임스페이스에서 실행�
 
 이를 통해 서비스 부하 증가 상황에서도 안정적인 처리 성능을 유지할 수 있도록 한다.
 
-### 5.3 배포 전략 고도화
+### 6.3 배포 전략 고도화
 
 현재 배포 전략은 Kubernetes 기본 Deployment의 **RollingUpdate 방식**을 사용하여 무중단 배포를 수행하도록 설계하였다.
 
@@ -1740,7 +1739,7 @@ External Secrets Operator는 `external-secrets` 네임스페이스에서 실행�
 
 이를 통해 배포 과정에서 발생할 수 있는 서비스 영향도를 최소화하고 안정적인 운영 환경을 구축할 수 있다.
 
-### 5.4 클러스터 자동 확장
+### 6.4 클러스터 자동 확장
 
 현재는 HPA 기반 Pod 확장을 중심으로 자원을 관리하도록 설계하였다.
 
