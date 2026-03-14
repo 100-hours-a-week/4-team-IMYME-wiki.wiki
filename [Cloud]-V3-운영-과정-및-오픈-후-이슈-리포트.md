@@ -2,7 +2,7 @@
 
 ### 📌 설계 문서 참조 (4단계)
 
-- [설계 5단계: Kubernetes 클러스터 설계 (kubeadm 기반)](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%84%A4%EA%B3%84-5%EB%8B%A8%EA%B3%84-:-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%84%A4%EA%B3%84-(kubeadm-%EA%B8%B0%EB%B0%98)#33-pod-%EB%A6%AC%EC%86%8C%EC%8A%A4-%EC%84%A4%EA%B3%84>)
+- [설계 5단계: Kubernetes 클러스터 설계 (kubeadm 기반)](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%84%A4%EA%B3%84-5%EB%8B%A8%EA%B3%84-:-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%84%A4%EA%B3%84-(kubeadm-%EA%B8%B0%EB%B0%98))
 
 # 1. 문서 작성 배경 및 범위
 
