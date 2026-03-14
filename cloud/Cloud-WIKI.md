@@ -52,8 +52,6 @@
 
 ### [V3 운영과정 및 오픈 후 이슈 리포트](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-V3-%EC%9A%B4%EC%98%81-%EA%B3%BC%EC%A0%95-%EB%B0%8F-%EC%98%A4%ED%94%88-%ED%9B%84-%EC%9D%B4%EC%8A%88-%EB%A6%AC%ED%8F%AC%ED%8A%B8)
 
-###[V3 Kubernetes 클러스터 Control Plane 구축 가이드
-](V3 Kubernetes 클러스터 Control Plane 구축 가이드)
+### [V3 Kubernetes 클러스터 Control Plane 구축 가이드](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/V3-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-Control-Plane-%EA%B5%AC%EC%B6%95-%EA%B0%80%EC%9D%B4%EB%93%9C)
 
-###[V3 Kubernetes 클러스터 Worker Node 구축 가이드
-](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/V3-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-Worker-Node-%EA%B5%AC%EC%B6%95-%EA%B0%80%EC%9D%B4%EB%93%9C)
+### [V3 Kubernetes 클러스터 Worker Node 구축 가이드](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/V3-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-Worker-Node-%EA%B5%AC%EC%B6%95-%EA%B0%80%EC%9D%B4%EB%93%9C)
