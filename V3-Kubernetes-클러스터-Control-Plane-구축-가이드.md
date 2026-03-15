@@ -18,7 +18,7 @@
 10. 최종 검증 및 운영 전환 준비 완료
 
 ## 1.3 클러스터 아키텍쳐
-<img width="1672" height="700" alt="image" src="https://github.com/user-attachments/assets/c0d26972-1a35-47e6-a2a2-0237de0b1124" />
+<img width="1672" height="500" alt="image" src="https://github.com/user-attachments/assets/c0d26972-1a35-47e6-a2a2-0237de0b1124" />
 
 # 2. 사전 준비 및 노드/AMI 베이스 정리
 
