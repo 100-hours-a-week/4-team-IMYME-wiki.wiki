@@ -108,7 +108,7 @@ Algorithm 1에서 **임계값 $U_h$**를 0으로 설정하거나(무조건 분�
 
 ### **Phase 2: 로짓(Logit) 기반 선호도 확률 추출**
 
-> **📚 출처**: 논문 Section 5.1 "Experimental Setup - Models"
+> **출처**: 논문 Section 5.1 "Experimental Setup - Models"
 > 
 
 LLM이 생성한 텍스트 답변('1' 또는 '2')만 보는 것이 아니라, 내부 확률값을 직접 추출하여 P(A>B)*P*(*A*>*B*)를 계산합니다. `google.genai` SDK(Vertex AI)를 사용하여 최신 API 스펙에 맞게 구현합니다.
