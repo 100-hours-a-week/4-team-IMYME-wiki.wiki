@@ -107,6 +107,10 @@ Kubernetes는 Deployment 및 HPA(Horizontal Pod Autoscaler)를 통해:
 
 # 2. 전체 아키텍처 설계
 
+> 아키텍처 구조도
+
+<img width="612" height="741" alt="Image" src="https://github.com/user-attachments/assets/8158d3d7-a303-43f2-8914-4d2fd22bf46f" />
+
 ## 2.1 Kubernetes 적용 범위
 
 V3 아키텍처에서는 Kubernetes(kubeadm)를 도입하여 컨테이너 기반 애플리케이션의 운영 자동화와 확장성을 확보하고자 한다.

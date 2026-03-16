@@ -2,7 +2,7 @@
 
 ### 📌 설계 문서 참조 (4단계)
 
-- [설계 5단계: Kubernetes 클러스터 설계 (kubeadm 기반)](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%84%A4%EA%B3%84-5%EB%8B%A8%EA%B3%84-:-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%84%A4%EA%B3%84-(kubeadm-%EA%B8%B0%EB%B0%98))
+- [설계 5단계: Kubernetes 클러스터 설계 (kubeadm 기반)](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%84%A4%EA%B3%84-5%EB%8B%A8%EA%B3%84-:-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%84%A4%EA%B3%84-(kubeadm-%EA%B8%B0%EB%B0%98)>)
 
 # 1. 문서 작성 배경 및 범위
 
@@ -34,7 +34,7 @@ V3는 기존 V2의 **Docker 기반 3-Tier 인프라에서 Kubernetes 기반 컨�
 
 ## 1.3 아키텍처
 
-> 아키텍처 추가 예정
+<img width="612" height="741" alt="Image" src="https://github.com/user-attachments/assets/8158d3d7-a303-43f2-8914-4d2fd22bf46f" />
 
 # 2. 설계 대비 변경·보완 사항
 
