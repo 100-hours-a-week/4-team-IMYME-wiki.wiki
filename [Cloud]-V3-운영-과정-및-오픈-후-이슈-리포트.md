@@ -1,6 +1,6 @@
 # 📘 V3 운영 과정 및 오픈 후 이슈 리포트
 
-### 📌 설계 문서 참조 (4단계)
+### 📌 설계 문서 참조
 
 - [설계 5단계: Kubernetes 클러스터 설계 (kubeadm 기반)](<https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BCloud%5D-%EC%84%A4%EA%B3%84-5%EB%8B%A8%EA%B3%84-:-Kubernetes-%ED%81%B4%EB%9F%AC%EC%8A%A4%ED%84%B0-%EC%84%A4%EA%B3%84-(kubeadm-%EA%B8%B0%EB%B0%98)>)
 
