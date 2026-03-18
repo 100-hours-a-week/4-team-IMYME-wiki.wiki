@@ -23,7 +23,7 @@
 ## 1.4 인프라 아키텍쳐
 
 
-<img width="1572" height="1000" alt="image" src="https://github.com/user-attachments/assets/2f8fb3d1-217d-41ab-8cee-079295d3a02c" />
+<img width="1572" height="800" alt="image" src="https://github.com/user-attachments/assets/2f8fb3d1-217d-41ab-8cee-079295d3a02c" />
 
 
 
