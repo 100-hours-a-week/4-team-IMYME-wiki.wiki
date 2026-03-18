@@ -21,7 +21,7 @@
 <img width="1672" height="500" alt="image" src="https://github.com/user-attachments/assets/c8d26cd9-5520-4a00-85bc-b1f903bd093e" />
 
 ## 1.4 인프라 아키텍쳐
-<img width="1776" height="1500" alt="image" src="https://github.com/user-attachments/assets/384e2194-1d4c-468f-aabe-59bab86e2d91" />
+<img width="1776" height="1300" alt="image" src="https://github.com/user-attachments/assets/384e2194-1d4c-468f-aabe-59bab86e2d91" />
 
 
 
