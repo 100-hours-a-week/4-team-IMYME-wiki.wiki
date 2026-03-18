@@ -30,9 +30,9 @@
 
 ## 1.3 아키텍처
 
-> V2 최종 아키텍처는 설계안 대비 AI 비동기 처리를 위한 MQ 계층이 추가되었다.
+> V2 최종 아키텍처는 설계안 대비 AI 비동기 처리를 위한 MQ가 추가되었다.
 
-<img width="529" height="658" alt="Image" src="https://github.com/user-attachments/assets/4c17fd55-9b09-444e-ac8a-4b7dfc74faf8" />
+<img width="721" height="673" alt="image" src="https://github.com/user-attachments/assets/6537a91b-8063-4adb-8c3f-a5280761f295" />
 
 # 2. 설계 대비 변경·보완 사항
 
