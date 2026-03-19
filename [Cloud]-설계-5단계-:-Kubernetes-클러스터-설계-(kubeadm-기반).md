@@ -1364,6 +1364,10 @@ spring:
 
 ## 4.2 CI/CD 전략 : GitHub Actions + ECR + Helm + ArgoCD
 
+> 흐름 구성도
+<img width="749" height="286" alt="image" src="https://github.com/user-attachments/assets/a2c94bd9-4fc0-46f3-8f3e-b86316cb05d5" />
+
+
 본 프로젝트는 Kubernetes 환경에서의 선언형 배포와 운영 일관성을 확보하기 위해 **GitHub Actions 기반 CI + ArgoCD 기반 CD** 구조를 채택하였다.
 
 기존 V2 환경에서는 GitHub Actions에서 Docker 이미지를 빌드한 후 SSM을 통해 EC2 인스턴스에 접속하여 `docker compose` 기반으로 배포를 수행하였다.
