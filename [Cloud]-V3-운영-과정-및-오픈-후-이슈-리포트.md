@@ -34,7 +34,7 @@ V3는 기존 V2의 **Docker 기반 3-Tier 인프라에서 Kubernetes 기반 컨�
 
 ## 1.3 아키텍처
 
-<img width="812" height="941" alt="Image" src="https://github.com/user-attachments/assets/8158d3d7-a303-43f2-8914-4d2fd22bf46f" />
+<img width="812" height="941" alt="image" src="https://github.com/user-attachments/assets/583003a4-3879-47ac-a32c-43df6ddadc0d" />
 
 # 2. 설계 대비 변경·보완 사항
 
