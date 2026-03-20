@@ -110,7 +110,7 @@ Kubernetes는 Deployment 및 HPA(Horizontal Pod Autoscaler)를 통해:
 
 > 아키텍처 구조도
 
-<img width="812" height="941" alt="Image" src="https://github.com/user-attachments/assets/8158d3d7-a303-43f2-8914-4d2fd22bf46f" />
+<img width="698" height="789" alt="image" src="https://github.com/user-attachments/assets/092ad29f-2e12-4430-8e39-02796a57866c" />
 
 ## 2.1 Kubernetes 적용 범위
 
