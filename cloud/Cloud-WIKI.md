@@ -1,6 +1,6 @@
 # 말하면서 내 것으로, MINE Cloud Wiki
 
-### [서비스 바로가기](여기에_서비스_URL_삽입)
+### [MINE 체험하러 가기](https://imymemine.kr/)
 
 [Cloud Repository 바로가기](https://github.com/100-hours-a-week/4-team-MINE-cloud)
 
