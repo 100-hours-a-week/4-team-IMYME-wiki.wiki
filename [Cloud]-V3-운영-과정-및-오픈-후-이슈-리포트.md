@@ -318,3 +318,58 @@ kubectl delete namespace mine-app-test
   - 테스트 환경 배포 시 **운영 자원 영향 범위 확인**
 
 - 이를 통해 향후 테스트 환경이 운영 서비스에 영향을 주지 않도록 운영 기준을 보완하였다.
+
+## 3.3 Kubernetes 환경에서 GCP 인증 방식 차이로 인한 Vertex AI 초기화 실패
+
+### 3.3.1 이슈 개요
+
+- V3 Kubernetes 환경에서 AI 서버 기동 시 Vertex AI Client 초기화에 실패하는 문제가 발생하였다.
+- 로그에서 다음과 같은 오류가 확인되었다.
+  ```
+  Failed to initialize Vertex AI client: Expecting value: line 1 column 1 (char 0)
+  ```
+- 해당 오류로 인해 V3에서 새롭게 도입된 **챌린지 기능의 평가 로직이 정상 동작하지 않는 문제가 발생하였다.**
+
+- 챌린지 기능은 사용자 간 결과를 비교하여 랭킹을 산정하는 구조이며, 이 과정에서 **Vertex AI의 logprobs 옵션을 활용해 토큰 단위 확률(로짓 값)을 기반으로 점수를 계산**하고 있다.
+
+- 따라서 Vertex AI Client 초기화 실패로 인해 챌린지 평가 로직이 정상적으로 수행되지 않아, 랭킹 산정 기능이 동작하지 않는 문제가 발생하였다.
+
+### 3.3.2 원인 분석
+
+- AI 서버는 `GCP_SA_JSON_STR` 환경 변수에 포함된 **GCP Service Account JSON 문자열**을 기반으로 Vertex AI Client를 초기화하도록 구현되어 있었다.
+- 기존 release 환경에서는:
+  - SSM Parameter Store 값을 가져와 `.env` 파일로 생성한 뒤 애플리케이션에 주입하는 방식 사용
+  - 이 과정에서 JSON 문자열을 감싸고 있던 작은따옴표(`'`)가 제거되어 정상적인 JSON 형태로 적용됨
+- 반면 Kubernetes 운영 환경에서는:
+  - **SSM Parameter Store + External Secrets Operator(ESO)** 구조를 사용하여 Secret을 주입
+  - Parameter Store에 저장된 문자열이 **가공 없이 그대로 환경 변수로 전달됨**
+- 이로 인해 `GCP_SA_JSON_STR` 값에 포함되어 있던 작은따옴표(`'`)까지 그대로 주입되었고, 애플리케이션에서 이를 JSON으로 파싱하는 과정에서 오류가 발생하였다.
+- 즉 동일한 Parameter Store 값을 사용하더라도,
+  - release: `.env` 변환 과정에서 문자열 정리됨
+  - Kubernetes: 원본 그대로 주입됨
+    이라는 **환경 변수 주입 방식 차이**로 인해 운영 환경에서만 문제가 발생한 것이 원인이었다.
+
+### 3.3.3 해결 방법
+
+- Kubernetes 운영 환경 전용으로 파라미터 스토어에 `GCP_SA_JSON_STR` 값을 별도로 분리하여 관리하도록 변경하였다.
+- 해당 값을 SSM Parameter Store에 저장할 때:
+  - JSON 문자열 앞뒤의 작은따옴표(`'`)를 제거한 **순수 JSON 형태로 저장**
+- ESO를 통해 해당 값을 Kubernetes Secret으로 주입하도록 수정하였다.
+- 이후 AI Deployment를 재시작하여 변경된 환경 변수를 반영하였다.
+  ```
+  kubectl rollout restart deploy ai -n mine-app
+  ```
+- 적용 이후 Vertex AI Client가 정상적으로 초기화되고, 챌린지 모드의 AI 기능이 정상 동작하는 것을 확인하였다.
+
+### 3.3.4 운영 관점 회고
+
+- 동일한 Parameter Store 값을 사용하더라도, **환경 변수 주입 방식(.env vs Secret/ESO)에 따라 실제 애플리케이션에 전달되는 값이 달라질 수 있음**을 확인하였다.
+- 특히 JSON 문자열과 같이 구조화된 데이터를 환경 변수로 사용할 경우:
+  - 따옴표
+  - 줄바꿈(`\n`)
+  - escape 처리
+    등의 요소가 환경별로 다르게 처리될 수 있어 사전 검증이 필요하다는 점을 확인하였다.
+- 향후 운영 기준으로 다음을 적용하기로 하였다.
+  - JSON 형태의 Secret은 **환경별 주입 결과까지 검증**
+  - 필요 시 **환경별 Parameter Store 값 분리 관리**
+  - Secret 주입 방식 변경 시 **실제 애플리케이션 파싱 로직과의 호환성 검증**
