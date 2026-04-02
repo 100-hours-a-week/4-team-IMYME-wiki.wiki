@@ -11,7 +11,7 @@
 1. [Positional Bias](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-LLM-%EC%83%81%ED%98%B8-%EB%B9%84%EA%B5%90-%ED%8F%89%EA%B0%80-%EC%8B%9C-%EB%B0%9C%EC%83%9D%ED%95%98%EB%8A%94-Positional-Bias-%EB%AC%B8%EC%A0%9C)
 2. [평가 방법](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-LLM-%EC%83%81%ED%98%B8-%EB%B9%84%EA%B5%90-%ED%8F%89%EA%B0%80-%EB%B0%A9%EB%B2%95)
 3. [챌린지 모드 개선](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-%EC%B1%8C%EB%A6%B0%EC%A7%80-%EB%AA%A8%EB%93%9C-%EC%84%A4%EA%B3%84)
-4. [검색 기능 개선](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-%EA%B2%80%EC%83%89-%EA%B8%B0%EB%8A%A5-%EA%B0%9C%EC%84%A0)
+4. [검색 기능 개선 (진행중)](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-%EA%B2%80%EC%83%89-%EA%B8%B0%EB%8A%A5-%EA%B0%9C%EC%84%A0)
 ---
 
 ## 1. 개요
@@ -73,7 +73,7 @@
 
 ### 3.x. (미정)[시나리오 B] 챌린지 모드 마감 (Traffic Spike)
 
-- **사용자 패턴:** 마감 시간(22:00~22:30) 직전에 수백~수천 건의 제출 요청 폭주.
+- **사용자 패턴:** 마감 시간(22:00 ~ 22:30) 직전에 수백 ~ 수천 건의 제출 요청 폭주.
 - **인프라 전략:** **Async Queue (Redis) + Batch Processing**
     - **Main Server:** **AWS EC2 (t3.large 이상)** 또는 Auto-scaling Group.
         - 비동기 처리를 통해 요청을 즉시 받아 `202 Accepted`를 반환하고 작업을 Redis Queue에 적재.
