@@ -71,13 +71,6 @@
     - 별도의 GPU 서버 없이, 기존 AI Server(FastAPI)의 `7.1`, `7.2` API를 호출하여 처리.
     - 서버 부하가 적은 새벽 시간이므로 안정적인 데이터 처리 가능.
 
-### 3.x. (미정)[시나리오 B] 챌린지 모드 마감 (Traffic Spike)
-
-- **사용자 패턴:** 마감 시간(22:00 ~ 22:30) 직전에 수백 ~ 수천 건의 제출 요청 폭주.
-- **인프라 전략:** **Async Queue (Redis) + Batch Processing**
-    - **Main Server:** **AWS EC2 (t3.large 이상)** 또는 Auto-scaling Group.
-        - 비동기 처리를 통해 요청을 즉시 받아 `202 Accepted`를 반환하고 작업을 Redis Queue에 적재.
-    - **AI Worker:** Queue에 쌓인 작업을 순차적으로 가져와 처리. 트래픽 폭주 시에도 서버 다운 없이 처리량 조절(Throttling).
 
 ---
 
