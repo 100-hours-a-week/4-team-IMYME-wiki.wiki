@@ -7,6 +7,12 @@
 6. [표준화 도구 통합 및 외부 API 활용](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BS2%E2%80%90AI%5D-%EC%84%A4%EA%B3%84-6%EB%8B%A8%EA%B3%84-:-%ED%91%9C%EC%A4%80%ED%99%94-%EB%8F%84%EA%B5%AC-%ED%86%B5%ED%95%A9-%EB%B0%8F-%EC%99%B8%EB%B6%80-API-%ED%99%9C%EC%9A%A9-%EC%84%A4%EA%B3%84%EC%84%9C)
 
 ---
+## 개선
+1. [Positional Bias](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-LLM-%EC%83%81%ED%98%B8-%EB%B9%84%EA%B5%90-%ED%8F%89%EA%B0%80-%EC%8B%9C-%EB%B0%9C%EC%83%9D%ED%95%98%EB%8A%94-Positional-Bias-%EB%AC%B8%EC%A0%9C)
+2. [평가 방법](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-LLM-%EC%83%81%ED%98%B8-%EB%B9%84%EA%B5%90-%ED%8F%89%EA%B0%80-%EB%B0%A9%EB%B2%95)
+3. [챌린지 모드 개선](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-%EC%B1%8C%EB%A6%B0%EC%A7%80-%EB%AA%A8%EB%93%9C-%EC%84%A4%EA%B3%84)
+4. [검색 기능 개선](https://github.com/100-hours-a-week/4-team-IMYME-wiki/wiki/%5BAI%5D-%EA%B2%80%EC%83%89-%EA%B8%B0%EB%8A%A5-%EA%B0%9C%EC%84%A0)
+---
 
 ## 1. 개요
 
