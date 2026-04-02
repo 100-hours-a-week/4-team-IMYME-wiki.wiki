@@ -47,10 +47,6 @@
 - (미정) **Embedding Model:** **OpenAI `text-embedding-3-small`** (또는 Gemini Embedding)
     - **근거:** 다국어(한국어) 성능이 우수하고, 1536차원의 적절한 밀도와 저렴한 비용으로 가성비가 가장 뛰어남.
 
-### 2.4. Audio Generation : 팟캐스트 생성
-
-- **선정 기술:** **Podcast Gen AI API (Commercial)**
-    - **근거:** TTS 및 대화 생성은 고비용 연산임. 자체 모델 구축 리소스(GPU)를 STT에 집중하고, 부가 기능인 팟캐스트는 완성도 높은 상용 API를 사용하여 개발 효율성 확보.
 
 ---
 
