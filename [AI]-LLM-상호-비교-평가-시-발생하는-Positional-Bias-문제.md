@@ -1,6 +1,7 @@
 ## **1. 실험 개요 (Overview)**
 
 [실험 레포](https://github.com/sincheol/LLM-as-a-Judge)
+[결과](https://github.com/sincheol/LLM-as-a-Judge/blob/main/Result.md)
 
 현재 PvP 모드 피드백 및 채점 엔진으로 사용 중인 **`gemini-3-flash-preview` 모델이 "두 사용자의 텍스트를 비교 평가할 때, 프롬프트상 제시되는 순서(위치)에 영향을 받는지"** 검증하기 위한 실험을 진행.
 
